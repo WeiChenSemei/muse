@@ -1,0 +1,1924 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>鋼球戰線 HTML v4.3.1・浮游砲多段</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:#0b1220;color:#eef3ff;font-family:"PingFang TC","Microsoft JhengHei",system-ui,sans-serif;touch-action:manipulation;overscroll-behavior:none}
+button{font-family:inherit;touch-action:manipulation;cursor:pointer}
+#app{position:fixed;left:0;right:0;top:var(--app-top,0px);height:var(--app-h,100svh);max-width:480px;margin:0 auto;display:flex;flex-direction:column;background:linear-gradient(180deg,#101c33,#0b1220)}
+header{padding:8px 12px 4px;display:flex;align-items:baseline;gap:8px}
+header h1{font-size:19px;margin:0;letter-spacing:1px}
+.ver{font-size:11px;color:#ffd166;border:1px solid #ffd166;border-radius:999px;padding:1px 7px}
+.anim-btn{flex:none;margin-left:auto;padding:5px 11px;border-radius:999px;border:1px solid #2b4470;background:#16263f;color:#cfe0ff;font-size:12px;font-weight:800;white-space:nowrap}
+.anim-btn.off{color:#8fa5c9;border-color:#22365a;background:#101d33}
+#battleBar .anim-btn{margin-left:0;padding:6px 10px}
+.screen{flex:1;display:none;flex-direction:column;min-height:0}
+.screen.on{display:flex}
+/* ---------- 格納庫 ---------- */
+#hangar{overflow:hidden;padding:2px 12px 10px}
+#hangarTop{flex:none}
+#preview svg{width:min(34vw,128px)!important}
+#fundsLine{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#9fb3d9;margin:6px 2px 0;white-space:nowrap}
+#fundsLine b{color:#ffd166;font-size:16px}
+#tabBar{display:flex;gap:6px;margin:8px 0 0;flex:none;overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+#tabBar::-webkit-scrollbar{display:none}
+#tabBar button{flex:0 0 auto;padding:10px 16px;border-radius:11px;border:1px solid #2b4470;background:#101d33;color:#9fb3d9;font-size:14px;font-weight:800;white-space:nowrap}
+#tabBar button.on{background:linear-gradient(180deg,#ffd166,#f0a832);color:#3a2400;border-color:#ffd166}
+#tabScroll{flex:1;min-height:0;overflow-y:auto;padding-bottom:14px;-webkit-overflow-scrolling:touch}
+.tab-panel{display:none}.tab-panel.on{display:block}
+.fold-btn{width:100%;text-align:left;padding:10px;border-radius:10px;border:1px solid #22365a;background:#101d33;color:#cfe0ff;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:10px}
+.fold-body{display:none}.fold-body.on{display:block}
+.core-line{display:flex;gap:10px;align-items:center;background:#16263f;border:1px solid #2b4470;border-radius:14px;padding:8px 10px}
+.core-ball{width:46px;height:46px;flex:none;border-radius:50%;background:radial-gradient(circle at 34% 30%,#fff,#b9c9dd 38%,#5d718c 72%,#33445c);box-shadow:0 0 14px #7cc7ff88,inset -6px -8px 14px #0008;position:relative;animation:bob 2.4s ease-in-out infinite}
+.core-ball::after{content:"";position:absolute;left:50%;top:52%;width:13px;height:13px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#fff7cc,#ffd166 55%,#e08a00);box-shadow:0 0 10px #ffd166}
+.core-line p{margin:0;font-size:13px;line-height:1.5}.core-line b{color:#ffd166}
+#preview{display:flex;justify-content:center;padding:2px 0 0}
+#preview svg{width:min(56vw,220px);height:auto;filter:drop-shadow(0 10px 14px #000a)}
+.mech-bob{animation:bob 2.4s ease-in-out infinite;transform-origin:60px 96px}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.part-row{display:flex;align-items:center;gap:6px;margin:6px 0}
+.part-row .slot{width:40px;flex:none;font-size:13px;color:#9fb3d9;text-align:center}
+.part-row .arrow{width:40px;height:40px;flex:none;border-radius:10px;border:1px solid #2b4470;background:#16263f;color:#eef3ff;font-size:16px}
+.part-row .part{flex:1;min-width:0;background:#101d33;border:1px solid #2b4470;border-radius:10px;padding:4px 9px}
+.pname{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pdesc{font-size:11px;color:#9fb3d9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#stats{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:6px 0}
+#stats div{background:#101d33;border:1px solid #22365a;border-radius:8px;padding:5px 1px;text-align:center;font-size:10px;color:#9fb3d9;white-space:nowrap;overflow:hidden}
+#stats b{display:inline;font-size:13px;color:#fff;margin-left:2px}
+.big-row{display:flex;gap:8px}
+.big-btn{flex:1;padding:11px 6px;border-radius:13px;border:none;font-size:16px;font-weight:800}
+#randomBtn{background:#22365a;color:#dbe7ff}
+#sortieBtn{background:linear-gradient(180deg,#ffd166,#f0a832);color:#3a2400;flex:1.6}
+.panel-box{margin-top:12px;background:#101d33;border:1px solid #22365a;border-radius:12px;padding:10px}
+.panel-box h3{margin:0 0 8px;font-size:14px}
+.coll-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.coll-item{border:1px solid #2b4470;border-radius:10px;padding:7px 4px;text-align:center;font-size:12px;background:#16263f;color:#eef3ff}
+.coll-item.locked{opacity:.38}
+.coll-item .ic{font-size:20px;display:block}
+textarea{width:100%;background:#0b1220;color:#cfe0ff;border:1px solid #2b4470;border-radius:8px;font-size:16px;line-height:1.45;padding:8px;word-break:break-all} /* 16px防iOS聚焦自動放大 */
+/* ---------- 存檔碼置頂彈窗（v3.9.1：修iOS鍵盤遮擋輸入格） ----------
+   常駐頂部+分頁固定佈局下，收藏頁底部的輸入格一聚焦就被鍵盤蓋住無法貼上。
+   改彈窗貼齊可視區頂部（--app-top/--app-h由visualViewport驅動，鍵盤跳出自動縮高），
+   輸入格在彈窗上半、面板內部捲動，鍵盤開啟仍可見可長按貼上。 */
+#saveModal{position:fixed;left:0;right:0;top:var(--app-top,0px);height:var(--app-h,100svh);background:#050a14cc;display:none;align-items:flex-start;justify-content:center;z-index:60;padding:10px 14px}
+#saveModal.on{display:flex}
+.save-panel{background:#13233d;border:1px solid #2b4470;border-radius:16px;padding:14px;max-width:420px;width:100%;max-height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.save-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.save-head h2{margin:0;font-size:18px;flex:1;white-space:nowrap}
+#saveClose{flex:none;width:38px;height:38px;border-radius:10px;border:1px solid #2b4470;background:#16263f;color:#eef3ff;font-size:16px;font-weight:800}
+.save-panel textarea{height:96px;resize:none}
+.save-panel .small-row button{padding:12px 2px;font-size:14px}
+#saveMsg{min-height:20px;margin:8px 2px 0;font-size:13px;line-height:1.5;color:#8dff9a}
+#saveMsg.err{color:#ff9f8a}
+.small-row{display:flex;gap:6px;margin-top:6px}
+.small-row button{flex:1;padding:9px 2px;border-radius:9px;border:1px solid #2b4470;background:#16263f;color:#eef3ff;font-size:13px;font-weight:700}
+.upg-row{display:flex;align-items:center;gap:6px;margin:6px 0;white-space:nowrap}
+.upg-row .uname{width:64px;flex:none;font-size:13px;font-weight:700}
+.upg-row .pips{flex:none;font-size:12px;letter-spacing:1px;color:#ffd166}
+.upg-row .ueff{flex:1;min-width:0;font-size:11px;color:#9fb3d9;overflow:hidden;text-overflow:ellipsis}
+.upg-row button{flex:none;min-width:86px;padding:10px 6px;border-radius:10px;border:1px solid #c9962e;background:#3a2c10;color:#ffe9b0;font-size:13px;font-weight:800}
+.upg-row button:disabled{opacity:.38}
+.pilot-head{display:flex;justify-content:space-between;align-items:baseline;white-space:nowrap;font-size:13px;color:#9fb3d9}
+.pilot-head b{color:#ffd166;font-size:17px}
+.expbar{height:9px;background:#000;border-radius:5px;overflow:hidden;margin:6px 0 4px}
+.expfill{height:100%;background:linear-gradient(90deg,#3d9bff,#7cc7ff);transition:width .3s}
+.upg-row .pval{flex:none;min-width:34px;text-align:center;font-weight:900;color:#fff;font-size:15px}
+.upg-row .pbtn{min-width:52px}
+.hint{font-size:12px;color:#8fa5c9;line-height:1.6;margin:10px 2px 0}
+/* ---------- 整備介面（v3.8，NDS機戰風：資訊組織、不上下分割） ---------- */
+#pilotMini{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#9fb3d9;margin:6px 2px 0;white-space:nowrap}
+#pilotMini b{color:#7cc7ff}
+#bottomBar{flex:none;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 2px 2px;margin-top:6px;border-top:1px solid #22365a;font-size:13px;color:#9fb3d9;white-space:nowrap}
+#bottomBar b{color:#ffd166;font-size:16px}
+.pilot-card{border:1px solid #2b6cb0;border-radius:12px;overflow:hidden;margin-bottom:8px;background:#0e1a2e}
+.pilot-name{background:linear-gradient(90deg,#144a9e,#2b7fff 55%,#144a9e);color:#fff;font-weight:900;font-size:16px;letter-spacing:2px;text-align:center;padding:6px 4px;white-space:nowrap}
+.pilot-chips{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px}
+.pilot-chips div{background:#101d33;border:1px solid #2b6cb0;border-radius:8px;padding:4px 1px;text-align:center;font-size:10px;color:#9fb3d9;white-space:nowrap}
+.pilot-chips b{display:block;font-size:15px;color:#fff;line-height:1.25}
+.pilot-card .expbar{margin:0 6px 6px}
+.upg-summary{font-size:12px;color:#cfe0ff;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:2px 0 6px}
+.pilot-picker{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
+.pilot-picker button{position:relative;border:1px solid #2b4470;border-radius:11px;background:#101d33;color:#9fb3d9;padding:8px 2px;font-size:14px;font-weight:900;white-space:nowrap;overflow:hidden}
+.pilot-picker button small{display:block;font-size:10px;font-weight:700;color:#8fa5c9;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pilot-picker button.on{border-color:#ffd166;background:#2a1e10;color:#ffe9b0}
+.pilot-picker button .bpdot{position:absolute;top:5px;right:6px;width:8px;height:8px;border-radius:50%;background:#ffd166}
+.pilot-persona{padding:0 8px 7px;font-size:12px;line-height:1.5;color:#cfe0ff;text-align:center}
+.pstat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.pstat{border:1px solid #2b6cb0;border-radius:12px;background:linear-gradient(180deg,#16263f,#101d33);padding:6px 4px 5px;text-align:center}
+.pstat .pn{font-size:13px;font-weight:800;color:#cfe0ff;white-space:nowrap}
+.pstat .pv{font-size:19px;font-weight:900;color:#fff;line-height:1.3;white-space:nowrap}
+.pstat .pv .to{color:#7cc7ff;font-size:15px}
+.pstat .pe{font-size:10px;color:#8fa5c9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pstat .pbtns{display:flex;gap:4px;margin-top:4px}
+.pstat .pbtns button{flex:1;padding:7px 0;border-radius:8px;border:1px solid #c9962e;background:#3a2c10;color:#ffe9b0;font-size:14px;font-weight:900}
+.pstat .pbtns button.minus{border-color:#2b4470;background:#16263f;color:#cfe0ff}
+.pstat .pbtns button:disabled{opacity:.32}
+#pilotPreview{display:none;align-items:center;gap:6px;margin-top:8px;padding:8px;border:1px solid #ffd166;border-radius:10px;background:#2a1e10;font-size:13px;white-space:nowrap}
+#pilotPreview.on{display:flex}
+#pilotPreviewText{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;color:#ffe9b0;font-weight:700}
+#pilotPreview button{flex:none;padding:9px 14px;border-radius:9px;border:none;font-size:13px;font-weight:900}
+#pilotConfirm{background:linear-gradient(180deg,#ffd166,#f0a832);color:#3a2400}
+#pilotCancel{background:#22365a;color:#dbe7ff}
+.segbar{display:flex;gap:2px;flex:none;align-items:center}
+.seg{width:11px;height:14px;border-radius:2px;background:#1c3f7d;border:1px solid #3d9bff}
+.seg.done{background:#e23b3b;border-color:#ff8a80}
+.seg.next{background:#ffd166;border-color:#ffe9b0}
+.segnum{font-size:11px;color:#9fb3d9;margin-left:3px;white-space:nowrap}
+#fullBonus,#weaponBonus{margin-top:8px;padding:8px 10px;border-radius:10px;border:1px solid #22365a;background:#0e1a2e;font-size:13px;color:#8fa5c9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#fullBonus.on,#weaponBonus.on{border-color:#ffd166;background:#2a1e10;color:#ffe9b0;font-weight:800}
+/* ---------- 戰場地圖 ---------- */
+#battleBar{display:flex;align-items:center;gap:8px;padding:2px 12px 6px;font-size:13px}
+.turn{font-weight:800;color:#ffd166;white-space:nowrap}
+#unitInfo{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#cfe0ff}
+#boardWrap{padding:0 10px}
+#board{position:relative;width:min(100%,calc((var(--app-h,100svh) - 330px)*0.875));min-width:280px;margin:0 auto;aspect-ratio:7/8;border:2px solid #2b4470;border-radius:12px;overflow:hidden;background:#13233d}
+#board.shake{animation:shake.32s ease-in-out}
+@keyframes shake{0%,100%{transform:translate(0,0)}25%{transform:translate(-5px,2px)}55%{transform:translate(5px,-2px)}80%{transform:translate(-3px,-1px)}}
+.tile{position:absolute;border:1px solid #ffffff14}.tile.alt{background:#ffffff08}
+.tile .terr{position:absolute;right:1px;bottom:0;font-size:13px;opacity:.85;pointer-events:none}
+.tile.move{background:#3d9bff55;box-shadow:inset 0 0 0 2px #7cc7ff}
+.tile.target{background:#ff525255;box-shadow:inset 0 0 0 2px #ffe27a;animation:pulse.8s ease-in-out infinite}
+@keyframes pulse{50%{background:#ff525288}}
+.unit{position:absolute;width:14.2857%;height:12.5%;padding:1px;transition:left.32s ease,top.32s ease;z-index:3;pointer-events:none}
+.unit .inner{position:relative;width:100%;height:100%;border-radius:9px;border:2px solid #7cc7ff;background:#1b9a9422}
+.unit.enemy .inner{border-color:#ff8a80;background:#d94f3522}
+.unit.boss .inner{border-color:#ffd166;box-shadow:0 0 10px #ffd16688}
+.unit.selected .inner{border-color:#fff;box-shadow:0 0 0 2px #ffd166,0 0 14px #ffd166}
+.unit.acted{opacity:.45;filter:grayscale(.7)}
+.unit svg{width:100%;height:calc(100% - 7px);display:block}
+.hpbar{position:absolute;left:3px;right:3px;bottom:2px;height:5px;border-radius:3px;background:#000a;overflow:hidden}
+.hpfill{height:100%;background:#69d66f;transition:width.3s}
+.unit.enemy .hpfill{background:#ff7a6b}
+.core-dot{position:absolute;left:2px;top:2px;font-size:10px}
+.hpnum{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:2;padding:0 3px;border-radius:999px;background:#000c;color:#fff;font-size:9px;letter-spacing:-.3px;font-weight:900;line-height:1.35;white-space:nowrap;text-shadow:0 1px 2px #000;pointer-events:none}
+.unit.enemy .hpnum{color:#ffd9d2}.unit.boss .hpnum{color:#ffe9b0}
+.focusnum{position:absolute;right:2px;top:2px;z-index:2;padding:0 3px;border-radius:999px;background:#7a2d00dd;color:#ffe9b0;font-size:9px;font-weight:900;line-height:1.35;white-space:nowrap;pointer-events:none}
+.float-txt{position:absolute;z-index:9;font-weight:900;font-size:19px;color:#ffe27a;text-shadow:0 2px 4px #000;transform:translate(-50%,-50%);transition:top .18s ease-out;animation:floatUp 1.5s ease-out forwards;pointer-events:none;white-space:nowrap}
+.float-txt.miss{color:#cfe0ff;font-size:16px}.float-txt.crit{color:#ff9f43;font-size:24px}.float-txt.heal{color:#8dff9a;font-size:15px}
+@keyframes floatUp{0%{opacity:0;margin-top:8px}15%{opacity:1}75%{opacity:1}100%{opacity:0;margin-top:-30px}}
+#msg{min-height:40px;margin:7px 12px 0;padding:6px 10px;background:#101d33;border:1px solid #22365a;border-radius:10px;font-size:13px;line-height:1.45;display:flex;align-items:center}
+/* 戰鬥預測對稱版（v4.0）：整頁呈現、不上下分割；敵紅左／我藍右（同分鏡），中央反攻/援護/按鈕 */
+#forecast{display:none;position:fixed;inset:0;z-index:25;padding:14px 10px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(180deg,#16263f,#0b1220);overflow-y:auto}
+#forecast.on{display:flex;flex-direction:column}
+.f-title{text-align:center;font-size:19px;font-weight:900;letter-spacing:4px;color:#ffe27a;margin:2px 0 10px}
+.f-vs{display:grid;grid-template-columns:1fr 84px 1fr;gap:6px;align-items:stretch}
+.f-side{border-radius:12px;padding:8px 7px;background:#101d33;min-width:0}
+.f-side.enemy{border:2px solid #e23b3b}.f-side.ally{border:2px solid #2b7fff}
+.f-role{text-align:center;font-size:11px;font-weight:900;letter-spacing:2px;color:#9fb3d9}
+.f-name{margin:4px -7px;padding:6px 2px;text-align:center;font-weight:900;font-size:15px;line-height:1.3;color:#fff;min-height:39px;display:flex;align-items:center;justify-content:center}
+.f-side.enemy .f-name{background:linear-gradient(90deg,#7c1d26,#e23b3b,#7c1d26)}
+.f-side.ally .f-name{background:linear-gradient(90deg,#144a9e,#2b7fff,#144a9e)}
+.f-pilot{text-align:center;font-size:12px;font-weight:800;color:#cfe0ff;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.f-weapon{text-align:center;font-size:13px;font-weight:800;color:#ffe9b0;line-height:1.35;min-height:35px}
+.f-weapon small{display:block;font-size:11px;color:#9fb3d9;font-weight:700}
+.f-barlab{display:flex;justify-content:space-between;font-size:11px;font-weight:800;color:#cfe0ff;margin-top:7px;white-space:nowrap}
+.f-bar{height:9px;border-radius:5px;background:#000;overflow:hidden;margin-top:2px}
+.f-bar i{display:block;height:100%}
+.f-hp i{background:#69d66f}.f-side.enemy .f-hp i{background:#ff7a6b}.f-en i{background:#ffd166}
+.f-hitlab{text-align:center;font-size:11px;color:#9fb3d9;margin-top:10px;letter-spacing:2px}
+.f-hit{text-align:center;font-size:36px;font-weight:900;line-height:1.15;color:#7cc7ff}
+.f-side.enemy .f-hit{color:#ff9a8a}
+.f-dmg{text-align:center;font-size:14px;font-weight:900;color:#ffe27a;line-height:1.4}
+.f-dmg small{display:block;font-size:11px;color:#9fb3d9;font-weight:700}
+.f-center{display:flex;flex-direction:column;align-items:stretch;gap:7px;padding-top:26px;min-width:0}
+.f-vsmark{text-align:center;font-size:20px;font-weight:900;color:#ffd166}
+.f-counter{text-align:center;font-size:13px;font-weight:900;border:1px solid #ffd166;border-radius:9px;padding:6px 2px;color:#ffe9b0;background:#2a1e10;line-height:1.35}
+.f-counter.none{border-color:#22365a;color:#8fa5c9;background:#101d33}
+.f-support{text-align:center;font-size:11px;line-height:1.45;color:#a7f3c7;border:1px solid #0b3d2e;border-radius:9px;padding:6px 2px;background:#0e2a1e}
+#forecast button{padding:13px 4px;border-radius:11px;border:none;font-weight:900;font-size:15px;width:100%}
+.f-notes{margin-top:10px;padding:8px 10px;border:1px solid #22365a;border-radius:10px;background:#101d33;font-size:12px;line-height:1.6;color:#cfe0ff}
+#attackBtn{background:#ff7043;color:#fff}#cancelBtn{background:#22365a;color:#dbe7ff}
+body.action-lock #battle{pointer-events:none} /* 結算/分鏡期間鎖定戰場輸入，幽靈點擊/冒泡都進不來 */
+#cmdRow{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px 12px}
+.supnum{position:absolute;left:2px;bottom:9px;z-index:2;padding:0 3px;border-radius:999px;background:#0b3d2edd;color:#a7f3c7;font-size:9px;font-weight:900;line-height:1.35;white-space:nowrap;pointer-events:none}
+.spirit-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.spirit-cell{border:1px solid #2b4470;border-radius:9px;padding:6px 4px;text-align:center;font-size:12px;background:#101d33}.spirit-cell.locked{opacity:.45}
+#cmdRow button{flex:1;padding:11px 2px;border-radius:11px;border:1px solid #2b4470;background:#16263f;color:#eef3ff;font-size:13px;font-weight:700;white-space:nowrap}
+#cmdRow button:disabled{opacity:.38}
+#cmdRow button.armed{background:#7a4d00;border-color:#ffd166;color:#ffe9b0}
+#endTurnBtn{background:linear-gradient(180deg,#3d9bff,#1f6fd0)!important;border:none!important}
+/* ---------- SRW 分鏡 ---------- */
+#cutin{position:fixed;inset:0;background:linear-gradient(180deg,#1a2c4d,#0b1220);z-index:30;display:none;flex-direction:column;overflow:hidden}
+#cutin.on{display:flex}
+#cutStage{flex:1;position:relative;overflow:hidden}
+#cutShake{position:absolute;inset:0;will-change:transform} /* hit-stop震屏層：只含機體+特效，HUD/橫幅/數字/跳過鈕不抖 */
+#cutFlash{position:absolute;inset:0;z-index:2;background:#fff;opacity:0;pointer-events:none} /* finisher全場閃白（DOM適配，強度由模組screenLeft驅動） */
+#cutMech.flashWhite svg{filter:brightness(3.2) saturate(.15) drop-shadow(0 14px 18px #000c)} /* 受擊閃白：模組flashing()驅動 */
+#cutMech{position:absolute;bottom:6%;width:min(72vw,340px);z-index:1;transition:transform .5s ease}
+/* 揮砍方向：我方在右攻左＝先向右後拉蓄勢、再向左下劈（逆時針，刃尖朝敵正面）；
+   敵方在左攻右＝鏡像。單一 swing 會讓我方看起來打敵人背後，故分左右。 */
+#cutMech.swingL svg{animation:swingL.55s ease-in-out}
+#cutMech.swingR svg{animation:swingR.55s ease-in-out}
+@keyframes swingL{0%{transform:rotate(0)}35%{transform:rotate(7deg) translateX(10px)}70%{transform:rotate(-5deg) translateX(-6px)}100%{transform:rotate(0)}}
+@keyframes swingR{0%{transform:rotate(0)}35%{transform:rotate(-7deg) translateX(-10px)}70%{transform:rotate(5deg) translateX(6px)}100%{transform:rotate(0)}}
+#cutMech svg{width:100%;height:auto;filter:drop-shadow(0 14px 18px #000c)}
+#cutMech.right{right:2%;left:auto}#cutMech.left{left:2%;right:auto}
+#cutMech.chargeL{transform:translateX(-84px) rotate(-4deg) scale(1.06)}
+#cutMech.chargeR{transform:translateX(84px) rotate(4deg) scale(1.06)}
+#cutMech.hitShake{animation:shake.4s ease-in-out}
+/* MISS閃避：往遠離攻擊者方向後退（我方在右往右退、敵方在左往左退），攻擊特效留在原位揮空 */
+#cutMech.evadeR{transform:translate(64px,-18px) rotate(3deg) scale(.96)}
+#cutMech.evadeL{transform:translate(-64px,-18px) rotate(-3deg) scale(.96)}
+/* 圖層順序：機體(1) < 命中特效(2，斬痕/爆炸/光束在機體前方) < 武器橫幅(3) < 傷害數字(4，最上層) */
+#cutFx{position:absolute;inset:0;z-index:2;pointer-events:none}
+.slash{position:absolute;width:64%;height:10px;border-radius:6px;box-shadow:0 0 18px #7cc7ff}
+/* 守方斬弧：自攻方側（守方正面）掃入。攻方在右→弧呈 / 、由右上掃向左下；
+   攻方在左→弧呈 \ 、由左上掃向右下。亮端在領先刃尖側。 */
+.slash.fromR{background:linear-gradient(90deg,#7cc7ff,#fff 30%,transparent);animation:slashFromR.45s ease-out}
+.slash.fromL{background:linear-gradient(270deg,#7cc7ff,#fff 30%,transparent);animation:slashFromL.45s ease-out}
+@keyframes slashFromR{0%{transform:translate(56px,-120%) rotate(-32deg);opacity:0}35%{opacity:1}100%{transform:translate(0,-50%) rotate(-32deg);opacity:1}}
+@keyframes slashFromL{0%{transform:translate(-56px,-120%) rotate(32deg);opacity:0}35%{opacity:1}100%{transform:translate(0,-50%) rotate(32deg);opacity:1}}
+.beamCut{position:absolute;height:8px;border-radius:4px;background:linear-gradient(90deg,#fff,#7cc7ff,#3d9bff);box-shadow:0 0 16px #7cc7ff}
+.burst{position:absolute;width:130px;height:130px;border-radius:50%;background:radial-gradient(circle,#fff8d6,#ffb74d 45%,transparent 70%);transform:translate(-50%,-50%)}
+#cutBanner{position:absolute;z-index:3;top:12%;left:0;right:0;text-align:center;font-size:26px;font-weight:900;letter-spacing:3px;color:#ffe27a;text-shadow:0 3px 8px #000;opacity:0;transition:opacity .2s}
+#cutBanner.on{opacity:1}
+/* 輕量傷害數字層(z4)：學 damage-pop 動態（punch彈跳+弧線上飄+淡出），純文字無描邊/光芒/漸層；
+   只動 transform/opacity（GPU友善），不擋操作。CRIT 只放大+變色+前綴。 */
+#cutPop{position:absolute;inset:0;z-index:6;pointer-events:none;overflow:hidden}
+.dmg-pop{position:absolute;white-space:nowrap;font-weight:900;color:#ffe27a;font-size:clamp(34px,10vw,46px);line-height:1.1;pointer-events:none;opacity:1;transform:translate(-50%,-50%);animation:dmgPop 1.1s ease-out forwards}
+.dmg-pop.crit{color:#ff8a3d;font-size:clamp(42px,12vw,58px)}
+@keyframes dmgPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}14%{opacity:1;transform:translate(calc(-50% + var(--dx1,0px)),calc(-50% - 16px)) scale(1.35)}28%{opacity:1;transform:translate(calc(-50% + var(--dx2,0px)),calc(-50% - 34px)) scale(1)}72%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--dx,0px)),calc(-50% - 88px)) scale(.95)}}
+#cutDmg{position:absolute;z-index:4;transform:translate(-50%,-115%);white-space:nowrap;text-align:center;font-size:clamp(32px,10vw,44px);max-width:94vw;font-weight:900;color:#ffe27a;opacity:0}
+#cutDmg.on{opacity:1;transition:opacity .15s}
+#cutDmg.miss{color:#cfe0ff}
+#cutBar{padding:10px 14px 16px;background:#050a14d9}
+#cutName{font-weight:800;color:#ffd166;font-size:15px}
+#cutHead{display:flex;align-items:baseline;gap:8px;white-space:nowrap}
+#cutHpNum{margin-left:auto;font-weight:900;color:#fff;font-size:16px}
+#cutBoth{font-size:12px;color:#cfe0ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cutLine{font-size:15px;line-height:1.55;min-height:24px}
+#cutHp{height:10px;background:#000;border-radius:5px;overflow:hidden;margin-top:6px}
+#cutHpFill{height:100%;background:#69d66f;transition:width .4s}
+#skipBtn{position:absolute;top:12px;right:12px;z-index:5;padding:8px 14px;border-radius:999px;border:1px solid #2b4470;background:#16263fcc;color:#eef3ff;font-weight:700}
+/* ---------- 結算 / 領取 ---------- */
+#overlay{position:fixed;inset:0;background:#050a14cc;display:none;align-items:center;justify-content:center;z-index:40;padding:22px}
+#overlay.on{display:flex}
+.panel{background:#13233d;border:1px solid #2b4470;border-radius:18px;padding:22px 18px;max-width:360px;width:100%;text-align:center}
+.panel h2{margin:0 0 8px;font-size:24px}
+.panel p{margin:0 0 16px;font-size:14px;line-height:1.65;color:#cfe0ff}
+.panel .big-ic{font-size:52px}
+.panel button{display:block;width:100%;padding:13px;border-radius:12px;border:none;font-size:15px;font-weight:800;margin-top:8px}
+#ovPrimary{background:linear-gradient(180deg,#ffd166,#f0a832);color:#3a2400}
+#ovSecondary{background:#22365a;color:#dbe7ff}
+/* ---------- 浮游砲（v4.3）：4 單元程式繪製，格納庫浮動、分鏡飛出散開 ---------- */
+.funnel-unit{animation:funnelFloat 1.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes funnelFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+#cutMech.funnel-out .funnel-unit{animation:funnelOut .55s ease-out forwards}
+@keyframes funnelOut{to{transform:translate(var(--fx,0px),var(--fy,0px))}}
+/* 三層光束：外暈（本體）＋白熱核心（::before）＋流光微粒（::after 移動條紋）；不透明度以手機可見為準 */
+.funnel-beam{position:absolute;height:13px;border-radius:7px;background:rgba(61,155,255,.85);box-shadow:0 0 18px #3d9bff,0 0 6px #7cc7ff;transform:translateY(-50%);opacity:0;animation:funnelBeam .5s ease-out forwards;pointer-events:none}
+.funnel-beam::before{content:"";position:absolute;left:0;right:0;top:50%;height:5px;transform:translateY(-50%);border-radius:3px;background:#fff;box-shadow:0 0 8px #bfe9ff}
+.funnel-beam::after{content:"";position:absolute;inset:0;border-radius:7px;background:repeating-linear-gradient(90deg,transparent 0 14px,rgba(255,255,255,.95) 14px 20px,transparent 20px 34px);animation:funnelFlow .28s linear infinite}
+@keyframes funnelFlow{from{background-position:0 0}to{background-position:-34px 0}}
+@keyframes funnelBeam{0%{opacity:0}18%{opacity:1}75%{opacity:1}100%{opacity:0}}
+.funnel-spark{position:absolute;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle,#fff8d6,#ffb74d 45%,transparent 70%);transform:translate(-50%,-50%);opacity:0;animation:funnelBeam .45s ease-out forwards;pointer-events:none}
+.dmg-pop.seg{font-size:clamp(24px,7vw,32px);color:#bfe9ff}
+.float-txt.seg{color:#bfe9ff;font-size:16px}
+@media (prefers-reduced-motion:reduce){.mech-bob,.core-ball,.funnel-unit{animation:none}.dmg-pop{animation:none;opacity:1}}
+</style>
+</head>
+<body>
+<div id="app">
+<header><h1>⚙️ 鋼球戰線</h1><span class="ver">HTML v4.3.1</span><button class="anim-btn" id="animBtnHangar" aria-pressed="true">🎬 動畫：開</button></header>
+
+<!-- 格納庫：常駐頂部（機體/數值/資金/出擊）＋四標籤 -->
+<section id="hangar" class="screen on">
+<div id="hangarTop">
+<div id="preview"></div>
+<div id="stats"></div>
+<div class="big-row"><button class="big-btn" id="randomBtn">🎲 隨機混搭</button>
+<button class="big-btn" id="sortieBtn">🚀 出擊！</button></div>
+<div id="pilotMini"><span>🎖️ <b>禾芯</b> Lv <b id="miniLv"></b></span><span>擊墜 <b id="miniKills"></b></span><span>BP <b id="miniBp"></b></span></div>
+<nav id="tabBar">
+<button data-tab="assemble" class="on">🔧 組裝</button><button data-tab="upgrade">⬆️ 改造</button><button data-tab="pilot">🎖️ 駕駛員</button><button data-tab="collect">📦 收藏・存檔</button>
+</nav>
+</div>
+<div id="tabScroll">
+<div class="tab-panel on" id="tab-assemble">
+<div id="partRows"></div>
+<button class="fold-btn" data-fold="howto">📖 玩法說明（點開）▾</button>
+<div class="fold-body" id="fold-howto"><p class="hint">玩法：點我方機體→藍格移動→紅框敵人看預測→攻擊。敵多但弱、我少但強；反擊傷害 70%。精神指令必中／熱血／閃身，集中Lv3／鐵壁Lv5／加速Lv7習得，擊墜升氣力。相鄰隊友每回合援攻1次（追擊傷害50%）、援防1次（擋刀傷害轉移減半），敵方不援護。同回合集火同一敵人，每多打一次命中+10%（閃避衰減）。🌲森林迴避+12，🏢建築裝甲+6。鋼球被擊墜就輸了。</p>
+<p class="hint">主角機本體只是一顆小鋼球，搭載 AI「禾芯」。向量紙娃娃逐件換裝：頭／身／手／腿／武器／配件任意混搭，即時換色換形。</p></div>
+</div>
+<div class="tab-panel" id="tab-upgrade">
+<div class="panel-box"><h3>⬆️ 機體改造（四機共用資金）</h3>
+<div class="pilot-picker" id="upgPicker"></div>
+<div class="upg-summary" id="upgSummary"></div>
+<div id="upgRows"></div><div id="fullBonus"></div><div id="weaponBonus"></div></div>
+<button class="fold-btn" data-fold="upginfo">📖 改造說明（點開）▾</button>
+<div class="fold-body" id="fold-upginfo"><p class="hint">擊墜小兵 +800、指揮官 +3000，戰敗也保留。HP／EN／裝甲／運動性／武器各 5 段（紅＝已改、黃＝下一段、藍＝未改），費用 1000／2000／3500／5500／8000，四台機（鋼球核芯／蒼隼／炎獅／疾風）各自獨立改造、共用同一資金池，點上方小卡切換。改造即時生效、永久保存。武器每段威力 +4。機體四項全 5 段獎勵：HP+30、迴避+5；武器全 5 段獎勵：射程 +1（兩獎勵分開）。</p></div>
+</div>
+<div class="tab-panel" id="tab-pilot">
+<div class="panel-box">
+<div class="pilot-picker" id="pilotPicker"></div>
+<div class="pilot-card"><div class="pilot-name" id="pilotName"></div>
+<div class="pilot-persona" id="pilotPersona"></div>
+<div class="pilot-chips"><div>等級<b id="pilotLv"></b></div><div>擊墜數<b id="pilotKills"></b></div><div>NEXT<b id="pilotNext"></b></div><div>可用 BP<b id="pilotBp"></b></div></div>
+<div class="expbar"><div class="expfill" id="pilotExpFill"></div></div></div>
+<div class="pilot-head"><span>EXP <b id="pilotExp"></b></span><span>六能力（點 + 預覽、確認才扣 BP）</span></div>
+<div id="pilotRows" class="pstat-grid"></div>
+<div id="pilotPreview"><span id="pilotPreviewText"></span><button id="pilotCancel">取消</button><button id="pilotConfirm">確認養成</button></div>
+<div id="spiritWrap"><div class="pilot-head"><span>精神指令（禾芯・隨等級習得）</span></div><div id="spiritGrid" class="spirit-grid"></div></div>
+<div class="small-row"><button id="pilotReset">↩️ 重置 BP（免費）</button></div></div>
+<button class="fold-btn" data-fold="pilotinfo">📖 駕駛員說明（點開）▾</button>
+<div class="fold-body" id="fold-pilotinfo"><p class="hint">四位駕駛員各自成長：擊墜者得經驗（小兵 +30 EXP、指揮官 +80 EXP，援攻擊墜歸援攻者），即時入帳、戰敗保留。升級門檻 100 起每級 +50，每級 +10 BP。格鬥→近戰傷害、射擊→射擊傷害（每點 +0.5%）；命中／迴避每點 +0.5；技量每點暴擊率 +0.3；防禦每點受傷 -0.4%（上限 -50%）。點上方小卡切換駕駛員，配點先預覽（當前→結果、消費 BP），按確認才生效，可取消或免費重置；切換駕駛員會丟棄未確認預覽。公式套各自機體，預測與結算同公式。精神指令目前只有禾芯可用：必中10／熱血15／閃身10；集中15（Lv3，命中迴避+30一回合）、鐵壁20（Lv5，受傷1/4一回合）、加速10（Lv7，移動+3本回合）。換乘（駕駛員換機體）下一批開放。</p></div>
+</div>
+<div class="tab-panel" id="tab-collect">
+<div class="panel-box"><h3>🧩 部位複製收藏 <span id="collCount"></span></h3>
+<div class="coll-grid" id="collGrid"></div></div>
+<button class="fold-btn" data-fold="collinfo">📖 收藏說明（點開）▾</button>
+<div class="fold-body" id="fold-collinfo"><p class="hint">擊墜重裝指揮官依序複製：熱能戰斧→雙角頭盔→反應爐軀幹→爪盾→重裝手臂→重裝腿部。複製後即使戰敗也保留。點已收藏部位可直接裝備。</p></div>
+<div class="panel-box"><h3>💾 存檔碼 v2（與 Space 概念相容）</h3>
+<p class="hint" style="margin-top:0">點下方按鈕開啟存檔碼視窗：匯出複製保存，匯入貼上還原。</p>
+<div class="small-row"><button id="exportBtn">匯出存檔碼</button><button id="importBtn">匯入存檔碼</button></div>
+</div>
+</div>
+</div>
+<div id="bottomBar"><span>💰 資金 <b id="fundsTop"></b></span><span id="recordTop"></span></div>
+</section>
+
+<!-- 戰場 -->
+<section id="battle" class="screen">
+<div id="battleBar"><span class="turn" id="turnLabel">第 1 回合</span><span id="unitInfo"></span></div>
+<div id="boardWrap"><div id="board"></div></div>
+<div id="forecast"><div class="f-title">⚔️ 戰鬥預測</div>
+<div class="f-vs"><div class="f-side enemy" id="fEnemy"></div>
+<div class="f-center"><div class="f-vsmark">VS</div><div class="f-counter" id="fCounter"></div><div class="f-support" id="fSupport"></div>
+<button id="attackBtn">攻擊！</button><button id="cancelBtn">取消</button></div>
+<div class="f-side ally" id="fAlly"></div></div>
+<div class="f-notes" id="forecastText"></div></div>
+<div id="msg"></div>
+<div id="cmdRow">
+<button id="spHit">🎯 必中 10</button><button id="spHot">🔥 熱血 15</button>
+<button id="spDodge">💨 閃身 10</button><button id="spFocus">🎯 集中 15</button>
+<button id="spIron">🛡️ 鐵壁 20</button><button id="spAccel">⚡ 加速 10</button><button id="waitBtn">待機</button>
+<button id="endTurnBtn">結束回合</button></div>
+</section>
+</div>
+
+<!-- SRW 分鏡：攻方 solo → 硬切守方 solo -->
+<div id="cutin"><button id="skipBtn">跳過 ≫</button>
+<div id="cutStage"><div id="cutShake"><div id="cutMech"></div><div id="cutFx"></div></div><div id="cutFlash"></div><div id="cutBanner"></div><div id="cutPop"></div><div id="cutDmg"></div></div>
+<div id="cutBar"><div id="cutHead"><span id="cutName"></span><span id="cutHpNum"></span></div><div id="cutBoth"></div><div id="cutLine"></div><div id="cutHp"><div id="cutHpFill"></div></div></div>
+</div>
+
+<div id="overlay"><div class="panel">
+<div class="big-ic" id="ovIcon"></div><h2 id="ovTitle"></h2><p id="ovText"></p>
+<button id="ovPrimary"></button><button id="ovSecondary"></button>
+</div></div>
+
+<!-- 存檔碼置頂彈窗（v3.9.1）：匯出/匯入分開，輸入格在視窗上半，iOS鍵盤不遮擋 -->
+<div id="saveModal"><div class="save-panel">
+<div class="save-head"><h2 id="saveTitle">💾 存檔碼</h2><button id="saveClose" aria-label="關閉">✕</button></div>
+<div id="saveExportPane">
+<textarea id="exportCode" readonly inputmode="none" aria-label="匯出的存檔碼"></textarea>
+<div class="small-row"><button id="copyBtn">📋 複製存檔碼</button></div>
+<p class="hint">點上方欄位可全選，複製後貼到備忘錄等地方保存。</p>
+</div>
+<div id="saveImportPane">
+<textarea id="importCode" placeholder="在這裡長按貼上存檔碼（GQ2. 開頭）" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="貼上要匯入的存檔碼"></textarea>
+<div class="small-row"><button id="doImportBtn">匯入存檔碼</button></div>
+<p class="hint">貼上後按匯入；匯入會覆蓋目前進度（組裝／收藏／資金／改造／駕駛員）。</p>
+</div>
+<p id="saveMsg"></p>
+</div></div>
+<script>
+/* GameDNA E-05 hit-stop-shake module v1：原文嵌入，不可改寫（適配邏輯在下方遊戲script） */
+/* GameDNA E-05 · Hit-stop, shake & flash · module v1 (plain script, no dependencies, one global)
+ *
+ *   const juice = GameDNA_HitStop.create({
+ *     view: { x: 0, y: 0, w: 256, h: 152 },   // screen rect (native px) that shakes and flashes; keep it above the HUD
+ *     seed: 1,                                 // same seed + same calls = same offsets (?t=&freeze=1 stable)
+ *     skin: 'pixel16',                         // optional; needs GameDNA_Skin, else a built-in pixel16 look
+ *     params: { strength: 'heavy', stop: 6, shake: 4, flash: 'on', reduced: 'system' },
+ *     uiRects: () => [{ x, y, w, h }]          // optional: screen rects the screen flash never covers (HUD, menus)
+ *   });
+ *   juice.hit({ strength: 'light' | 'heavy' | 'finisher', at: { x, y }, target: id, dir: 1 | -1 })   // on the impact frame
+ *   if (!juice.step(STEP_MS)) return;    // FIRST line of the fixed step: false = hit-stop, skip the whole world step
+ *   juice.begin(ctx); drawWorld(); juice.end(ctx);   // world shakes (integer px), HUD drawn after end() does not
+ *   juice.sprite(ctx, id, rect, () => drawUnit(u));  // optional: struck sprite turns white for 1-2 frames
+ *   juice.draw(ctx, -camX, -camY);       // screen flash (finishers) + fallback flashes; before the HUD
+ *   juice.clear();                       // scene / level / battle start
+ */
+(function (root) {
+  'use strict';
+  var VERSION = '1.0.0', FRAME = 1000 / 60;
+  var DEFAULTS = { strength: 'heavy', stop: 6, shake: 4, flash: 'on', reduced: 'system', chain: 30 };
+  var STRENGTHS = ['light', 'heavy', 'finisher'];
+  var ALIAS = { light: 'light', weak: 'light', jab: 'light', small: 'light', chip: 'light', normal: 'heavy', heavy: 'heavy', medium: 'heavy', hit: 'heavy', strong: 'heavy',
+    finisher: 'finisher', finish: 'finisher', crit: 'finisher', critical: 'finisher', kill: 'finisher', ko: 'finisher', final: 'finisher', big: 'finisher', boss: 'finisher' };
+  // per preset: hit-stop = stop x k.stop; shake amplitude = shake x k.amp (min 1 px when shake > 0); shake length, sprite flash and screen flash in frames
+  var PRESET = {
+    light:    { stop: 0.5, amp: 0.25, len: 6,  spr: 1, scr: 0 },
+    heavy:    { stop: 1,   amp: 0.5,  len: 10, spr: 2, scr: 0 },
+    finisher: { stop: 2,   amp: 1,    len: 18, spr: 2, scr: 2 }
+  };
+  var BUILTIN = { id: 'pixel16', pixel: true, palette: { ink: '#06061a', fx: { white: '#ffffff', crit: '#ffb43a' } }, motion: { shakeInt: true, flashMax: 0.35 } };
+
+  function num(v, d) { v = +v; return isFinite(v) ? v : d; }
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+  function hash(a, b) { var h = (a * 374761393 + b * 668265263 + 1013904223) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0); }
+  function rectOf(o) {
+    if (!o) return null;
+    if (Array.isArray(o)) o = { x: o[0], y: o[1], w: o[2], h: o[3] };
+    var x = num(o.x, NaN), y = num(o.y, NaN), w = num(o.w != null ? o.w : o.width, NaN), h = num(o.h != null ? o.h : o.height, NaN);
+    return isFinite(x) && isFinite(y) && w > 0 && h > 0 ? { x: x, y: y, w: w, h: h } : null;
+  }
+  function pointOf(o) {
+    if (!o) return null;
+    if (Array.isArray(o)) return o.length >= 4 ? pointOf(rectOf(o)) : (isFinite(+o[0]) && isFinite(+o[1]) ? { x: +o[0], y: +o[1] } : null);
+    var r = rectOf(o); if (r) return { x: r.x + r.w / 2, y: r.y + r.h / 2 };
+    var x = num(o.x, NaN), y = num(o.y, NaN); return isFinite(x) && isFinite(y) ? { x: x, y: y } : null;
+  }
+  // rects minus one rect -> disjoint rects (up to 4 pieces each)
+  function subtract(list, u) {
+    var out = [];
+    for (var i = 0; i < list.length; i++) {
+      var r = list[i], x0 = Math.max(r.x, u.x), y0 = Math.max(r.y, u.y), x1 = Math.min(r.x + r.w, u.x + u.w), y1 = Math.min(r.y + r.h, u.y + u.h);
+      if (x1 <= x0 || y1 <= y0) { out.push(r); continue; }
+      if (y0 > r.y) out.push({ x: r.x, y: r.y, w: r.w, h: y0 - r.y });
+      if (y1 < r.y + r.h) out.push({ x: r.x, y: y1, w: r.w, h: r.y + r.h - y1 });
+      if (x0 > r.x) out.push({ x: r.x, y: y0, w: x0 - r.x, h: y1 - y0 });
+      if (x1 < r.x + r.w) out.push({ x: x1, y: y0, w: r.x + r.w - x1, h: y1 - y0 });
+    }
+    return out;
+  }
+  function rgb(c) { c = String(c || '#ffffff'); if (c[0] === '#') { if (c.length === 4) c = '#' + c[1] + c[1] + c[2] + c[2] + c[3] + c[3]; return [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]; } var m = c.match(/(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/); return m ? [+m[1], +m[2], +m[3]] : [255, 255, 255]; }
+
+  function create(opt) {
+    opt = opt || {};
+    var SKAPI = root.GameDNA_Skin || null, SK = null;
+    try { SK = opt.skin === false || !SKAPI ? null : SKAPI.resolve(opt.skin); } catch (e) { SK = null; }
+    var skin = SK || BUILTIN, pixel = skin.pixel !== false;
+    var pal = skin.palette || BUILTIN.palette, fx = pal.fx || BUILTIN.palette.fx, MO = skin.motion || BUILTIN.motion;
+    var WHITE = fx.white || '#ffffff', WRGB = rgb(WHITE), ACCENT = fx.crit || '#ffb43a', EDGE = opt.edge || pal.ink || '#06061a';
+    var FLASHMAX = clamp(num(MO.flashMax, 0.35), 0.1, 0.8), DITHER = MO.flashMode === 'dither';
+    var P = {}, k; for (k in DEFAULTS) P[k] = DEFAULTS[k];
+    var view = rectOf(opt.view) || rectOf(opt.bounds), seed = num(opt.seed, 1) | 0;
+    var warned = {}, sysReduced = false;
+    try { sysReduced = !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { sysReduced = false; }
+
+    // state: everything advances only in step(), so ?t= fast-forward and ?auto=1 are deterministic
+    var S = { stopLeft: 0, chain: 0, cool: 0, acc: 0, lastSteps: -1, idleDraws: 0, shake: null, scr: 0, scrN: 0, flashes: {}, locals: [], hitNo: 0, frame: 0, ox: 0, oy: 0 };
+    var ST = { hits: 0, light: 0, heavy: 0, finisher: 0, steps: 0, frozenSteps: 0, runSteps: 0, maxChain: 0, capped: 0, maxOffset: 0, shakeFrames: 0,
+      screenFlashFrames: 0, spriteFlashFrames: 0, localFlashFrames: 0, unwired: 0, vanished: 0, cooled: 0, drawTicks: 0, freezes: 0, clears: 0, beginEnd: 0, unbalanced: 0, draws: 0 };
+    var begun = null, drawnRects = [], wiredIds = {}, seen = {}, tainted = false;   // wiredIds: ids ever drawn through sprite() / asked flashing(); seen: since the last draw()
+
+    function warn(key, msg) { if (warned[key]) return; warned[key] = 1; if (root.console) console.warn('GameDNA_HitStop: ' + msg); }
+    function cbRects(src) {
+      var v = src; if (typeof v === 'function') { try { v = v(); } catch (e) { warn('cb-ui', 'uiRects threw: ' + (e && e.message)); v = null; } }
+      var out = []; if (v && v.length) for (var i = 0; i < v.length; i++) { var r = rectOf(v[i]); if (r) out.push(r); }
+      return out;
+    }
+    function reducedOn() { return P.reduced === 'on' || P.reduced === true || (P.reduced === 'system' && sysReduced); }
+    function setParams(o) {
+      o = o || {};
+      for (var key in DEFAULTS) if (o[key] != null) { var d = DEFAULTS[key]; P[key] = typeof d === 'number' ? num(o[key], d) : String(o[key]); }
+      P.strength = ALIAS[String(P.strength).toLowerCase()] || 'heavy';
+      P.stop = clamp(Math.round(P.stop), 0, 20); P.shake = clamp(Math.round(P.shake), 0, 8); P.chain = clamp(Math.round(P.chain), 6, 120);
+      if (['on', 'sprite', 'screen', 'off'].indexOf(P.flash) < 0) P.flash = P.flash === 'true' ? 'on' : P.flash === 'false' ? 'off' : 'on';
+      if (['system', 'on', 'off'].indexOf(P.reduced) < 0) P.reduced = P.reduced === 'true' ? 'on' : 'off';
+    }
+    setParams(opt.params);
+
+    function viewRect(ctx) {
+      if (view) return view;
+      if (ctx && ctx.canvas) return { x: 0, y: 0, w: ctx.canvas.width, h: ctx.canvas.height };
+      return null;
+    }
+    function strengthOf(s) {
+      if (typeof s === 'number' && isFinite(s)) return s < 0.4 ? 'light' : s < 0.8 ? 'heavy' : 'finisher';
+      return ALIAS[String(s == null ? P.strength : s).toLowerCase()] || P.strength;
+    }
+    function startShake(amp, len, dir) {
+      amp = Math.round(amp); if (amp <= 0 || len <= 0 || reducedOn()) return;
+      var cur = S.shake, curAmp = cur ? cur.amp * (1 - cur.f / cur.len) : 0;
+      if (cur && curAmp >= amp) return;                   // a stronger shake is still running: keep it
+      S.hitNo++;
+      S.shake = { amp: amp, len: Math.round(len), f: 0, dir: dir === -1 ? -1 : 1, key: hash(seed, S.hitNo) };
+      sampleShake();
+    }
+    // deterministic decaying shake: x alternates every 2 frames starting in the blow's direction, y a seeded +-1/2 amplitude; integers only
+    function sampleShake() {
+      var s = S.shake; S.ox = 0; S.oy = 0;
+      if (!s || s.f >= s.len) { S.shake = null; return; }
+      var a = Math.round(s.amp * (1 - s.f / s.len)); if (a < 1) a = s.f < s.len ? 1 : 0;
+      var side = ((s.f >> 1) & 1) ? -1 : 1, ry = hash(s.key, s.f) & 3;
+      S.ox = side * s.dir * a;
+      S.oy = s.amp >= 2 ? (ry === 0 ? -1 : ry === 1 ? 1 : 0) * Math.max(1, a >> 1) : 0;
+      var m = Math.max(Math.abs(S.ox), Math.abs(S.oy)); if (m > ST.maxOffset) ST.maxOffset = m;
+    }
+    function freezeFrames(n) {
+      n = Math.round(n); if (n <= 0) return;
+      if (S.cool > 0) { ST.cooled++; return; }          // just hit the chain cap: let the world run before freezing again
+      ST.freezes++;
+      if (n > S.stopLeft) S.stopLeft = n;               // overlapping hits never stack: the longest remaining stop wins
+    }
+
+    // ---- public: events ----
+    function hit(a, b) {
+      try {
+        var o = a && typeof a === 'object' && !Array.isArray(a) ? a : Object.assign({}, b && typeof b === 'object' ? b : {}, a != null ? { strength: a } : {});
+        var st = strengthOf(o.crit ? 'finisher' : o.strength), pr = PRESET[st], red = reducedOn();
+        ST.hits++; ST[st]++;
+        freezeFrames(P.stop * pr.stop);
+        if (P.shake > 0) startShake(Math.max(1, P.shake * pr.amp), pr.len, o.dir === -1 || (o.dir && o.dir.x < 0) ? -1 : 1);
+        if (P.flash === 'on' || P.flash === 'sprite') {
+          var n = red ? 1 : pr.spr, id = o.target != null ? String(o.target) : null, at = pointOf(o.at);
+          if (id != null) {
+            var f = S.flashes[id] || (S.flashes[id] = { left: 0, n: n, at: null });
+            if (n >= f.left) { f.left = n; f.n = n; } if (at) f.at = at;
+          } else if (at) S.locals.push({ at: at, left: n, n: n, owner: null });
+        }
+        if ((P.flash === 'on' && pr.scr) || (P.flash === 'screen' && st !== 'light')) {
+          var sn = red ? 1 : Math.max(1, pr.scr || 1);
+          if (sn >= S.scr) { S.scr = sn; S.scrN = sn; }
+        }
+        return st;
+      } catch (e) { warn('hit', 'hit() failed: ' + (e && e.message)); return null; }
+    }
+    function freeze(ms) { freezeFrames(Math.ceil(num(ms, 0) / FRAME - 1e-6)); }
+    function shake(px, ms) { startShake(clamp(num(px, 0), 0, 8), Math.max(1, Math.round(num(ms, 200) / FRAME)), 1); }
+
+    // ---- public: the step gate ----
+    function tickFrame(fromDraw) {
+      S.frame++; if (!fromDraw) ST.steps++;
+      var frozen = false;
+      if (S.stopLeft > 0) {
+        if (S.chain >= P.chain) { S.stopLeft = 0; S.cool = P.chain; ST.capped++; warn('chain', 'hit-stop ran ' + P.chain + ' frames in a row; forcing a world step (is hit() called every frame?)'); }
+        else { S.stopLeft--; S.chain++; frozen = true; }
+      }
+      if (!frozen) { S.chain = 0; if (S.cool > 0) S.cool--; }
+      if (S.chain > ST.maxChain) ST.maxChain = S.chain;
+      if (!fromDraw) { if (frozen) ST.frozenSteps++; else ST.runSteps++; }
+      // shake and flashes keep running through the freeze (the classic look: the frozen frame trembles)
+      if (S.shake) { S.shake.f++; sampleShake(); if (S.shake) ST.shakeFrames++; }
+      if (S.scr > 0) S.scr--;
+      for (var id in S.flashes) if (--S.flashes[id].left <= 0) delete S.flashes[id];
+      for (var i = S.locals.length - 1; i >= 0; i--) if (--S.locals[i].left <= 0) S.locals.splice(i, 1);
+      return !frozen;
+    }
+    // call FIRST in the fixed step; true = run the world this step, false = hit-stop (skip everything that changes the game)
+    function step(dtMs) {
+      try {
+        var dt = dtMs == null ? FRAME : num(dtMs, FRAME);
+        if (dt <= 0) return S.stopLeft <= 0;
+        S.acc += dt;
+        var run = true, n = 0;
+        while (S.acc >= FRAME - 1e-6 && n < 30) { S.acc -= FRAME; n++; run = tickFrame() && run; }
+        if (S.acc < 0) S.acc = 0;
+        return run;
+      } catch (e) { warn('step', 'step() failed: ' + (e && e.message)); return true; }
+    }
+    function frozen() { return S.stopLeft > 0; }
+    function offset() { return { x: S.ox | 0, y: S.oy | 0 }; }
+
+    // ---- public: drawing ----
+    function begin(ctx) {
+      try {
+        if (!ctx) return offset();
+        if (begun) { ST.unbalanced++; warn('begin', 'begin() called twice without end()'); return offset(); }
+        var V = viewRect(ctx);
+        ctx.save();
+        if (V) { ctx.beginPath(); ctx.rect(V.x, V.y, V.w, V.h); ctx.clip(); }
+        ctx.translate(S.ox | 0, S.oy | 0);
+        begun = { ctx: ctx, ox: S.ox | 0, oy: S.oy | 0, V: V };
+        ST.beginEnd++;
+      } catch (e) { warn('begin', 'begin() failed: ' + (e && e.message)); }
+      return offset();
+    }
+    function end(ctx) {
+      try {
+        if (!begun) { ST.unbalanced++; warn('end', 'end() without begin()'); return; }
+        var b = begun; begun = null; ctx = ctx || b.ctx;
+        ctx.restore();
+        var V = b.V; if (!V || (!b.ox && !b.oy)) return;
+        // the world moved by (ox, oy): paint the strip it uncovered (stale pixels otherwise)
+        ctx.save(); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = EDGE;
+        if (b.ox > 0) ctx.fillRect(V.x, V.y, b.ox, V.h); else if (b.ox < 0) ctx.fillRect(V.x + V.w + b.ox, V.y, -b.ox, V.h);
+        if (b.oy > 0) ctx.fillRect(V.x, V.y, V.w, b.oy); else if (b.oy < 0) ctx.fillRect(V.x, V.y + V.h + b.oy, V.w, -b.oy);
+        ctx.restore();
+      } catch (e) { warn('end', 'end() failed: ' + (e && e.message)); }
+    }
+    function flashing(id) {
+      var f = id != null && S.flashes[String(id)];
+      if (id != null) { wiredIds[String(id)] = 1; seen[String(id)] = 1; }
+      return f && f.left > 0 ? 1 : 0;
+    }
+    // draws the host's sprite; while that id flashes, every pixel the draw changed becomes white
+    function sprite(ctx, id, rect, drawFn) {
+      if (typeof rect === 'function' && drawFn == null) { drawFn = rect; rect = null; }
+      var key = id != null ? String(id) : null, f = key != null ? S.flashes[key] : null;
+      if (key != null) { wiredIds[key] = 1; seen[key] = 1; }
+      if (!f || f.left <= 0 || !ctx || tainted) return runDraw(drawFn);
+      var R = null, before = null, ok = false;
+      try {
+        var r = rectOf(rect) || viewRect(ctx), T = ctx.getTransform ? ctx.getTransform() : null, cw = ctx.canvas.width, ch = ctx.canvas.height;
+        var xs = [r.x, r.x + r.w], ys = [r.y, r.y + r.h], x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+        for (var i = 0; i < 2; i++) for (var j = 0; j < 2; j++) {
+          var X = T ? T.a * xs[i] + T.c * ys[j] + T.e : xs[i], Y = T ? T.b * xs[i] + T.d * ys[j] + T.f : ys[j];
+          x0 = Math.min(x0, X); y0 = Math.min(y0, Y); x1 = Math.max(x1, X); y1 = Math.max(y1, Y);
+        }
+        x0 = clamp(Math.floor(x0) - 1, 0, cw); y0 = clamp(Math.floor(y0) - 1, 0, ch); x1 = clamp(Math.ceil(x1) + 1, 0, cw); y1 = clamp(Math.ceil(y1) + 1, 0, ch);
+        if (x1 > x0 && y1 > y0) { R = { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }; before = ctx.getImageData(R.x, R.y, R.w, R.h).data; ok = true; }
+      } catch (e) { tainted = true; warn('taint', 'cannot read canvas pixels (' + (e && e.message) + '); sprite flash falls back to a contact flash'); }
+      var out = runDraw(drawFn);
+      if (ok) {
+        try {
+          var img = ctx.getImageData(R.x, R.y, R.w, R.h), d = img.data, mixA = pixel ? 1 : 0.85, n = 0;
+          for (var p = 0; p < d.length; p += 4) {
+            if ((d[p] !== before[p] || d[p + 1] !== before[p + 1] || d[p + 2] !== before[p + 2] || d[p + 3] !== before[p + 3]) && d[p] + d[p + 1] + d[p + 2] > 96) {   // keep near-black outline pixels: the silhouette still reads
+              d[p] += (WRGB[0] - d[p]) * mixA; d[p + 1] += (WRGB[1] - d[p + 1]) * mixA; d[p + 2] += (WRGB[2] - d[p + 2]) * mixA; n++;
+            }
+          }
+          if (n) { ctx.putImageData(img, R.x, R.y); ST.spriteFlashFrames++; }
+        } catch (e) { tainted = true; }
+      }
+      return out;
+    }
+    function runDraw(fn) { if (typeof fn !== 'function') return undefined; return fn(); }   // host errors surface as before: we do not hide them
+
+    function drawLocal(g, p, n, left, ox, oy) {
+      var x = Math.round(p.x + ox), y = Math.round(p.y + oy), age = n - left, r = age === 0 ? 4 : 3;
+      g.fillStyle = WHITE;
+      g.fillRect(x - r, y, r * 2 + 1, 1); g.fillRect(x, y - r, 1, r * 2 + 1);
+      g.fillRect(x - 1, y - 1, 3, 3);
+      if (age === 0) { g.fillStyle = ACCENT; g.fillRect(x - r - 1, y, 1, 1); g.fillRect(x + r + 1, y, 1, 1); g.fillRect(x, y - r - 1, 1, 1); g.fillRect(x, y + r + 1, 1, 1); }
+      return { x: x - r - 1, y: y - r - 1, w: r * 2 + 3, h: r * 2 + 3 };
+    }
+    // screen flash (finishers) over the view minus uiRects, plus a contact flash for struck ids whose sprite draw is not wrapped
+    function draw(ctx, offX, offY) {
+      drawnRects = [];
+      if (!ctx) return;
+      var seenNow = seen; seen = {};
+      try {
+        ST.draws++;
+        // sloppy wiring: step() is never called -> after 10 draws in a row without a step (not a fast display: that is 2+ missed 60 Hz steps even at 240 Hz), each draw advances one frame itself,
+        // so flashes and shakes still end (no hit-stop then: there is no step to skip)
+        if (ST.steps === S.lastSteps) { if (++S.idleDraws >= 10 && busy()) { tickFrame(true); ST.drawTicks++; warn('nostep', 'draw() runs but step() is never called: no hit-stop; flashes and shake advance per draw instead'); } }
+        else S.idleDraws = 0;
+        S.lastSteps = ST.steps;
+        var V = viewRect(ctx); if (!V) return;
+        var ox = num(offX, 0), oy = num(offY, 0), UI = cbRects(opt.uiRects);
+        ctx.save();
+        ctx.globalCompositeOperation = 'source-over';
+        var area = [V]; for (var i = 0; i < UI.length; i++) area = subtract(area, UI[i]);   // view minus UI rects, as disjoint rects
+        ctx.beginPath(); for (var ai = 0; ai < area.length; ai++) ctx.rect(area[ai].x, area[ai].y, area[ai].w, area[ai].h);
+        ctx.clip();
+        var locals = [];   // contact flashes: struck ids never wrapped, or not drawn this frame (removed on a killing blow)
+        for (var id in S.flashes) { var f = S.flashes[id]; if (f.left > 0 && (!seenNow[id] || tainted)) { if (f.at) locals.push({ p: f.at, n: f.n || 1, left: f.left, owner: id }); else warn('noat-' + id, 'flash for "' + id + '" has no sprite() wrapper and no hit point `at`'); } }
+        for (var j = 0; j < S.locals.length; j++) locals.push({ p: S.locals[j].at, n: S.locals[j].n, left: S.locals[j].left, owner: null });
+        if (locals.length) {
+          ctx.translate(S.ox | 0, S.oy | 0);   // contact flashes ride the shake with the world
+          for (var q = 0; q < locals.length; q++) { var L = locals[q], rr = drawLocal(ctx, L.p, L.n, L.left, ox, oy); rr.x += S.ox | 0; rr.y += S.oy | 0; rr.owner = L.owner; rr.kind = 'local'; drawnRects.push(rr); }
+          ctx.translate(-(S.ox | 0), -(S.oy | 0));
+          ST.localFlashFrames++;
+          // a struck id not drawn this frame: removed on a killing blow (vanished) or never wrapped (unwired); the first 30 draws cannot tell
+          for (var lq = 0; lq < locals.length; lq++) if (locals[lq].owner != null) {
+            if (wiredIds[locals[lq].owner] || ST.draws <= 30) ST.vanished++; else { ST.unwired++; warn('unwired', 'struck sprite "' + locals[lq].owner + '" is not drawn through sprite() or flashing(): showing a contact flash at `at` instead'); }
+          }
+        }
+        if (S.scr > 0) {
+          var age = S.scrN - S.scr, red = reducedOn(), a = red ? Math.min(0.25, FLASHMAX) : age === 0 ? Math.min(0.8, FLASHMAX * 2) : FLASHMAX;
+          if (DITHER && pixel) {
+            ctx.fillStyle = WHITE;
+            for (var yy = V.y; yy < V.y + V.h; yy++) for (var xx = V.x + ((yy + (age === 0 ? 0 : 1)) & 1); xx < V.x + V.w; xx += age === 0 ? 2 : 4) ctx.fillRect(xx, yy, 1, 1);
+          } else { ctx.globalAlpha = a; ctx.fillStyle = WHITE; ctx.fillRect(V.x, V.y, V.w, V.h); ctx.globalAlpha = 1; }
+          drawnRects.push({ x: V.x, y: V.y, w: V.w, h: V.h, owner: null, kind: 'screen', alpha: a });
+          ST.screenFlashFrames++;
+        }
+        ctx.restore();
+      } catch (e) { warn('draw', 'draw() failed: ' + (e && e.message)); try { ctx.restore(); } catch (e2) { /* nothing */ } }
+    }
+    function clear() {
+      S.stopLeft = 0; S.chain = 0; S.cool = 0; S.acc = 0; S.shake = null; S.scr = 0; S.flashes = {}; S.locals = []; S.ox = 0; S.oy = 0;
+      ST.clears++;
+    }
+    function stats() { var o = {}; for (var key in ST) o[key] = ST[key]; o.frozen = S.stopLeft > 0; o.stopLeft = S.stopLeft; o.screenLeft = S.scr; o.offsetX = S.ox | 0; o.offsetY = S.oy | 0; return o; }
+    function busy() { return S.stopLeft > 0 || !!S.shake || S.scr > 0 || S.locals.length > 0 || Object.keys(S.flashes).some(function (id) { return S.flashes[id].left > 0; }); }
+    function params() { var o = {}; for (var key in P) o[key] = P[key]; return o; }
+
+    return {
+      version: VERSION, hit: hit, freeze: freeze, shake: shake, step: step, frozen: frozen, offset: offset,
+      begin: begin, end: end, sprite: sprite, flashing: flashing, draw: draw, clear: clear,
+      setParams: setParams, params: params, stats: stats, busy: busy, lastDrawn: function () { return drawnRects.slice(); },
+      reduced: reducedOn
+    };
+  }
+
+  root.GameDNA_HitStop = { version: VERSION, create: create, defaults: DEFAULTS, presets: PRESET, strengths: STRENGTHS };
+})(typeof window !== 'undefined' ? window : this);
+</script>
+<script>
+"use strict";
+/* ================= 部位資料（六槽位） =================
+   套裝：real 真實 / super 超級 / speed 高速 / celeste 星光 / boss 指揮官複製（locked 需複製解鎖） */
+const SET_COLORS={
+ real:{main:"#1b9a94",dark:"#0e5552",accent:"#f4c542",visor:"#123c46"},
+ super:{main:"#d94f35",dark:"#7c2718",accent:"#f4c542",visor:"#402018"},
+ speed:{main:"#2f7fd0",dark:"#1d4e82",accent:"#ffdf6b",visor:"#17365d"},
+ celeste:{main:"#e8f2ff",dark:"#5b8fd6",accent:"#f0b429",visor:"#1d5fa8"},
+ boss:{main:"#b0232e",dark:"#3a2a2e",accent:"#c9962e",visor:"#ff3b30"}};
+const PARTS={
+head:[
+ {id:"falcon",set:"real",name:"蒼隼頭・真實系",desc:"命中+15 迴避+10",hit:15,evade:10},
+ {id:"lion",set:"super",name:"炎獅頭・超級系",desc:"HP+30 裝甲+4",hp:30,armor:4},
+ {id:"wind",set:"speed",name:"疾風頭・高速系",desc:"移動+1 迴避+14",move:1,evade:14},
+ {id:"starhelm",set:"celeste",name:"星翼頭盔・星光騎士型",desc:"命中+10 迴避+8 回復4",hit:10,evade:8,regen:4},
+ {id:"horns",set:"boss",name:"雙角頭盔・指揮官型",desc:"HP+35 裝甲+4 命中+6",hp:35,armor:4,hit:6,locked:true}],
+body:[
+ {id:"light",set:"real",name:"輕裝身・真實系",desc:"移動+1 迴避+12",move:1,evade:12},
+ {id:"heavy",set:"super",name:"重裝身・超級系",desc:"HP+60 裝甲+8 移動-1",hp:60,armor:8,move:-1},
+ {id:"wing",set:"speed",name:"飛翼身・變形系",desc:"移動+2 迴避+6",move:2,evade:6},
+ {id:"starcore",set:"celeste",name:"星核軀幹・星光騎士型",desc:"HP+30 裝甲+4 回復6",hp:30,armor:4,regen:6},
+ {id:"reactor",set:"boss",name:"反應爐軀幹・指揮官型",desc:"HP+50 裝甲+7 回復6 移動-1",hp:50,armor:7,regen:6,move:-1,locked:true}],
+arm:[
+ {id:"falconarm",set:"real",name:"蒼隼臂・真實系",desc:"攻擊+3 命中+8",atk:3,hit:8},
+ {id:"lionarm",set:"super",name:"炎獅臂・超級系",desc:"攻擊+6 HP+15",atk:6,hp:15},
+ {id:"windarm",set:"speed",name:"疾風臂・高速系",desc:"攻擊+2 迴避+8",atk:2,evade:8},
+ {id:"stararm",set:"celeste",name:"星翼手臂・星光騎士型",desc:"攻擊+4 命中+6 回復3",atk:4,hit:6,regen:3},
+ {id:"heavyarm",set:"boss",name:"重裝手臂・指揮官型",desc:"攻擊+8 HP+25 裝甲+3",atk:8,hp:25,armor:3,locked:true}],
+leg:[
+ {id:"falconleg",set:"real",name:"蒼隼腿・真實系",desc:"移動+1 迴避+6",move:1,evade:6},
+ {id:"lionleg",set:"super",name:"炎獅腿・超級系",desc:"HP+25 裝甲+3",hp:25,armor:3},
+ {id:"windleg",set:"speed",name:"疾風腿・高速系",desc:"移動+2 迴避+4",move:2,evade:4},
+ {id:"knightleg",set:"celeste",name:"騎士腿甲・星光騎士型",desc:"HP+15 迴避+6 回復2",hp:15,evade:6,regen:2},
+ {id:"heavyleg",set:"boss",name:"重裝腿部・指揮官型",desc:"HP+35 裝甲+4 移動-1",hp:35,armor:4,move:-1,locked:true}],
+weapon:[
+ {id:"saber",name:"光束軍刀",desc:"射程1-2 威力56 命中+6",power:56,rMin:1,rMax:2,hit:6,crit:12,en:10,kind:"melee"},
+ {id:"rifle",name:"狙擊步槍",desc:"射程2-4 威力46 命中+10",power:46,rMin:2,rMax:4,hit:10,crit:8,en:8,kind:"beam"},
+ {id:"fist",name:"火箭重拳",desc:"射程1 威力72 爆擊高",power:72,rMin:1,rMax:1,hit:0,crit:18,en:12,kind:"melee"},
+ {id:"cannon",name:"電磁砲",desc:"射程2-3 威力64 命中-4",power:64,rMin:2,rMax:3,hit:-4,crit:10,en:16,kind:"beam"},
+ {id:"lance",name:"天光聖槍",desc:"射程1-2 威力62 命中+8",power:62,rMin:1,rMax:2,hit:8,crit:12,en:12,kind:"melee"},
+ {id:"axe",name:"熱能戰斧・指揮官型",desc:"射程1 威力76 命中+4",power:76,rMin:1,rMax:1,hit:4,crit:14,en:14,kind:"melee",locked:true}],
+acc:[
+ {id:"booster",name:"推進器",desc:"移動+1 迴避+6",move:1,evade:6},
+ {id:"plate",name:"裝甲片",desc:"HP+25 裝甲+5",hp:25,armor:5},
+ {id:"scope",name:"瞄準鏡",desc:"命中+12 爆擊+6",hit:12,crit:6},
+ {id:"core",name:"氣力核心",desc:"SP+20 氣力傷害加成",sp:20,moraleBoost:true},
+ {id:"starshield",name:"星光圓盾",desc:"HP+20 裝甲+5 迴避+4",hp:20,armor:5,evade:4,shield:"star"},
+ {id:"claw",name:"爪盾・指揮官型",desc:"HP+30 裝甲+6",hp:30,armor:6,shield:"claw",locked:true},
+ {id:"funnel",name:"浮游砲",desc:"命中+5 EN+10・攻擊拆主武器70%＋4段各7.5%獨立判定",hit:5,en:10}]};
+const SLOT_LABEL={head:"頭部",body:"軀幹",arm:"手臂",leg:"腿部",weapon:"武器",acc:"配件"};
+const SLOTS=["head","body","arm","leg","weapon","acc"];
+/* 複製順序（擊墜指揮官依序取得） */
+const COPY_ORDER=[
+ {slot:"weapon",id:"axe",icon:"🪓"},{slot:"head",id:"horns",icon:"👹"},
+ {slot:"body",id:"reactor",icon:"🔴"},{slot:"acc",id:"claw",icon:"🛡️"},
+ {slot:"arm",id:"heavyarm",icon:"💪"},{slot:"leg",id:"heavyleg",icon:"🦵"}];
+
+/* ================= 存檔（localStorage + 存檔碼 v2） ================= */
+let cfg={head:0,body:0,arm:0,leg:0,weapon:0,acc:0};
+let collection=0; /* bitmask，對應 COPY_ORDER */
+let record={win:0,lose:0,best:0};
+/* 隊友機固定組裝（v4.2 抽出共用：出擊與改造頁摘要同源） */
+const ALLY_CFG={a1:{head:0,body:0,arm:0,leg:0,weapon:1,acc:2},a2:{head:1,body:1,arm:1,leg:1,weapon:2,acc:1},a3:{head:2,body:2,arm:2,leg:2,weapon:0,acc:0}};
+/* ================= 資金與機體改造（v3.4，SRW 式） =================
+   擊墜得資金（小兵800/指揮官3000，立即入帳，戰敗/撤退保留，同部位複製）；
+   格納庫改造主角機 HP/EN/裝甲/運動性/武器各5段，費用遞增、即時生效、永久保存。 */
+let funds=0;
+let kills=0; /* 禾芯擊墜數（v3.8 駕駛員卡；舊存檔預設0） */
+let animEnabled=true; /* 戰鬥動畫開關（v4.0.1）：整備頂部＋戰鬥頁各一顆同步按鈕（不同畫面不重複），狀態入存檔；舊存檔預設開 */
+let upgrades={hp:0,en:0,armor:0,mob:0,weapon:0}; /* 主角機改造（v4.0 武器改造，舊存檔無此欄位預設0） */
+let allyUpgrades={a1:null,a2:null,a3:null}; /* 隊友機改造（v4.2）：三台各自五項，sanitize 後填入，舊存檔預設0 */
+let curUpgId="core"; /* 改造分頁目前查看的機體 */
+const UPG_COST=[1000,2000,3500,5500,8000];
+const UPG_DEFS=[
+ {key:"hp",name:"HP",eff:"每段 +15"},
+ {key:"en",name:"EN",eff:"每段 +10"},
+ {key:"armor",name:"裝甲",eff:"每段 減傷4%"},
+ {key:"mob",name:"運動性",eff:"每段 迴避+3"},
+ {key:"weapon",name:"武器",eff:"每段 威力+4"}];
+function sanitizeUpgrades(u){const o={hp:0,en:0,armor:0,mob:0,weapon:0};
+ for(const k in o)o[k]=Math.max(0,Math.min(5,((u||{})[k]|0)));return o;}
+function sanitizeAllyUpgrades(a){const o={};for(const id of ["a1","a2","a3"])o[id]=sanitizeUpgrades(a?a[id]:null);return o;} /* 舊存檔無 allyUpgrades→三台全0 */
+allyUpgrades=sanitizeAllyUpgrades(null);
+function upgState(id){return id==="core"?upgrades:allyUpgrades[id];} /* 該機改造段數（共用資金池、各自段數） */
+function fullUpg(u){u=u||upgrades;return ["hp","en","armor","mob"].every(k=>u[k]>=5);} /* 機體全改造：四項全5段（不含武器） */
+function weaponFull(u){u=u||upgrades;return u.weapon>=5;} /* 武器全改造：射程+1 */
+/* ================= 駕駛員系統（v3.7 禾芯；v4.1 隊友駕駛員） =================
+   擊墜者得經驗（小兵30/指揮官80，即時入帳、戰敗保留，同資金）；
+   升級門檻 100 起每級 +50，每級 +10 BP，BP 分配六能力、可免費重置。
+   公式套各自機體（v4.1 隊友駕駛員同公式），預測與結算共用 forecast/computeStats。 */
+const PILOT_DEFS=[
+ {key:"melee",name:"格鬥",eff:"近戰+0.5%/點"},
+ {key:"shoot",name:"射擊",eff:"射擊+0.5%/點"},
+ {key:"hit",name:"命中",eff:"命中+0.5/點"},
+ {key:"evade",name:"迴避",eff:"迴避+0.5/點"},
+ {key:"skill",name:"技量",eff:"暴擊+0.3/點"},
+ {key:"def",name:"防禦",eff:"減傷0.4%/點"}];
+const SPIRIT_DEFS=[ /* 精神指令（v3.9）：SP制沿用現制，習得由等級推導、不入存檔 */
+ {key:"hit",name:"必中",icon:"🎯",cost:10,lv:1,eff:"命中100%"},
+ {key:"hot",name:"熱血",icon:"🔥",cost:15,lv:1,eff:"傷害1.8倍"},
+ {key:"dodge",name:"閃身",icon:"💨",cost:10,lv:1,eff:"被命中率上限8%"},
+ {key:"focus",name:"集中",icon:"🧭",cost:15,lv:3,eff:"命中迴避+30一回合"},
+ {key:"iron",name:"鐵壁",icon:"🛡️",cost:20,lv:5,eff:"受傷1/4一回合"},
+ {key:"accel",name:"加速",icon:"⚡",cost:10,lv:7,eff:"移動+3本回合"}];
+function spiritUnlocked(d){return pilot.lv>=d.lv;} /* 精神指令目前只有禾芯 */
+let pilot={lv:1,exp:0,bp:0,stats:{melee:0,shoot:0,hit:0,evade:0,skill:0,def:0}};
+/* ================= 隊友駕駛員（v4.1） =================
+   三台隊友機各一位原創駕駛員，與禾芯同公式、同經驗/BP規則，各自成長；
+   擊墜經驗歸擊墜者（援攻擊墜歸援攻者）。換乘本批不做（下一批）。 */
+const PILOT_ROSTER=[
+ {id:"core",name:"禾芯",mech:"鋼球核芯",persona:"搭載在小鋼球本體上的特殊 AI，能複製、製作並裝備其他機體的部位。",line:"禾芯：「部位複製，全開！」"},
+ {id:"a1",name:"沈蒼嵐",mech:"蒼隼量產型",persona:"真實系均衡型射手，冷靜話少，開槍前一定先報座標。",line:"沈蒼嵐：「座標鎖定。蒼隼，狙擊開始。」"},
+ {id:"a2",name:"炎堂獅子",mech:"炎獅試作型",persona:"超級系熱血大姐頭，拳頭永遠比計畫快一步。",line:"炎堂獅子：「燃起來了！炎獅，正面突破！」"},
+ {id:"a3",name:"速水千風",mech:"疾風偵察型",persona:"高速系偵察手，輕快愛搶話，敵人還沒反應就已經繞到背後。",line:"速水千風：「太慢了太慢了——疾風，先走一步！」"}];
+let allyPilots={a1:null,a2:null,a3:null}; /* 各自 lv/exp/bp/stats/kills；sanitize 後填入 */
+let curPilotId="core"; /* 駕駛員分頁目前查看者 */
+function pilotDef(id){return PILOT_ROSTER.find(d=>d.id===id)||PILOT_ROSTER[0];}
+function pilotState(id){return id==="core"?pilot:allyPilots[id];}
+function pilotKills(id){return id==="core"?kills:allyPilots[id].kills;}
+function pilotNeed(lv){return 100+(lv-1)*50;} /* 升級所需經驗（本級進度） */
+function sanitizePilot(p){const o={lv:1,exp:0,bp:0,kills:0,stats:{melee:0,shoot:0,hit:0,evade:0,skill:0,def:0}};
+ if(!p)return o; /* 舊存檔無 pilot 欄位→Lv1 預設，不壞 */
+ o.lv=Math.max(1,Math.min(99,p.lv|0||1));o.exp=Math.max(0,p.exp|0);o.bp=Math.max(0,p.bp|0);o.kills=Math.max(0,Math.min(99999,p.kills|0));
+ for(const d of PILOT_DEFS)o.stats[d.key]=Math.max(0,Math.min(999,((p.stats||{})[d.key]|0)));
+ while(o.exp>=pilotNeed(o.lv)){o.exp-=pilotNeed(o.lv);o.lv++;o.bp+=10;} /* 防呆：經驗溢出自動升級 */
+ return o;}
+function sanitizeAllyPilots(a){const o={};for(const id of ["a1","a2","a3"])o[id]=sanitizePilot(a?a[id]:null);return o;} /* 舊存檔無 allyPilots→三人 Lv1 預設 */
+allyPilots=sanitizeAllyPilots(null);
+let battleExp=0,battleLvUps=0;
+let bpDraft=null; /* BP配點預覽草稿（v3.8）：{key:點數}，確認才扣BP生效、取消丟棄，不入存檔 */
+function draftTotal(){if(!bpDraft)return 0;let t=0;for(const d of PILOT_DEFS)t+=bpDraft[d.key]|0;return t;}
+function gainPilotExp(amount,state){ /* 回傳升級次數；state 省略=禾芯 */
+ const st=state||pilot;st.exp+=amount;battleExp+=amount;let ups=0;
+ while(st.exp>=pilotNeed(st.lv)){st.exp-=pilotNeed(st.lv);st.lv++;st.bp+=10;ups++;}
+ battleLvUps+=ups;saveLocal();return ups;
+}
+function saveLocal(){try{localStorage.setItem("steelcore_v2",JSON.stringify({cfg,collection,record,funds,upgrades,allyUpgrades,pilot,allyPilots,kills,anim:animEnabled}));}catch(e){}}
+try{const s=JSON.parse(localStorage.getItem("steelcore_v2")||"null");
+ if(s){cfg={...cfg,...s.cfg};collection=s.collection|0;record={...record,...s.record};
+  funds=Math.max(0,s.funds|0);upgrades=sanitizeUpgrades(s.upgrades);allyUpgrades=sanitizeAllyUpgrades(s.allyUpgrades);pilot=sanitizePilot(s.pilot);allyPilots=sanitizeAllyPilots(s.allyPilots);kills=Math.max(0,Math.min(99999,s.kills|0));animEnabled=s.anim!==false;}}catch(e){}
+function isUnlocked(slot,idx){
+ const p=PARTS[slot][idx]; if(!p.locked) return true;
+ const ci=COPY_ORDER.findIndex(c=>c.slot===slot&&c.id===p.id);
+ return ci>=0&&!!(collection&(1<<ci));
+}
+function sanitizeCfg(){for(const s of SLOTS){if(!isUnlocked(s,cfg[s])||!PARTS[s][cfg[s]])cfg[s]=0;}}
+sanitizeCfg();
+function exportCode(){
+ const data={v:2,cfg:Object.fromEntries(SLOTS.map(s=>[s,PARTS[s][cfg[s]].id])),collection,record,funds,upgrades,allyUpgrades,pilot,allyPilots,kills,anim:animEnabled};
+ return "GQ2."+btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+}
+function importCode(code){
+ code=(code||"").trim();
+ if(!code.startsWith("GQ2.")) throw new Error("格式不符（需 GQ2. 開頭）");
+ const data=JSON.parse(decodeURIComponent(escape(atob(code.slice(4)))));
+ if(data.v!==2) throw new Error("版本不符");
+ collection=(data.collection|0)&63; /* 收藏進度可互轉 */
+ for(const s of SLOTS){const i=PARTS[s].findIndex(p=>p.id===(data.cfg||{})[s]);cfg[s]=i>=0?i:0;}
+ if(data.record) record={...record,...data.record};
+ funds=Math.max(0,data.funds|0); /* 舊存檔碼無資金/改造欄位→預設0，不壞 */
+ upgrades=sanitizeUpgrades(data.upgrades);
+ allyUpgrades=sanitizeAllyUpgrades(data.allyUpgrades); /* 舊存檔碼無隊友改造→三台全0 */
+ pilot=sanitizePilot(data.pilot); /* 舊存檔碼無駕駛員欄位→Lv1 */
+ allyPilots=sanitizeAllyPilots(data.allyPilots); /* 舊存檔碼無隊友駕駛員→三人 Lv1 */
+ kills=Math.max(0,Math.min(99999,data.kills|0)); /* 舊存檔碼無擊墜欄位→0 */
+ animEnabled=data.anim!==false; /* 舊存檔碼無動畫欄位→開 */
+ bpDraft=null; /* 匯入後丟棄未確認的配點預覽 */
+ sanitizeCfg(); saveLocal();
+}
+function part(slot){return PARTS[slot][cfg[slot]];}
+function computeStats(c,isCore,pilotSt,upgSt){ /* pilotSt=該機駕駛員 stats；upgSt=該機改造段數（隊友用，主角省略用 upgrades） */
+ const st={hp:150,en:70,move:4,armor:8,hit:0,evade:10,crit:5,regen:0,sp:30,atk:0,moraleBoost:false};
+ for(const slot of ["head","body","arm","leg","acc"]){
+  const p=PARTS[slot][c[slot]];
+  for(const k of ["hp","en","move","armor","hit","evade","crit","regen","sp","atk"]) if(p[k])st[k]+=p[k]; /* en：浮游砲 EN+10（v4.3） */
+  if(p.moraleBoost)st.moraleBoost=true;
+ }
+ const upg=upgSt||(isCore?upgrades:null);
+ if(upg){ /* 改造套該機（v4.2 四機皆可）：HP+15/段、EN+10/段、裝甲減傷4%/段、運動性迴避+3/段 */
+  st.hp+=upg.hp*15;st.en+=upg.en*10;
+  st.armorCut=upg.armor*0.04;st.evade+=upg.mob*3;
+  if(fullUpg(upg)){st.hp+=30;st.evade+=5;} /* 機體全改造獎勵：HP+30、迴避+5（預測/結算共用此函式） */
+ }else st.armorCut=0;
+ /* 駕駛員六能力套各自機體（禾芯/隊友同公式）：命中/迴避+0.5/點、技量暴擊+0.3/點、防禦減傷0.4%/點（上限50%） */
+ const ps=pilotSt||(isCore?pilot.stats:null);
+ if(ps){st.hit+=ps.hit*0.5;st.evade+=ps.evade*0.5;st.crit+=ps.skill*0.3;st.pilotDefCut=Math.min(0.5,ps.def*0.004);}
+ else st.pilotDefCut=0;
+ st.move=Math.max(2,st.move);
+ st.weapon={...PARTS.weapon[c.weapon]};
+ st.weapon.power+=st.atk;
+ if(upg){ /* 武器改造套該機：每段威力+4（滿段+20）；全5段射程+1。預測/結算共用 weapon 物件 */
+  st.weapon.power+=upg.weapon*4;
+  if(weaponFull(upg))st.weapon.rMax+=1;
+ }
+ return st;
+}
+
+/* ================= 向量紙娃娃（逐件換裝） =================
+   每槽位獨立 SVG 圖層，依套裝換色換形；左右臂分開、裙甲歸軀幹、腿不含裙甲。 */
+let svgSeq=0;
+function mechSVG(c,flip){
+ const gid="cg"+(++svgSeq);
+ const H=PARTS.head[c.head],B=PARTS.body[c.body],A=PARTS.arm[c.arm],L=PARTS.leg[c.leg],
+       W=PARTS.weapon[c.weapon],AC=PARTS.acc[c.acc];
+ const hc=SET_COLORS[H.set],bc=SET_COLORS[B.set],ac=SET_COLORS[A.set],lc=SET_COLORS[L.set];
+ /* 背翼（依軀幹套裝） */
+ let wings="";
+ if(B.set==="speed")wings='<path d="M48 46 L6 18 L18 60 L46 62 Z M72 46 L114 18 L102 60 L74 62 Z" fill="#7cc7ff" stroke="#245a9c" stroke-width="3"/>';
+ if(B.set==="celeste")wings='<path d="M48 44 L14 14 L22 44 L12 34 L30 62 L46 60 Z M72 44 L106 14 L98 44 L108 34 L90 62 L74 60 Z" fill="#dceeff" stroke="#5b8fd6" stroke-width="2.5"/>';
+ if(B.set==="boss")wings='<path d="M46 42 L16 16 L26 62 L46 60 Z M74 42 L104 16 L94 62 L74 60 Z" fill="#7c1d26" stroke="#3a2a2e" stroke-width="3"/>';
+ /* 腿（不含裙甲） */
+ const legW=(L.set==="super"||L.set==="boss")?13:10;
+ const legs=`<path d="M52 80 L46 103 M68 80 L74 103" stroke="${lc.dark}" stroke-width="${legW}" stroke-linecap="round"/>
+  <path d="M38 104 h18 M66 104 h18" stroke="${lc.main}" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="49" cy="92" r="5" fill="${lc.main}"/><circle cx="71" cy="92" r="5" fill="${lc.main}"/>`;
+ /* 雙臂（左右分開、鏡像對稱，肩甲在手臂） */
+ const pauldron=(x,dir)=>`<path d="M${x} 42 q${14*dir} -4 ${16*dir} 8 l-4 10 h${-14*dir} Z" fill="${ac.main}" stroke="${ac.dark}" stroke-width="2.5"/>`;
+ const arms=`<path d="M38 52 L28 78" stroke="${ac.dark}" stroke-width="9" stroke-linecap="round"/>
+  <path d="M82 52 L92 78" stroke="${ac.dark}" stroke-width="9" stroke-linecap="round"/>
+  ${pauldron(40,-1)}${pauldron(80,1)}
+  <circle cx="27" cy="80" r="6" fill="${ac.main}" stroke="${ac.dark}" stroke-width="2"/>
+  <circle cx="93" cy="80" r="6" fill="${ac.main}" stroke="${ac.dark}" stroke-width="2"/>`;
+ /* 軀幹（含裙甲） */
+ const wide=(B.set==="super"||B.set==="boss");
+ const torso=`<path d="M${wide?34:42} 44 L${wide?86:78} 44 L76 74 L44 74 Z" fill="${bc.main}" stroke="${bc.dark}" stroke-width="3"/>
+  <path d="M42 74 h36 l6 12 h-14 l-4-7 h-12 l-4 7 H36 Z" fill="${bc.dark}"/>
+  <path d="M44 74 h32" stroke="${bc.accent}" stroke-width="3"/>`;
+ const coreCol=B.set==="boss"?"#ff3b30":(B.set==="celeste"?"#7cc7ff":"#ffd166");
+ const coreBall=`<circle cx="60" cy="58" r="9.5" fill="url(#${gid})" stroke="#33445c" stroke-width="2"/><circle cx="60" cy="58" r="4" fill="${coreCol}"/>`;
+ /* 頭 */
+ let headSvg="";
+ const face=`<rect x="44" y="18" width="32" height="23" rx="6" fill="${hc.main}" stroke="${hc.dark}" stroke-width="3"/><rect x="50" y="27" width="20" height="5" rx="2.5" fill="${hc.visor}"/>`;
+ if(H.set==="real")headSvg=`<path d="M60 3 L67 18 L53 18 Z" fill="${hc.accent}"/>${face}`;
+ if(H.set==="super")headSvg=`<path d="M44 20 L28 4 L50 12 Z M76 20 L92 4 L70 12 Z" fill="${hc.accent}" stroke="${hc.dark}" stroke-width="2"/>${face}`;
+ if(H.set==="speed")headSvg=`<path d="M60 3 L65 18 L55 18 Z" fill="${hc.accent}"/>${face}<path d="M44 28 L30 21 M76 28 L90 21" stroke="#7cc7ff" stroke-width="5" stroke-linecap="round"/>`;
+ if(H.set==="celeste")headSvg=`<path d="M60 2 l3 8 8 1 -6 6 2 8 -7-5 -7 5 2-8 -6-6 8-1 Z" fill="${hc.accent}"/>${face}<path d="M44 22 L28 10 L36 28 Z M76 22 L92 10 L84 28 Z" fill="#dceeff" stroke="${hc.dark}" stroke-width="2"/>`;
+ if(H.set==="boss")headSvg=`<path d="M46 20 Q30 14 26 0 Q42 6 50 14 Z M74 20 Q90 14 94 0 Q78 6 70 14 Z" fill="${hc.accent}" stroke="${hc.dark}" stroke-width="2"/>${face}`;
+ /* 武器（右手） */
+ let weaponSvg="";
+ if(W.id==="saber")weaponSvg='<path d="M93 80 L104 56" stroke="#263238" stroke-width="7" stroke-linecap="round"/><path d="M104 56 L114 34" stroke="#bfe9ff" stroke-width="6" stroke-linecap="round"/><path d="M104 56 L114 34" stroke="#3d9bff" stroke-width="2.5" stroke-linecap="round"/>';
+ if(W.id==="rifle")weaponSvg='<g transform="rotate(-24 93 78)"><rect x="70" y="74" width="46" height="7" rx="3" fill="#263238"/><rect x="108" y="72" width="10" height="11" rx="2" fill="#f4c542"/></g>';
+ if(W.id==="fist")weaponSvg='<circle cx="97" cy="80" r="15" fill="#f0b429" stroke="#7c2718" stroke-width="3"/><path d="M88 71 l-7-6 M97 65 v-9" stroke="#ffd166" stroke-width="4" stroke-linecap="round"/>';
+ if(W.id==="cannon")weaponSvg='<g transform="rotate(-14 93 72)"><rect x="76" y="64" width="38" height="16" rx="5" fill="#455a6b" stroke="#22303d" stroke-width="3"/><circle cx="112" cy="72" r="6" fill="#22303d"/><circle cx="90" cy="72" r="4" fill="#7cc7ff"/></g>';
+ if(W.id==="lance")weaponSvg='<path d="M93 86 L106 30" stroke="#c9962e" stroke-width="5" stroke-linecap="round"/><path d="M106 30 l4-16 4 14 -4 8 Z" fill="#bfe9ff" stroke="#5b8fd6" stroke-width="2"/>';
+ if(W.id==="axe")weaponSvg='<path d="M93 88 L102 46" stroke="#3a2a2e" stroke-width="6" stroke-linecap="round"/><path d="M102 46 q16 0 15 18 q-11-2-17-9 Z" fill="#ff7043" stroke="#7c1d26" stroke-width="2.5"/><path d="M117 64 q-6 2-12-1" stroke="#ffd166" stroke-width="3" fill="none"/>';
+ /* 配件（盾在左臂） */
+ let accSvg="";
+ if(AC.shield==="star")accSvg='<circle cx="24" cy="72" r="17" fill="#e8f2ff" stroke="#c9962e" stroke-width="4"/><path d="M24 60 l3 8 8 1 -6 6 2 8 -7-5 -7 5 2-8 -6-6 8-1 Z" fill="#f0b429"/>';
+ if(AC.shield==="claw")accSvg='<path d="M12 52 h24 l-3 34 q-9 8-18 0 Z" fill="#b0232e" stroke="#3a2a2e" stroke-width="3"/><path d="M16 86 l-3 12 M24 88 v13 M32 86 l3 12" stroke="#cfd8e3" stroke-width="4" stroke-linecap="round"/>';
+ if(AC.id==="booster")accSvg='<path d="M42 102 l-4 10 M78 102 l4 10" stroke="#ffb74d" stroke-width="6" stroke-linecap="round"/>';
+ if(AC.id==="plate")accSvg='<path d="M36 44 h48 l-4 11 H40 Z" fill="#cfd8e3" stroke="#5d718c" stroke-width="2.5" opacity=".92"/>';
+ if(AC.id==="scope")accSvg='<circle cx="78" cy="22" r="7" fill="none" stroke="#ffd166" stroke-width="3"/><path d="M78 15 v14 M71 22 h14" stroke="#ffd166" stroke-width="2"/>';
+ if(AC.id==="core")accSvg='<circle cx="60" cy="58" r="16" fill="none" stroke="#ffd166" stroke-width="2.5" stroke-dasharray="5 4" opacity=".9"/>';
+ if(AC.id==="funnel"){ /* 浮游砲 4 單元：機體兩側小三角錐（程式繪製，浮動；分鏡 .funnel-out 飛出散開，--fx/--fy 為散開向量） */
+  const fu=(x,y,fx,fy,d)=>`<g class="funnel-unit" style="--fx:${fx}px;--fy:${fy}px;animation-delay:${d}s"><path d="M${x} ${y-9} L${x+7} ${y+7} L${x-7} ${y+7} Z" fill="#2f7fd0" stroke="#bfe9ff" stroke-width="2"/><circle cx="${x}" cy="${y+1}" r="2.6" fill="#fff"/><circle cx="${x}" cy="${y+1}" r="4.6" fill="none" stroke="#7cc7ff" stroke-width="1.6" opacity=".9"/></g>`;
+  accSvg=fu(-4,34,-16,-16,0)+fu(-8,66,-20,10,.45)+fu(124,34,16,-16,.22)+fu(128,66,20,10,.67);
+ }
+ return `<svg viewBox="-16 -8 152 132" aria-hidden="true"><defs><radialGradient id="${gid}" cx="35%" cy="30%"><stop offset="0%" stop-color="#fff"/><stop offset="45%" stop-color="#b9c9dd"/><stop offset="100%" stop-color="#5d718c"/></radialGradient></defs>${flip?'<g transform="translate(120,0) scale(-1,1)">':"<g>"}<g class="mech-bob">${wings}${legs}${arms}${torso}${coreBall}${headSvg}${weaponSvg}${accSvg}</g></g></svg>`;
+}
+
+/* ================= 格納庫 UI ================= */
+const $=id=>document.getElementById(id);
+function renderHangar(){
+ const hangarEl=$("tabScroll"),keepScroll=hangarEl?hangarEl.scrollTop:0; /* 重繪保留捲動位置（標籤內容區） */
+ $("preview").innerHTML=mechSVG(cfg);
+ $("partRows").innerHTML=SLOTS.map(slot=>{
+  const p=part(slot);
+  return `<div class="part-row"><div class="slot">${SLOT_LABEL[slot]}</div>
+  <button class="arrow" data-slot="${slot}" data-dir="-1">◀</button>
+  <div class="part"><div class="pname">${p.name}</div><div class="pdesc">${p.desc}</div></div>
+  <button class="arrow" data-slot="${slot}" data-dir="1">▶</button></div>`;
+ }).join("");
+ document.querySelectorAll(".arrow").forEach(b=>b.onclick=()=>{
+  const slot=b.dataset.slot,n=PARTS[slot].length;let i=cfg[slot];
+  do{i=(i+Number(b.dataset.dir)+n)%n;}while(!isUnlocked(slot,i));
+  cfg[slot]=i;saveLocal();renderHangar();
+ });
+ const st=computeStats(cfg,true),w=st.weapon;
+ $("stats").innerHTML=
+  `<div>HP<b>${st.hp}</b></div><div>移動<b>${st.move}</b></div><div>裝甲<b>${st.armor}</b></div><div>命中<b>+${Math.round((st.hit+w.hit)*10)/10}</b></div>`+
+  `<div>迴避<b>${Math.round(st.evade*10)/10}</b></div><div>威力<b>${w.power}</b></div><div>射程<b>${w.rMin}-${w.rMax}</b></div>`+
+  `<div>EN<b>${st.en}</b></div><div>減傷<b>${Math.round(st.armorCut*100)}%</b></div><div>SP<b>${st.sp}</b></div>`;
+ /* 改造面板（v4.2 四機切換：小卡只顯示機體/駕駛員名，段數只在下方列出現一次） */
+ const curUpg=upgState(curUpgId);
+ $("upgPicker").innerHTML=PILOT_ROSTER.map(d=>
+  `<button data-upgpick="${d.id}" class="${d.id===curUpgId?"on":""}">${d.mech.replace("量產型","").replace("試作型","").replace("偵察型","")}<small>${d.name}</small></button>`).join("");
+ document.querySelectorAll("[data-upgpick]").forEach(b=>b.onclick=()=>{
+  if(b.dataset.upgpick===curUpgId)return;
+  curUpgId=b.dataset.upgpick;renderHangar();
+ });
+ if(curUpgId==="core"){$("upgSummary").textContent="";$("upgSummary").style.display="none";} /* 主角數值已在上方常駐列，不重複 */
+ else{const ast=computeStats(ALLY_CFG[curUpgId],false,allyPilots[curUpgId].stats,curUpg);
+  $("upgSummary").style.display="";
+  $("upgSummary").textContent=`出擊 HP ${ast.hp+15}・EN ${ast.en}・迴避 ${Math.round(ast.evade*10)/10}・減傷 ${Math.round(ast.armorCut*100)}%・${ast.weapon.name} 威力 ${ast.weapon.power} 射程 ${ast.weapon.rMin}-${ast.weapon.rMax}`;}
+ $("fundsTop").textContent=funds.toLocaleString(); /* 資金/戰績只在底部常駐列顯示一次（v4.0.1 資訊去重） */
+ $("recordTop").textContent=`${record.win}勝 ${record.lose}敗`+(record.best?`・最佳${record.best}回合`:"");
+ $("upgRows").innerHTML=UPG_DEFS.map(d=>{
+  const lv=curUpg[d.key],max=lv>=5,cost=max?0:UPG_COST[lv];
+  const segs=[0,1,2,3,4].map(i=>`<span class="seg${i<lv?" done":i===lv?" next":""}"></span>`).join("");
+  return `<div class="upg-row"><span class="uname">${d.name}</span><span class="segbar">${segs}<span class="segnum">${lv}/5</span></span><span class="ueff">${d.eff}</span><button data-upg="${d.key}" ${max||funds<cost?"disabled":""}>${max?"MAX":"💰"+cost.toLocaleString()}</button></div>`;
+ }).join("");
+ const fb=$("fullBonus"),full=fullUpg(curUpg);
+ fb.className=full?"on":"";fb.id="fullBonus";
+ fb.textContent=full?"🏆 機體全改造獎勵達成：HP+30・迴避+5":"🏆 機體全改造獎勵：四項全5段 → HP+30・迴避+5";
+ const wb=$("weaponBonus"),wfull=weaponFull(curUpg);
+ wb.className=wfull?"on":"";wb.id="weaponBonus";
+ wb.textContent=wfull?"🏆 武器全改造獎勵達成：射程+1":"🏆 武器全改造獎勵：武器全5段 → 射程+1";
+ document.querySelectorAll("[data-upg]").forEach(b=>b.onclick=()=>{
+  const key=b.dataset.upg,lv=curUpg[key];
+  if(lv>=5||funds<UPG_COST[lv])return;
+  funds-=UPG_COST[lv];curUpg[key]++;saveLocal();renderHangar(); /* 共用資金池扣款、段數記在該機 */
+ });
+ /* 駕駛員四人切換+詳情卡+六能力膠囊格+BP預覽（v4.1；捲動由 renderHangar 統一保留）
+    小卡只顯示姓名/機體（+BP待分配圓點），數字只在詳情卡出現一次，不重複資訊。 */
+ const curP=pilotState(curPilotId),curDef=pilotDef(curPilotId);
+ const draftLeft=curP.bp-draftTotal(); /* 預覽中剩餘可用BP */
+ $("pilotPicker").innerHTML=PILOT_ROSTER.map(d=>{
+  const st=pilotState(d.id);
+  return `<button data-pick="${d.id}" class="${d.id===curPilotId?"on":""}">${st.bp>0?'<span class="bpdot" title="有 BP 待分配"></span>':""}${d.name}<small>${d.mech}</small></button>`;
+ }).join("");
+ document.querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>{
+  if(b.dataset.pick===curPilotId)return;
+  curPilotId=b.dataset.pick;bpDraft=null; /* 切換丟棄未確認預覽 */
+  renderHangar();
+ });
+ $("pilotName").textContent=`🎖️ ${curDef.name}（${curDef.mech}）`;
+ $("pilotPersona").textContent=curDef.persona;
+ $("pilotLv").textContent=curP.lv;
+ $("pilotKills").textContent=pilotKills(curPilotId);
+ $("pilotNext").textContent=pilotNeed(curP.lv)-curP.exp;
+ $("pilotExp").textContent=`${curP.exp}/${pilotNeed(curP.lv)}`;
+ $("pilotBp").textContent=draftLeft;
+ $("pilotExpFill").style.width=Math.min(100,curP.exp/pilotNeed(curP.lv)*100)+"%";
+ $("spiritWrap").style.display=curPilotId==="core"?"":"none"; /* 精神指令目前只有禾芯 */
+ $("miniLv").textContent=pilot.lv;$("miniKills").textContent=kills;
+ $("miniBp").textContent=pilot.bp-(curPilotId==="core"?draftTotal():0);
+ $("pilotRows").innerHTML=PILOT_DEFS.map(d=>{
+  const cur=curP.stats[d.key],add=bpDraft?(bpDraft[d.key]|0):0;
+  return `<div class="pstat"><div class="pn">${d.name}</div><div class="pv">${cur}${add?`<span class="to">→${cur+add}</span>`:""}</div><div class="pe">${d.eff}</div><div class="pbtns"><button class="minus" data-pminus="${d.key}" ${add<=0?"disabled":""}>−</button><button data-pilot="${d.key}" ${draftLeft<=0?"disabled":""}>+</button></div></div>`;
+ }).join("");
+ document.querySelectorAll("[data-pilot]").forEach(b=>b.onclick=()=>{
+  if(curP.bp-draftTotal()<=0)return;
+  if(!bpDraft)bpDraft={};bpDraft[b.dataset.pilot]=(bpDraft[b.dataset.pilot]|0)+1;
+  renderHangar(); /* 只進預覽草稿，不扣BP、不存檔 */
+ });
+ document.querySelectorAll("[data-pminus]").forEach(b=>b.onclick=()=>{
+  if(!bpDraft||!(bpDraft[b.dataset.pminus]>0))return;
+  bpDraft[b.dataset.pminus]--;if(draftTotal()<=0)bpDraft=null;
+  renderHangar();
+ });
+ $("spiritGrid").innerHTML=SPIRIT_DEFS.map(d=>{const un=spiritUnlocked(d);
+  return `<div class="spirit-cell${un?"":" locked"}">${un?d.icon+" "+d.name:"????"}<br><small>${un?"SP "+d.cost+"・"+d.eff:"Lv"+d.lv+" 習得"}</small></div>`;}).join("");
+ const pv=$("pilotPreview");
+ if(bpDraft&&draftTotal()>0){pv.classList.add("on");
+  $("pilotPreviewText").textContent=`${curDef.name} 消費 BP ${draftTotal()}（可用 ${curP.bp}）`;
+ }else pv.classList.remove("on");
+ /* 收藏面板 */
+ const got=COPY_ORDER.filter((c,i)=>collection&(1<<i)).length;
+ $("collCount").textContent=`${got}/6`;
+ $("collGrid").innerHTML=COPY_ORDER.map((c,i)=>{
+  const p=PARTS[c.slot].find(x=>x.id===c.id),has=!!(collection&(1<<i));
+  return `<button class="coll-item${has?"":" locked"}" data-copy="${i}"><span class="ic">${has?c.icon:"❓"}</span>${has?p.name.replace("・指揮官型",""):"未複製"}</button>`;
+ }).join("");
+ document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>{
+  const i=Number(b.dataset.copy);if(!(collection&(1<<i)))return;
+  const c=COPY_ORDER[i];cfg[c.slot]=PARTS[c.slot].findIndex(p=>p.id===c.id);
+  saveLocal();renderHangar();
+ });
+ if(hangarEl)hangarEl.scrollTop=keepScroll;
+}
+/* ================= 標籤頁與說明摺疊（v3.5；v3.6標籤列左右滑動） =================
+   切標籤各自保留捲動位置；摺疊狀態存 foldOpen，重繪/切標籤不重置。 */
+let curTab="assemble";const tabScrollPos={};const foldOpen={};
+function setTab(t){
+ const sc=$("tabScroll");if(sc)tabScrollPos[curTab]=sc.scrollTop;
+ curTab=t;
+ document.querySelectorAll("#tabBar button").forEach(b=>{b.classList.toggle("on",b.dataset.tab===t);if(b.dataset.tab===t&&b.scrollIntoView)b.scrollIntoView({inline:"nearest",block:"nearest"});});
+ document.querySelectorAll(".tab-panel").forEach(pn=>pn.classList.toggle("on",pn.id==="tab-"+t));
+ $("pilotMini").style.display=t==="pilot"?"none":"flex"; /* 駕駛員頁已有完整卡片，小卡隱藏避免 Lv/擊墜/BP 重複（v4.0.1） */
+ if(sc)sc.scrollTop=tabScrollPos[t]||0;
+}
+document.querySelectorAll("#tabBar button").forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+/* 動畫開關（v4.0.1）：整備頂部與戰鬥頁兩顆按鈕同步同一狀態，戰鬥中可隨時切；切換即存檔 */
+function renderAnimBtns(){for(const id of ["animBtnHangar"]){const b=$(id);if(!b)continue;
+ b.textContent=animEnabled?"🎬 動畫：開":"🎬 動畫：關";b.classList.toggle("off",!animEnabled);b.setAttribute("aria-pressed",String(animEnabled));}}
+function toggleAnim(){animEnabled=!animEnabled;renderAnimBtns();saveLocal();}
+$("animBtnHangar").onclick=toggleAnim;renderAnimBtns();
+document.querySelectorAll("[data-fold]").forEach(b=>b.onclick=()=>{
+ const k=b.dataset.fold;foldOpen[k]=!foldOpen[k];
+ $("fold-"+k).classList.toggle("on",!!foldOpen[k]);
+ b.textContent=b.textContent.replace(/[▾▴]$/,"")+(foldOpen[k]?"▴":"▾");
+});
+$("pilotConfirm").onclick=()=>{ /* 確認養成：草稿扣BP生效並存檔（目前查看的駕駛員） */
+ const curP=pilotState(curPilotId);
+ if(!bpDraft||draftTotal()<=0||draftTotal()>curP.bp)return;
+ curP.bp-=draftTotal();
+ for(const d of PILOT_DEFS)curP.stats[d.key]+=bpDraft[d.key]|0;
+ bpDraft=null;saveLocal();renderHangar();
+};
+$("pilotCancel").onclick=()=>{bpDraft=null;renderHangar();}; /* 取消預覽：不扣BP */
+$("pilotReset").onclick=()=>{ /* 免費重置：目前查看者已分配點數全數退回 BP（未確認草稿先丟棄） */
+ bpDraft=null;const curP=pilotState(curPilotId);
+ let back=0;for(const d of PILOT_DEFS){back+=curP.stats[d.key];curP.stats[d.key]=0;}
+ curP.bp+=back;saveLocal();renderHangar();
+};
+$("randomBtn").onclick=()=>{
+ for(const slot of SLOTS){
+  const open=PARTS[slot].map((p,i)=>i).filter(i=>isUnlocked(slot,i));
+  cfg[slot]=open[Math.floor(Math.random()*open.length)];
+ }
+ saveLocal();renderHangar();
+};
+/* ================= 存檔碼置頂彈窗（v3.9.1） =================
+   匯出：readonly+inputmode=none，點選全選不召喚鍵盤，另有複製鈕。
+   匯入：彈窗貼頂開啟後同步 focus 輸入格（同一點擊手勢內，iOS才會跳鍵盤），
+   鍵盤佔下半畫面時輸入格仍在上半可見，可長按貼上。 */
+function saveMsg(text,isErr){
+ const m=$("saveMsg");m.textContent=text||"";m.className=isErr?"err":"";
+}
+function openSaveModal(mode){
+ const isImport=mode==="import";
+ $("saveTitle").textContent=isImport?"💾 匯入存檔碼":"💾 匯出存檔碼";
+ $("saveExportPane").style.display=isImport?"none":"block";
+ $("saveImportPane").style.display=isImport?"block":"none";
+ saveMsg("");
+ if(!isImport)$("exportCode").value=exportCode(); /* 每次開啟重新匯出最新進度 */
+ $("saveModal").classList.add("on");
+ if(isImport)$("importCode").focus(); /* 同步focus：鍵盤跳出、輸入格在彈窗上半不被遮 */
+}
+function closeSaveModal(){
+ $("saveModal").classList.remove("on");
+ if(document.activeElement&&document.activeElement.blur)document.activeElement.blur(); /* 收鍵盤 */
+}
+$("exportBtn").onclick=()=>openSaveModal("export");
+$("importBtn").onclick=()=>openSaveModal("import");
+$("saveClose").onclick=closeSaveModal;
+$("saveModal").onclick=e=>{if(e.target===$("saveModal"))closeSaveModal();}; /* 點背景關閉 */
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("saveModal").classList.contains("on"))closeSaveModal();});
+$("exportCode").onclick=e=>{e.target.select();}; /* readonly全選，不召喚鍵盤 */
+$("copyBtn").onclick=async()=>{
+ const code=$("exportCode").value;
+ try{
+  if(navigator.clipboard&&navigator.clipboard.writeText)await navigator.clipboard.writeText(code);
+  else{$("exportCode").select();document.execCommand("copy");}
+  saveMsg("✅ 已複製存檔碼，貼到備忘錄保存即可。");
+ }catch(e){
+  $("exportCode").select();
+  saveMsg("自動複製失敗：已全選，請長按欄位選「拷貝」。",true);
+ }
+};
+$("doImportBtn").onclick=()=>{
+ try{
+  importCode($("importCode").value);
+  $("importCode").value="";
+  closeSaveModal();renderAnimBtns();renderHangar();alert("存檔碼匯入完成！");
+ }catch(e){saveMsg("匯入失敗："+e.message+"（請確認貼上的是完整 GQ2. 存檔碼）",true);}
+};
+
+/* ================= 戰場（平衡：敵多弱、我少強） ================= */
+const COLS=7,ROWS=8;
+const TERRAIN={"1,2":"forest","5,2":"forest","3,4":"building","0,5":"forest","6,5":"building","2,6":"building"};
+let battleIncome=0; /* 本場擊墜收入（結算顯示；已即時入帳） */
+let units=[],turn=1,phase="player",selected=null,pendingTarget=null,busy=false,skipCut=false;
+let inputLockUntil=0,skipArmAt=0,attackSeq=0,lastAttackSeq=0; /* 動畫期間輸入護盾/跳過防連點/攻擊序號 */
+let spirit={hit:false,hot:false,dodge:false,focus:false,iron:false,accel:false};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+/* ================= GameDNA hit-stop-shake 適配（DOM/SVG分鏡，非canvas） =================
+   模組原文在上方script；本遊戲無固定步進rAF世界迴圈，改以分鏡時序適配：
+   命中瞬間 juice.hit() 一次 → rAF驅動 juice.step()（推進freeze/shake/flash計數）
+   → offset() 套到 #cutShake transform（機體+特效抖，HUD不抖）
+   → flashing(def.id) 切受擊閃白 class、stats().screenLeft 驅動 finisher 全場閃白
+   → hit-stop = 等 frozen() 結束的微延遲（light約50ms/heavy約100ms/finisher約200ms，Chen試玩後上調一級），
+     震屏在背景續演不拖節奏；跳過時立即 clear，不擋跳過/反擊/防重入。MISS/動畫關閉不觸發。
+   強度：一般命中 light；大傷害(>=60) heavy（克制）；CRIT/擊墜 finisher。
+   參數 stop:6（light3幀/heavy6幀/finisher12幀）、shake:12（振幅約3/6/12px）。 */
+const juice=GameDNA_HitStop.create({seed:1,params:{stop:6,shake:12,flash:"on",reduced:"system"}});
+let juiceRaf=0,juiceTarget=null;
+function juiceReset(){
+ if(juiceRaf)cancelAnimationFrame(juiceRaf);juiceRaf=0;juiceTarget=null;juice.clear();
+ const sh=$("cutShake");if(sh)sh.style.transform="";
+ const m=$("cutMech");if(m)m.classList.remove("flashWhite");
+ const f=$("cutFlash");if(f)f.style.opacity="0";
+}
+function juiceDrive(){
+ if(juiceRaf)return;
+ const tick=()=>{
+  juiceRaf=0;
+  if(!$("cutin").classList.contains("on")){juiceReset();return;}
+  juice.step(1000/60);
+  const o=juice.offset();
+  $("cutShake").style.transform=(o.x||o.y)?`translate(${o.x}px,${o.y}px)`:"";
+  $("cutMech").classList.toggle("flashWhite",!!juice.flashing(juiceTarget));
+  $("cutFlash").style.opacity=juice.stats().screenLeft>0?"0.35":"0";
+  if(juice.busy())juiceRaf=requestAnimationFrame(tick);
+  else{$("cutShake").style.transform="";$("cutMech").classList.remove("flashWhite");$("cutFlash").style.opacity="0";}
+ };
+ juiceRaf=requestAnimationFrame(tick);
+}
+async function juiceImpact(atk,def,result){
+ if(!result.hit||skipCut)return; /* MISS不觸發；已跳過不觸發 */
+ const strength=(result.crit||def.hp<=0)?"finisher":(result.dmg>=60?"heavy":"light");
+ juiceTarget=def.id;
+ juice.hit({strength,target:def.id,dir:atk.side==="ally"?-1:1}); /* 我方右攻左首踢向左、敵方反之 */
+ juiceDrive();
+ const t0=Date.now();
+ while(juice.frozen()&&!skipCut&&Date.now()-t0<300)await sleep(16); /* hit-stop微停頓，上限保險 */
+ if(skipCut)juiceReset(); /* 跳過立即清，不吃掉反擊分鏡 */
+}
+/* ================= 輕量傷害數字（原生CSS/DOM，取代damage-pop模組） =================
+   Chen試v2.9好玩但有時卡卡：學其動態（punch彈跳放大+弧線上飄+淡出約1.1s），
+   拿掉字體美術特效（純文字，無描邊/光芒/漸層；CRIT只放大+變色+CRIT前綴）。
+   只動transform/opacity，動畫結束移除節點；一擊一數字，amount=實際扣血（clamp後）。
+   位置以守方機體bbox錨定並clamp在舞台內（含弧線漂移量）；MISS維持#cutDmg文字。
+   跳過/切鏡/關閉/戰鬥開始由popClear清節點；hit-stop v2.8強度不變。 */
+const FLOAT_STACK_K=0.72; /* v4.3.1：浮字疊柱間距收緊係數（Chen實測原間距太大）；字框含行高留白，0.72倍視覺字形不重疊。地圖浮字與分鏡段字共用 */
+function popClear(){const l=$("cutPop");if(l)l.innerHTML="";}
+function dmgPopSpawn(atk,def,result,stageR,mechR,opts={}){ /* opts: amount/label/delay/yOff/seg（v4.3 浮游段分段彈字） */
+ /* 實際扣血（apply已執行、clamp後）；量測異常時退回結算傷害，命中必有數字 */
+ let lost=opts.amount??Math.max(0,(result.preHp??def.hp)-def.hp);
+ if(lost<=0&&opts.amount==null)lost=Math.max(0,result.dmg||0);
+ if(lost<=0&&!opts.label)return;
+ const el=document.createElement("div");
+ el.className="dmg-pop"+(opts.seg?" seg":"")+(result.crit&&!opts.seg?" crit":"");
+ el.textContent=opts.label??((result.crit?"CRIT -":"-")+lost);
+ if(opts.delay){el.style.animationDelay=opts.delay+"ms";el.style.animationFillMode="both";}
+ const dx=atk.side==="ally"?-28:28; /* 弧線朝擊退方向漂移：我方右攻左→向左，敵方反之 */
+ /* Safari不支援calc()乘法：漂移分段值在JS預算，keyframes只做加法 */
+ el.style.setProperty("--dx",dx+"px");
+ el.style.setProperty("--dx1",Math.round(dx*.15)+"px");
+ el.style.setProperty("--dx2",Math.round(dx*.38)+"px");
+ /* 先給舞台內預設位置再掛上（量測失敗也置中可見，不靠動畫才出現） */
+ const sw=stageR&&stageR.width>0?stageR.width:320,sh=stageR&&stageR.height>0?stageR.height:480;
+ let x=sw/2,y=sh*.4;
+ if(mechR&&stageR&&mechR.width>0){x=mechR.left+mechR.width/2-stageR.left;y=mechR.top-stageR.top-(opts.yOff||0);}
+ el.style.left=x+"px";el.style.top=y+"px";
+ $("cutPop").appendChild(el);
+ let w=el.offsetWidth||90;const h=el.offsetHeight||48; /* 量測失敗用估值clamp，仍在舞台內 */
+ /* v4.2.1：clamp 須預留 punch 放大峰值 scale(1.35) 的半寬，舊版只算 w/2，
+    守方靠邊時 CRIT 長字串放大瞬間被 #cutPop overflow 吃掉（只看到 T -60）。
+    字串放大後仍寬於舞台時先縮字級再量測，保證完整入框。 */
+ if(w*1.35>sw-12){const fs=parseFloat(getComputedStyle(el).fontSize)||46;
+  el.style.fontSize=Math.max(20,Math.floor(fs*(sw-12)/(w*1.35)))+"px";w=el.offsetWidth||w;}
+ const halfW=w*1.35/2+6; /* 放大峰值半寬+邊距 */
+ x=Math.min(Math.max(x,halfW-Math.min(0,dx)),Math.max(halfW-Math.min(0,dx),sw-halfW-Math.max(0,dx)));
+ y=Math.min(Math.max(y,h*1.35/2+20),Math.max(h*1.35/2+20,sh-8)); /* 上緣預留punch放大+上飄空間 */
+ el.style.left=x+"px";el.style.top=y+"px";
+ const kill=()=>el.remove();
+ el.addEventListener("animationend",kill,{once:true});
+ setTimeout(kill,1400+(opts.delay||0)); /* 保險：動畫事件遺失/reduced-motion無動畫也不留節點 */
+}
+function makeUnit(id,name,side,x,y,c,opts={}){
+ const pState=side==="ally"?pilotState(id):null; /* 我方駕駛員狀態（core=禾芯、a1-a3=隊友） */
+ const uState=side==="ally"?upgState(id):null; /* 該機改造段數（v4.2 四機皆套） */
+ const st=computeStats(c,!!opts.core,pState?pState.stats:null,uState);
+ /* 平衡同步 Space：主角傷害x1.15 HP+20、隊友x1.08 HP+15；敵小兵傷害x0.68 命中-6、HP 60-70 */
+ let hp=st.hp;
+ if(opts.core)hp+=20; else if(side==="ally")hp+=15;
+ if(opts.hp)hp=opts.hp;
+ const dmgMul=opts.core?1.15:(side==="ally"?1.08:(opts.boss?0.85:0.68));
+ return {id,name,side,x,y,cfg:c,st,weapon:st.weapon,dmgMul,pilotRef:pState,upgRef:uState,
+  pilotName:side==="ally"?pilotDef(id).name:(opts.boss?"格蘭將軍":"敵軍駕駛員"),
+  pilotLv:side==="ally"?null:(opts.boss?5:1), /* 我方等級即時讀 pilotRef，敵方固定 */
+  hitAdj:side==="enemy"&&!opts.boss?-6:0,
+  hp,maxHp:hp,en:st.en,maxEn:st.en,sp:st.sp,morale:100,
+  acted:false,moved:false,countered:false,attackedCount:0,supportAtk:1,supportDef:1,boss:!!opts.boss,core:!!opts.core};
+}
+function startBattle(){
+ battleIncome=0;battleExp=0;battleLvUps=0;
+ juiceReset();popClear(); /* 戰鬥開始清hit-stop/傷害數字狀態 */
+ turn=1;phase="player";selected=null;pendingTarget=null;busy=false;
+ enemyRunning=false;resolveDepth=0;skipCut=false;
+ spirit={hit:false,hot:false,dodge:false};
+ units=[
+  makeUnit("core","鋼球核芯・禾芯","ally",3,7,{...cfg},{core:true}),
+  makeUnit("a1","蒼隼量產型","ally",1,7,{...ALLY_CFG.a1}),
+  makeUnit("a2","炎獅試作型","ally",5,7,{...ALLY_CFG.a2}),
+  makeUnit("a3","疾風偵察型","ally",3,6,{...ALLY_CFG.a3}),
+  makeUnit("e1","敵軍小兵・甲","enemy",1,1,{head:0,body:0,arm:0,leg:0,weapon:0,acc:1},{hp:65}),
+  makeUnit("e2","敵軍小兵・乙","enemy",5,1,{head:0,body:0,arm:0,leg:0,weapon:0,acc:1},{hp:65}),
+  makeUnit("e3","敵軍砲兵","enemy",3,0,{head:0,body:1,arm:0,leg:1,weapon:3,acc:1},{hp:70}),
+  makeUnit("e4","敵軍突擊兵","enemy",0,2,{head:2,body:2,arm:2,leg:2,weapon:0,acc:0},{hp:60}),
+  makeUnit("e5","敵軍突擊兵","enemy",6,2,{head:2,body:2,arm:2,leg:2,weapon:0,acc:0},{hp:60}),
+  makeUnit("boss","重裝指揮官","enemy",3,1,{head:4,body:4,arm:4,leg:4,weapon:5,acc:5},{hp:200,boss:true})];
+ $("hangar").classList.remove("on");$("battle").classList.add("on");
+ $("overlay").classList.remove("on");
+ buildBoard();render();
+ setMsg("禾芯：「敵軍接近中。擊墜指揮官就能複製他的部位！」");
+}
+function buildBoard(){
+ const board=$("board");board.innerHTML="";
+ for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
+  const t=document.createElement("div");
+  t.className="tile"+(((x+y)%2)?" alt":"");
+  t.style.left=(x/COLS*100)+"%";t.style.top=(y/ROWS*100)+"%";
+  t.style.width=(100/COLS)+"%";t.style.height=(100/ROWS)+"%";
+  const terr=TERRAIN[x+","+y];
+  if(terr)t.innerHTML=`<span class="terr">${terr==="forest"?"🌲":"🏢"}</span>`;
+  t.dataset.x=x;t.dataset.y=y;t.onclick=()=>onTile(x,y);
+  board.appendChild(t);
+ }
+}
+function unitAt(x,y){return units.find(u=>u.hp>0&&u.x===x&&u.y===y);}
+function unitPilotLv(u){return u.pilotRef?u.pilotRef.lv:u.pilotLv;}
+function dist(a,b){return Math.abs(a.x-b.x)+Math.abs(a.y-b.y);}
+function inRange(u,t){const d=dist(u,t);return d>=u.weapon.rMin&&d<=u.weapon.rMax;}
+function effMove(u){return u.st.move+(u.core&&spirit.accel?3:0);} /* 加速：移動+3本回合 */
+/* ================= 援攻/援防（v3.9，只我方，敵方不援護） =================
+   援攻：我方攻擊時，相鄰存活隊友武器射程涵蓋目標→每回合1次追擊（傷害50%）。
+   援防：我方被攻擊且命中時，相鄰隊友每回合1次擋刀（傷害轉移且減半）。
+   次數為戰鬥內狀態不存檔；每回合開始（新回合）重置。 */
+function adjacentAllies(u){return units.filter(v=>v!==u&&v.side==="ally"&&v.hp>0&&Math.abs(v.x-u.x)+Math.abs(v.y-u.y)===1);}
+function supportAttacker(atk,def){
+ if(atk.side!=="ally")return null;
+ const cands=adjacentAllies(atk).filter(v=>v.supportAtk>0&&inRange(v,def));
+ if(!cands.length)return null;
+ return cands.sort((a,b)=>forecast(b,def,false,{noSpirit:true,focusOverride:(def.attackedCount||0)+1}).dmg-forecast(a,def,false,{noSpirit:true,focusOverride:(def.attackedCount||0)+1}).dmg)[0];
+}
+function supportDefender(def){
+ if(def.side!=="ally")return null;
+ const cands=adjacentAllies(def).filter(v=>v.supportDef>0);
+ if(!cands.length)return null;
+ return cands.sort((a,b)=>b.hp-a.hp)[0];
+}
+function supportForecast(atk,def){ /* 援攻預估：主攻後集火+1、傷害50%，與結算同公式 */
+ const sup=supportAttacker(atk,def);if(!sup)return null;
+ const f=forecast(sup,def,false,{noSpirit:true,focusOverride:(def.attackedCount||0)+1});
+ return {sup,hit:f.hit,dmg:Math.max(1,Math.round(f.dmg*0.5))};
+}
+function moveTiles(u){
+ const res=[];
+ for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)
+  if(Math.abs(x-u.x)+Math.abs(y-u.y)<=effMove(u)&&!unitAt(x,y))res.push([x,y]);
+ return res;
+}
+function tileEl(x,y){return document.querySelector(`.tile[data-x="${x}"][data-y="${y}"]`);}
+function render(){
+ document.querySelectorAll(".unit").forEach(e=>e.remove());
+ const board=$("board");
+ for(const u of units){
+  if(u.hp<=0)continue;
+  const el=document.createElement("div");
+  el.className="unit"+(u.side==="enemy"?" enemy":"")+(u.boss?" boss":"")+(u.acted&&u.side==="ally"?" acted":"")+(selected===u?" selected":"");
+  el.id="unit-"+u.id;
+  el.style.left=(u.x/COLS*100)+"%";el.style.top=(u.y/ROWS*100)+"%";
+  el.innerHTML=`<div class="inner">${u.core?'<span class="core-dot">⚙️</span>':""}${u.attackedCount?`<span class="focusnum" title="本回合已被攻擊${u.attackedCount}次，閃避-${u.attackedCount*10}%">🎯×${u.attackedCount}</span>`:""}${u.side==="ally"?`<span class=\"supnum\" title=\"援攻剩${u.supportAtk}・援防剩${u.supportDef}\">援${u.supportAtk}/${u.supportDef}</span>`:""}${mechSVG(u.cfg)}<span class="hpnum">${u.hp}/${u.maxHp}</span><div class="hpbar"><div class="hpfill" style="width:${Math.max(0,u.hp/u.maxHp*100)}%"></div></div></div>`;
+  board.appendChild(el);
+ }
+ document.querySelectorAll(".tile").forEach(t=>t.classList.remove("move","target"));
+ if(selected&&phase==="player"&&!busy){
+  if(!selected.moved)for(const [x,y] of moveTiles(selected))tileEl(x,y)?.classList.add("move");
+  for(const e of units)if(e.side==="enemy"&&e.hp>0&&inRange(selected,e)&&selected.en>=selected.weapon.en)tileEl(e.x,e.y)?.classList.add("target");
+ }
+ $("turnLabel").textContent=`第 ${turn} 回合`+(phase==="enemy"?"・敵方":"");
+ const core=units.find(u=>u.core);
+ $("unitInfo").textContent=selected
+  ?`${selected.name} HP ${selected.hp}/${selected.maxHp} EN ${selected.en} 氣力 ${selected.morale}`
+  :`鋼球 HP ${core.hp}/${core.maxHp}・SP ${core.sp}・氣力 ${core.morale}`;
+ updateCmd();
+}
+function setMsg(s){$("msg").textContent=s;}
+function updateCmd(){
+ const core=units.find(u=>u.core);
+ const can=phase==="player"&&!busy&&selected===core&&!core.acted;
+ $("spHit").disabled=!can||core.sp<10||spirit.hit;
+ $("spHot").disabled=!can||core.sp<15||spirit.hot;
+ $("spDodge").disabled=!can||core.sp<10||spirit.dodge;
+ $("spHit").classList.toggle("armed",spirit.hit);
+ $("spHot").classList.toggle("armed",spirit.hot);
+ $("spDodge").classList.toggle("armed",spirit.dodge);
+ for(const [id,key] of [["spFocus","focus"],["spIron","iron"],["spAccel","accel"]]){
+  const d=SPIRIT_DEFS.find(x=>x.key===key),un=spiritUnlocked(d);
+  $(id).textContent=un?`${d.icon} ${d.name} ${d.cost}`:`???? Lv${d.lv}`;
+  $(id).disabled=!can||!un||core.sp<d.cost||spirit[key]||(key==="accel"&&core.moved);
+  $(id).classList.toggle("armed",spirit[key]);
+ }
+ $("waitBtn").disabled=!(phase==="player"&&!busy&&selected);
+ $("endTurnBtn").disabled=!(phase==="player"&&!busy);
+}
+function onTile(x,y){
+ if(phase!=="player"||busy||Date.now()<inputLockUntil)return;
+ hideForecast();
+ const u=unitAt(x,y);
+ if(u&&u.side==="ally"){
+  if(selected&&selected!==u&&selected.moved&&!selected.acted){setMsg(`${selected.name} 已移動，先攻擊或待機。`);return;}
+  if(u.acted){setMsg(`${u.name} 本回合已行動。`);selected=null;render();return;}
+  selected=u;
+  setMsg(u.core?"禾芯：「我來了！點藍格移動，或直接點紅框敵人。」":`${u.pilotName}：「${u.name}，待命。點藍格移動，或點紅框敵人。」`);
+  render();return;
+ }
+ if(!selected)return;
+ if(u&&u.side==="enemy"){
+  if(inRange(selected,u)){
+   if(selected.en<selected.weapon.en){setMsg("EN 不足。");return;}
+   showForecast(selected,u);
+  }else setMsg(`射程外（${selected.weapon.name} 射程 ${selected.weapon.rMin}-${selected.weapon.rMax}，距離 ${dist(selected,u)}）。`);
+  return;
+ }
+ if(!selected.moved&&Math.abs(x-selected.x)+Math.abs(y-selected.y)<=effMove(selected)&&!u){
+  selected.x=x;selected.y=y;selected.moved=true;render();
+  const t=units.filter(e=>e.side==="enemy"&&e.hp>0&&inRange(selected,e));
+  setMsg(t.length?"移動完成。點紅框敵人攻擊，或按待機。":"移動完成。射程內沒有敵人，按待機。");
+ }
+}
+function terrainBonus(u){
+ const t=TERRAIN[u.x+","+u.y];
+ return {evade:t==="forest"?12:0,armor:t==="building"?6:0};
+}
+function hasFunnel(u){return !!(u&&u.core&&PARTS.acc[u.cfg.acc]&&PARTS.acc[u.cfg.acc].id==="funnel");} /* 浮游砲（v4.3）：只有主角機裝備時多段 */
+function forecast(atk,def,isCounter,opts={}){
+ const tb=terrainBonus(def);
+ /* SRW 閃避衰減：同一階段（我方/敵方各自）每被攻擊一次，閃避-10%＝命中+10。
+    預測與結算共用此公式；必中/閃身在下方覆寫，優先序不變。 */
+ const focusBonus=(opts.focusOverride??(def.attackedCount||0))*10;
+ let hit=78+atk.st.hit+atk.weapon.hit+atk.hitAdj-def.st.evade-tb.evade+focusBonus;
+ if(!opts.noSpirit&&atk.core&&spirit.focus)hit+=30; /* 集中：命中+30 */
+ if(!opts.noSpirit&&def.core&&spirit.focus)hit-=30; /* 集中：迴避+30 */
+ if(!opts.noSpirit&&atk.core&&spirit.hit)hit=100;
+ if(!opts.noSpirit&&def.core&&spirit.dodge)hit=Math.min(hit,8);
+ hit=Math.max(5,Math.min(100,hit));
+ /* 駕駛員格鬥/射擊：依武器 kind（melee=近戰、beam=射擊）每點傷害+0.5%，套攻方駕駛員（禾芯/隊友同公式） */
+ const pilotAtkMul=atk.pilotRef?1+(atk.weapon.kind==="melee"?atk.pilotRef.stats.melee:atk.pilotRef.stats.shoot)*0.005:1;
+ let dmg=Math.max(4,Math.round(atk.weapon.power*atk.dmgMul*(1+(atk.morale-100)/160*(atk.st.moraleBoost?1.8:1))-def.st.armor-tb.armor));
+ if(pilotAtkMul!==1)dmg=Math.max(4,Math.round(dmg*pilotAtkMul)); /* 格鬥/射擊加成套最終傷害，比例精確 */
+ if(def.st.armorCut)dmg=Math.max(4,Math.round(dmg*(1-def.st.armorCut))); /* 裝甲改造減傷，預測=結算共用 */
+ if(def.st.pilotDefCut)dmg=Math.max(4,Math.round(dmg*(1-def.st.pilotDefCut))); /* 駕駛員防禦減傷，下限4 */
+ if(!opts.noSpirit&&atk.core&&spirit.hot)dmg=Math.round(dmg*1.8);
+ if(!opts.noSpirit&&def.core&&spirit.iron)dmg=Math.max(1,Math.round(dmg/4)); /* 鐵壁：受傷1/4 */
+ if(isCounter)dmg=Math.max(4,Math.round(dmg*0.7)); /* 反擊實際傷害 70% */
+ /* 反擊預測與結算同條件：守方在射程內且 EN 足夠（miss 或低傷存活都會反擊；
+    命中擊墜則不反擊）。舊版用 def.hp>dmg 判斷、又不看 EN，預測與實際不一致。 */
+ const counter=(!isCounter&&inRange(def,atk)&&def.en>=def.weapon.en)?forecast(def,atk,true).dmg:0;
+ /* 反擊命中我方時援防預估（轉移減半），預測=結算同規則 */
+ const counterGuard=(counter&&atk.side==="ally")?supportDefender(atk):null;
+ return {hit,dmg,counter,focusBonus,counterGuard,counterGuardDmg:counterGuard?Math.max(1,Math.round(counter/2)):0};
+}
+function forecastSide(u,role,hit,dmg,afterHp){
+ const hpPct=Math.max(0,Math.min(100,u.hp/u.maxHp*100)),enPct=u.maxEn?Math.max(0,Math.min(100,u.en/u.maxEn*100)):0;
+ return `<div class="f-role">${role}</div><div class="f-name">${u.name}</div><div class="f-pilot">🎖️ ${u.pilotName} Lv ${unitPilotLv(u)}</div>`+
+ `<div class="f-weapon">${u.weapon.name}<small>威力 ${u.weapon.power}・射程 ${u.weapon.rMin}-${u.weapon.rMax}・EN ${u.weapon.en}</small></div>`+
+ `<div class="f-barlab"><span>HP</span><span>${u.hp}/${u.maxHp}</span></div><div class="f-bar f-hp"><i style="width:${hpPct}%"></i></div>`+
+ `<div class="f-barlab"><span>EN</span><span>${u.en}/${u.maxEn}</span></div><div class="f-bar f-en"><i style="width:${enPct}%"></i></div>`+
+ `<div class="f-hitlab">命中率</div><div class="f-hit">${hit===null?"--":Math.round(hit*10)/10+"%"}</div>`+
+ `<div class="f-dmg">${dmg===null?"無反擊":"預估傷害 "+dmg}<small>${afterHp}</small></div>`;
+}
+function showForecast(atk,def){
+ pendingTarget=def;
+ const f=forecast(atk,def,false);
+ const cf=f.counter?forecast(def,atk,true):null; /* 反擊命中率（傷害與 f.counter 同公式） */
+ const sf=supportForecast(atk,def);
+ /* 左右位置固定：敵左紅、我右藍（同分鏡）；攻守標籤依實際攻守互換 */
+ const enemy=atk.side==="enemy"?atk:def, ally=atk.side==="enemy"?def:atk;
+ const enemyIsAtk=enemy===atk;
+ $("fEnemy").innerHTML=forecastSide(enemy,enemyIsAtk?"⚔️ 攻方":"🛡️ 守方"+(f.counter?"・反攻":""),
+  enemyIsAtk?f.hit:(cf?cf.hit:null),enemyIsAtk?f.dmg:(cf?f.counter:null),
+  enemyIsAtk?`敵方攻擊後 我HP 約${Math.max(0,ally.hp-f.dmg)}`:(cf?`反擊後 我HP 約${Math.max(0,ally.hp-f.counter)}`:""));
+ $("fAlly").innerHTML=forecastSide(ally,enemyIsAtk?"🛡️ 守方"+(f.counter?"・反攻":""):"⚔️ 攻方",
+  enemyIsAtk?(cf?cf.hit:null):f.hit,enemyIsAtk?(cf?f.counter:null):f.dmg,
+  enemyIsAtk?(cf?`反擊後 敵HP 約${Math.max(0,enemy.hp-f.counter)}`:""):`攻擊後 敵HP 約${Math.max(0,enemy.hp-f.dmg)}`);
+ const fc=$("fCounter");
+ fc.className="f-counter"+(f.counter?"":" none");
+ fc.textContent=f.counter?"↩️ 反攻":"無反擊";
+ const supNotes=[];
+ if(sf)supNotes.push(`🛡️ 援攻<br>${sf.sup.name}`);
+ if(f.counterGuard)supNotes.push(`🛡️ 援防<br>${f.counterGuard.name}`);
+ $("fSupport").innerHTML=supNotes.length?supNotes.join("<br>"):"援護<br>無";
+ /* 小字註記：保留舊預測全部資訊（集火/裝甲改造/HP變化/援護數值）＋地形/精神/武器改造 */
+ const tb=terrainBonus(def),terr=TERRAIN[def.x+","+def.y];
+ const spiritNotes=[];
+ if(atk.core||def.core){if(spirit.hit)spiritNotes.push("必中");if(spirit.hot)spiritNotes.push("熱血");if(spirit.dodge)spiritNotes.push("閃身");if(spirit.focus)spiritNotes.push("集中");if(spirit.iron)spiritNotes.push("鐵壁");}
+ $("forecastText").innerHTML=
+  `<b>${atk.name}</b>（攻）→ <b>${def.name}</b>（守）：命中 ${Math.round(f.hit*10)/10}%${f.focusBonus?`（集中火力+${f.focusBonus}%・已被攻擊${def.attackedCount}次）`:""}・傷害約 ${f.dmg}${def.st.armorCut?`（裝甲改造-${Math.round(def.st.armorCut*100)}%）`:""}（守方HP ${def.hp}→約${Math.max(0,def.hp-f.dmg)}）`+
+  (f.counter?(f.counterGuard?`・反擊命中 ${Math.round(cf.hit*10)/10}%・約 ${f.counter}，${f.counterGuard.name} 援防擋刀（轉移約 ${f.counterGuardDmg}）`:`・反擊命中 ${Math.round(cf.hit*10)/10}%・約 ${f.counter}（攻方HP ${atk.hp}→約${Math.max(0,atk.hp-f.counter)}）`):"・無反擊")+
+  (sf?`<br>🛡️ 援攻：${sf.sup.name} 追擊（命中 ${Math.round(sf.hit*10)/10}%・傷害約 ${sf.dmg}，主攻未擊墜時）`:"")+
+  `<br>地形：${terr==="forest"?"🌲森林（守方迴避+12）":terr==="building"?"🏢建築（守方裝甲+6）":"平地（無加成）"}`+
+  (spiritNotes.length?`・精神：${spiritNotes.join("／")}`:"")+
+  (atk.upgRef&&atk.upgRef.weapon?`・武器改造 ${atk.upgRef.weapon}/5（威力+${atk.upgRef.weapon*4}${weaponFull(atk.upgRef)?"・射程+1":""}）`:"")+
+  (hasFunnel(atk)?`<br>🛰️ 浮游砲多段：主武器約 ${Math.max(1,Math.round(f.dmg*.7))}（70%）＋浮游砲 4 段各約 ${Math.max(1,Math.round(f.dmg*.075))}（7.5%），各段獨立命中判定（同命中率），主武器 MISS 浮游段仍判定；總量不變。`:"")+
+  (f.counter&&hasFunnel(def)?`<br>🛰️ 反擊含浮游砲多段：主武器約 ${Math.max(1,Math.round(f.counter*.7))}＋4 段各約 ${Math.max(1,Math.round(f.counter*.075))}，各段獨立判定。`:"");
+ $("forecast").classList.add("on");
+}
+function hideForecast(){pendingTarget=null;$("forecast").classList.remove("on");}
+$("forecast").onclick=e=>e.stopPropagation(); /* 預測面板與棋盤是兄弟節點，再擋冒泡保險 */
+$("cancelBtn").onclick=hideForecast;
+let attackInFlight=false;
+$("attackBtn").onclick=async(e)=>{
+ e.stopPropagation();e.preventDefault();
+ if(attackInFlight||!selected||!pendingTarget||busy||selected.acted||Date.now()<inputLockUntil)return;
+ attackInFlight=true;
+ const seq=++attackSeq;
+ const atk=selected,def=pendingTarget;
+ /* 立即消費目標並鎖定行動：touch+click 雙重派發/連點/版面位移的幽靈點擊
+    第二次進來時 pendingTarget 已空、atk 已 acted、busy 已 true，三重擋下。 */
+ hideForecast();busy=true;atk.acted=true;$("attackBtn").disabled=true;render();
+ try{await resolveAttack(atk,def,false,seq);}
+ finally{attackInFlight=false;}
+ selected=null;busy=false;$("attackBtn").disabled=false;
+ if(checkEnd())return;
+ render();
+ if(units.filter(u=>u.side==="ally"&&u.hp>0).every(u=>u.acted))enemyPhase();
+};
+
+/* ================= SRW 分鏡 =================
+   攻方 solo（我方在右攻左、敵方在左攻右）→ 硬切守方 solo（攻擊打進畫面）→ 反擊交換角色。 */
+$("skipBtn").onclick=()=>{if(Date.now()>=skipArmAt)skipCut=true;}; /* 連點跳過不吃掉反擊分鏡 */
+async function cutWait(ms){const t0=Date.now();while(Date.now()-t0<ms&&!skipCut)await sleep(40);}
+function cutShow(u,sidePos,line,banner,hpShow){
+ const mech=$("cutMech");
+ mech.style.transition="none"; /* 硬切：禁止攻方衝鋒 transform 過渡到守方，免滑入閃爍 */
+ mech.className=sidePos;
+ mech.innerHTML=mechSVG(u.cfg,sidePos==="right"); /* 右側我方面向左 */
+ $("cutName").textContent=u.name;
+ $("cutHpNum").textContent=`HP ${hpShow??u.hp}/${u.maxHp}`;
+ $("cutLine").textContent=line||"";
+ const b=$("cutBanner");b.textContent=banner||"";b.classList.toggle("on",!!banner);
+ $("cutDmg").className="";$("cutDmg").textContent="";popClear(); /* 切鏡清舊數字，免殘留到下一鏡 */
+ $("cutFx").innerHTML="";
+ const fill=$("cutHpFill");
+ /* 切換顯示單位時血條不可過渡：舊版從攻方血量%滑到守方血量%，
+    MISS 也看起來像掉血、命中像掉兩次。先瞬間定位，再恢復過渡給受擊掉血用。 */
+ fill.style.transition="none";
+ fill.style.width=Math.max(0,(hpShow??u.hp)/u.maxHp*100)+"%";
+ fill.style.background=u.side==="enemy"?"#ff7a6b":"#69d66f";
+ void fill.offsetWidth;
+ fill.style.transition="";
+ void mech.offsetWidth;mech.style.transition=""; /* 定位完成才恢復過渡（衝鋒/閃避用） */
+}
+let pendingSegFloats=[]; /* v4.3：動畫開時浮游段地圖浮字等分鏡關閉（回地圖）才依序彈，免被分鏡蓋住 */
+function flushSegFloats(){const q=pendingSegFloats;pendingSegFloats=[];
+ for(const it of q)it.segs.forEach((sg,i)=>setTimeout(()=>floatTxt(it.def,sg.text,sg.cls),i*180));}
+function closeCutin(){juiceReset();popClear();if($("cutin").classList.contains("on")){ $("cutin").classList.remove("on");inputLockUntil=Date.now()+400;flushSegFloats();}} /* 動畫關閉時不誤鎖輸入 */
+async function playCutin(atk,def,result,keepOpen){
+ if(result._played)return; /* 同一次結算的分鏡只演一次，任何重複呼叫直接忽略 */
+ result._played=true;
+ if(!animEnabled)return;
+ skipCut=false;skipArmAt=Date.now()+300; /* 跳過只跳當前分鏡，開場300ms內連點不生效 */
+ $("cutin").classList.add("on");
+ const atkPos=atk.side==="ally"?"right":"left"; /* 我方右、敵方左 */
+ $("cutBoth").textContent=`攻 ${atk.name} HP ${atk.hp}/${atk.maxHp}　守 ${def.name} HP ${def.hp}/${def.maxHp}`;
+ const line=result.funnel?"禾芯：「浮游砲，齊射！」":(atk.side==="ally"?pilotDef(atk.id).line:(atk.boss?"格蘭將軍：「碾碎他們！」":`${atk.name}，攻擊！`));
+ cutShow(atk,atkPos,line,result.funnel?atk.weapon.name+"＋浮游砲":atk.weapon.name);
+ await cutWait(900); /* 攻方 solo 停留看得清（我方在右） */
+ if(result.funnel){ /* 4 單元飛出散開、依序射三層光束（主角在右、朝左射出畫面） */
+  $("cutMech").classList.add("funnel-out");
+  const fx0=$("cutFx");
+  for(let i=0;i<4;i++){const b=document.createElement("div");b.className="funnel-beam";
+   b.style.left="0%";b.style.width="58%";b.style.top=(30+i*13)+"%";b.style.animationDelay=(i*180)+"ms";fx0.appendChild(b);}
+ }
+ $("cutMech").classList.add(atkPos==="right"?"chargeL":"chargeR",atkPos==="right"?"swingL":"swingR");
+ await cutWait(620);
+ /* 硬切守方 */
+ const defPos=def.side==="ally"?"right":"left";
+ cutShow(def,defPos,result.guard?`🛡️ ${result.guard.name} 援防擋刀！`:(result.hit?"":"閃開了！"),"",result.preHp); /* 守方先顯示受擊前血量 */
+ if(result.apply&&!result.applied){result.applied=true;result.apply();} /* 受擊瞬間才扣血，只扣一次 */
+ $("cutHpNum").textContent=result.hit?`HP ${result.preHp}→${def.hp}/${def.maxHp}`:`HP ${def.hp}/${def.maxHp}（未扣）`;
+ $("cutBoth").textContent=`攻 ${atk.name} HP ${atk.hp}/${atk.maxHp}　守 ${def.name} HP ${result.preHp}→${def.hp}/${def.maxHp}`;
+ const fx=$("cutFx");
+ /* 受擊特效錨點：以機體實際 bbox 量測，核心在 SVG (60,58)=元素中心 (50%,50%)，
+    特效一律打在軀幹核心，不用舞台固定百分比（機體在舞台下半，固定%會打在頭上） */
+ if(!result.hit)$("cutMech").classList.add(defPos==="right"?"evadeR":"evadeL"); /* 後退閃避，方向依陣營遠離攻擊者 */
+ const stageR=$("cutStage").getBoundingClientRect(),mechR=$("cutMech").getBoundingClientRect();
+ const cx=(mechR.left+mechR.width/2-stageR.left)/stageR.width*100; /* 核心 x% */
+ const cy=(mechR.top+mechR.height/2-stageR.top)/stageR.height*100; /* 核心 y%（胸口） */
+ const headY=(mechR.top+mechR.height*0.16-stageR.top)/stageR.height*100;
+ const fxY=result.hit?cy:headY; /* 命中打軀幹、閃避掠過頭頂 */
+ if(atk.weapon.kind==="melee"){
+  const s=document.createElement("div");s.className="slash "+(atkPos==="right"?"fromR":"fromL");
+  s.style.left=(cx-32)+"%";s.style.top=fxY+"%";fx.appendChild(s); /* 斬弧中心掃過身體 */
+ }else{
+  const b=document.createElement("div");b.className="beamCut";
+  /* 光束自攻方側打進軀幹核心，端點落在核心 */
+  if(atkPos==="right"){b.style.left=cx+"%";b.style.width=(100-cx)+"%";b.style.transformOrigin="left center";b.style.transform="translateY(-50%) rotate(-6deg)";}
+  else{b.style.left="0%";b.style.width=cx+"%";b.style.transformOrigin="right center";b.style.transform="translateY(-50%) rotate(-6deg)";}
+  b.style.top=fxY+"%";fx.appendChild(b);
+ }
+ if(result.funnelSegs){ /* 守方鏡：多道光束自攻方側射入，命中段火花、MISS 段掠過頭頂 */
+  result.funnelSegs.forEach((sg,i)=>{
+   const b=document.createElement("div");b.className="funnel-beam";
+   const ty=sg.hit?cy+(i-1.5)*7:headY-6-i*3;
+   if(atkPos==="right"){b.style.left=cx+"%";b.style.width=(100-cx)+"%";}
+   else{b.style.left="0%";b.style.width=cx+"%";}
+   b.style.top=ty+"%";b.style.animationDelay=(i*180)+"ms";fx.appendChild(b);
+   if(sg.hit){const sp=document.createElement("div");sp.className="funnel-spark";
+    sp.style.left=cx+"%";sp.style.top=ty+"%";sp.style.animationDelay=(i*180+120)+"ms";fx.appendChild(sp);}
+  });
+ }
+ if(result.hit){
+  const burst=document.createElement("div");burst.className="burst";
+  burst.style.left=cx+"%";burst.style.top=cy+"%";fx.appendChild(burst); /* 爆發在身上 */
+  $("cutMech").classList.add("hitShake");
+ }
+ if(result.funnelSegs){ /* 多段：主武器字＋4 段浮游字依序彈出、往上疊（不重複顯示總量） */
+  dmgPopSpawn(atk,def,result,stageR,mechR,result.mainHit?{amount:result.mainDmg}:{label:"MISS",seg:true});
+  result.funnelSegs.forEach((sg,i)=>dmgPopSpawn(atk,def,result,stageR,mechR,
+   sg.hit?{amount:sg.dmg,seg:true,delay:180*(i+1),yOff:Math.round(40*FLOAT_STACK_K)*(i+1)}:{label:"MISS",seg:true,delay:180*(i+1),yOff:Math.round(40*FLOAT_STACK_K)*(i+1)})); /* v4.3.1：段字疊柱間距同步收緊 40→29px */
+ }else if(result.hit)dmgPopSpawn(atk,def,result,stageR,mechR); /* 命中瞬間彈數字（實際扣血），MISS維持下方文字 */
+ await juiceImpact(atk,def,result); /* 命中瞬間hit-stop+震屏+閃白（MISS/跳過不觸發，結算已扣血不受影響） */
+ const d=$("cutDmg");
+ d.textContent=result.hit?"":"MISS"; /* 命中數字由輕量.dmg-pop呈現，div只留MISS */
+ d.className=result.hit?"":"on miss";
+ /* 數字置中於守方頭上方，但夾在舞台內：我方在右/敵方在左時中心靠近邊緣，
+    CRIT 字串寬，舊版 translate(-50%) 直接衝出螢幕。量測實際寬度後 clamp。 */
+ const dw=d.offsetWidth,dh=d.offsetHeight;
+ const dx=Math.min(Math.max(cx/100*stageR.width,dw/2+8),stageR.width-dw/2-8);
+ const dy=Math.min(Math.max(mechR.top-stageR.top,dh*1.15+8),stageR.height-8);
+ d.style.left=dx+"px";d.style.top=dy+"px";
+ const fill=$("cutHpFill");
+ fill.style.width=Math.max(0,def.hp/def.maxHp*100)+"%";
+ await cutWait(1450); /* 文字停留看得清 */
+ /* 有反擊時不關閉分鏡：舊版關閉→地圖閃現約0.4秒→反擊再開啟，看起來動畫閃兩次。
+    現在攻守交換在同一覆蓋層內硬切，全程不露地圖；無反擊才關閉+輸入護盾。 */
+ if(!keepOpen)closeCutin();
+ await sleep(120); /* 收招停頓 */
+}
+/* v4.2.2 地圖浮字推擠疊柱（取代 v4.2.1 每400ms依序佇列）：
+   新浮字即時出現在目標錨點（柱底），同目標還沒消失的舊浮字被往上推
+   一個字高、疊成一柱，零重疊、全部即時可見（概念移植自 Godot 浮字推擠實測）。
+   中心距=(上字高+下字高)/2*0.72+1（v4.3.1 收緊，FLOAT_STACK_K），CRIT 大字自動佔較高一格。
+   floatUp 上飄 margin 各字依年齡遞減（舊字飄更高），只會拉大間距、不會重疊。
+   每字量測實際寬度 clamp 在棋盤內（邊緣 CRIT 長字串完整顯示，保留 v4.2.1）。
+   柱頂預留上飄量不超出上緣：頂列單位柱高超過上方空間時整柱下移，
+   仍塞不下（極多浮字）才等比壓縮間距。舊字消失後其餘滑回錨點。 */
+const floatStacks=new Map(); /* unit -> {entries:[{el,w,h}...舊→新],ax,ay,bw,bh} */
+function floatTxt(u,text,cls){
+ const board=$("board");if(!board)return;
+ const r=board.getBoundingClientRect();
+ const el=document.createElement("div");
+ el.className="float-txt "+(cls||"");el.textContent=text;
+ const ax=(u.x+.5)/COLS*r.width,ay=(u.y+.35)/ROWS*r.height;
+ el.style.left=ax+"px";el.style.top=ay+"px";
+ board.appendChild(el);
+ const entry={el,w:el.offsetWidth||80,h:el.offsetHeight||24};
+ let st=floatStacks.get(u);
+ if(!st){st={entries:[],ax,ay,bw:r.width,bh:r.height};floatStacks.set(u,st);}
+ st.ax=ax;st.ay=ay;st.bw=r.width;st.bh=r.height; /* 柱跟最新錨點/棋盤尺寸 */
+ st.entries.push(entry);
+ floatLayout(u);
+ setTimeout(()=>{
+  el.remove();
+  const i=st.entries.indexOf(entry);
+  if(i>=0)st.entries.splice(i,1);
+  if(st.entries.length)floatLayout(u);else floatStacks.delete(u);
+ },1550);
+}
+function floatLayout(u){
+ const st=floatStacks.get(u);if(!st||!st.entries.length)return;
+ const es=st.entries,n=es.length;
+ /* 相鄰中心距：兩字半高和*0.72+1（v4.3.1 收緊；字框含行高留白，視覺字形不重疊） */
+ const gaps=[];
+ for(let i=0;i<n-1;i++)gaps.push((es[i].h+es[i+1].h)/2*FLOAT_STACK_K+1);
+ const span=gaps.reduce((a,b)=>a+b,0);
+ const minTop=es[0].h*FLOAT_STACK_K/2+26; /* 柱頂中心下限：收緊後視覺字半高+上飄預留，不超上緣 */
+ const maxBottom=Math.max(minTop,st.bh-es[n-1].h*FLOAT_STACK_K/2-4); /* 柱底中心上限 */
+ let scale=1;
+ if(span>maxBottom-minTop&&span>0)scale=(maxBottom-minTop)/span; /* 極多浮字才壓縮 */
+ /* 柱底（最新字）先放錨點，柱頂超界就整柱下移 */
+ let bottom=Math.min(Math.max(st.ay,minTop+span*scale),maxBottom);
+ let y=bottom;
+ for(let i=n-1;i>=0;i--){
+  const e=es[i];
+  const x=Math.min(Math.max(st.ax,e.w/2+4),Math.max(e.w/2+4,st.bw-e.w/2-4));
+  e.el.style.left=x+"px";e.el.style.top=y+"px";
+  if(i>0)y-=gaps[i-1]*scale;
+ }
+}
+
+/* ================= 戰鬥結算 =================
+   一次攻擊只結算一次：resolveDepth 防重入（連點/事件重入時第二次頂層呼叫直接忽略，
+   反擊是同一結算內的遞迴、depth 內允許且只反擊一次、不連鎖）。
+   MISS 不扣血，但守方存活仍可反擊（SRW 規則，預測同條件）。 */
+let resolveDepth=0;
+async function resolveAttack(atk,def,isCounter,seq,opts={}){ /* opts.support=援攻追擊 */
+ if(!isCounter&&!opts.support&&resolveDepth>0)return;
+ if(!isCounter&&seq){if(seq<=lastAttackSeq)return;lastAttackSeq=seq;} /* 同一攻擊序號只結算一次 */
+ resolveDepth++;
+ if(resolveDepth===1)document.body.classList.add("action-lock");
+ if(isCounter&&!opts.support)atk.countered=true; /* 反擊消耗敵方接下來的敵方回合行動（見 enemyPhase） */
+ try{
+  if(!opts.support)atk.en=Math.max(0,atk.en-atk.weapon.en); /* 援攻不耗EN */
+  const f=forecast(atk,def,isCounter,opts.support?{noSpirit:true}:{});
+  def.attackedCount=(def.attackedCount||0)+1; /* 被攻擊即計（命中/MISS/反擊都算），下一次集火命中+10 */
+  /* 浮游砲多段（v4.3）：主角攻擊（含反擊、援攻除外）總量拆主武器70%＋4段各7.5%（總量不變）；
+     每段獨立命中判定（同 f.hit，必中/閃身/集中/圍攻衰減已含在 f.hit）；主武器MISS浮游段仍判定；
+     CRIT 只判主武器段；同一次浮動係數套全部段，總和≈原總傷害。 */
+  const funnel=hasFunnel(atk)&&!opts.support;
+  const varF=0.92+Math.random()*0.16;
+  const mainHit=Math.random()*100<=f.hit;
+  const crit=mainHit&&Math.random()*100<(atk.st.crit+atk.weapon.crit);
+  let funnelSegs=null,mainDmg=0,dmg;
+  if(funnel){
+   mainDmg=mainHit?Math.max(1,Math.round(f.dmg*varF*0.7*(crit?1.5:1))):0;
+   funnelSegs=[0,1,2,3].map(()=>{const sh=Math.random()*100<=f.hit;
+    return {hit:sh,dmg:sh?Math.max(1,Math.round(f.dmg*varF*0.075)):0};});
+   dmg=mainDmg+funnelSegs.reduce((a,sg)=>a+sg.dmg,0);
+  }else{
+   dmg=mainHit?Math.max(1,Math.round(f.dmg*varF*(crit?1.5:1)*(opts.support?0.5:1))):0; /* 援攻傷害50% */
+  }
+  const hit=funnel?(mainHit||funnelSegs.some(sg=>sg.hit)):mainHit;
+  const preHp=def.hp;
+  /* 援防：命中我方時相鄰隊友擋刀，傷害轉移且減半（每回合1次，命中才消耗） */
+  const guard=(hit&&def.side==="ally")?supportDefender(def):null;
+  const guardDmg=guard?Math.max(1,Math.round(dmg/2)):0;
+  if(guard)guard.supportDef--;
+  const result={hit,crit,dmg:guard?guardDmg:dmg,preHp,applied:false,guard,funnel,mainHit,mainDmg,funnelSegs,
+   apply:()=>{if(!hit)return;if(guard)guard.hp=Math.max(0,guard.hp-guardDmg);else def.hp=Math.max(0,def.hp-dmg);}}; /* 只扣一次 */
+  const counterPossible=!isCounter&&!opts.support&&inRange(def,atk)&&def.en>=def.weapon.en&&atk.hp>0;
+  const supportPossible=!isCounter&&!opts.support&&atk.side==="ally"&&def.side==="enemy"&&!!supportAttacker(atk,def);
+  await playCutin(atk,def,result,counterPossible||supportPossible); /* 可能反擊就保持分鏡開啟，免地圖閃現 */
+  if(!result.applied){result.applied=true;result.apply();} /* 動畫關閉時在此扣 */
+  if(atk.core&&!opts.support){spirit.hit=false;spirit.hot=false;}
+  if(def.core)spirit.dodge=false;
+  /* 分鏡已顯示傷害/MISS 數字；地圖浮字只在動畫關閉時補，避免看起來打兩次 */
+  const animOn=animEnabled;
+  const segFloats=funnel?[{text:mainHit?(crit?"CRIT -":"-")+mainDmg:"MISS",cls:mainHit?(crit?"crit":""):"miss"}]
+   .concat(funnelSegs.map(sg=>({text:sg.hit?"-"+sg.dmg:"MISS",cls:sg.hit?"seg":"miss"}))):null;
+  if(segFloats){ /* 每段依序180ms彈出觸發推擠疊柱；動畫開等回地圖、動畫關立即依序彈 */
+   if(animOn&&$("cutin").classList.contains("on"))pendingSegFloats.push({def,segs:segFloats}); /* 分鏡還開著（將反擊/援攻）等關閉再彈 */
+   else segFloats.forEach((sg,i)=>setTimeout(()=>floatTxt(def,sg.text,sg.cls),i*180)); /* 動畫關或分鏡已關：立即依序彈 */
+  }
+  if(!hit){
+   if(!animOn&&!funnel)floatTxt(def,"MISS","miss");
+   setMsg(funnel?`${atk.name} 的${atk.weapon.name}＋浮游砲全段被閃開了！${def.name} HP ${preHp}→${def.hp}（未扣）。`
+    :`${atk.name} 的${atk.weapon.name}被閃開了！${def.name} HP ${preHp}→${def.hp}（未扣，本回合第${def.attackedCount}次被攻擊，閃避-${def.attackedCount*10}%）。`);
+   render();
+  }else{
+   atk.morale=Math.min(150,atk.morale+2);
+   if(!animOn&&!funnel)floatTxt(guard||def,(crit?"CRIT ":"")+"-"+(guard?guardDmg:dmg),crit?"crit":"");
+   if(crit||def.hp<=0){const b=$("board");b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake");}
+   /* 訊息列記錄扣血前→後 HP，方便核對是否只扣一次（分鏡 HUD 同步顯示）。 */
+   setMsg(guard?`🛡️ ${guard.name} 援防擋刀！${def.name} 免傷，傷害轉移減半：${guard.name} HP ${guard.hp+guardDmg}→${guard.hp}/${guard.maxHp}${guard.hp<=0?"（被擊墜）":""}。`
+    :funnel?`${atk.name} ${atk.weapon.name}＋浮游砲多段命中 ${def.name}：主武器 ${mainHit?(crit?"CRIT ":"")+"-"+mainDmg:"MISS"}、浮游 ${funnelSegs.map(sg=>sg.hit?"-"+sg.dmg:"MISS").join("/")}，合計 -${dmg}：HP ${preHp}→${def.hp}/${def.maxHp}。`
+    :`${atk.name} ${atk.weapon.name}命中 ${def.name}${crit?"（爆擊！）":""}：HP ${preHp}→${def.hp}/${def.maxHp}（本回合第${def.attackedCount}次被攻擊，閃避-${def.attackedCount*10}%）。`);
+   render();
+   if(def.hp<=0){
+    if(!animOn)floatTxt(def,"💥 擊墜！","crit");
+    atk.morale=Math.min(150,atk.morale+5);
+    setMsg(def.core?`鋼球被擊墜了……HP ${preHp}→0。`:`${def.name} 被擊墜！HP ${preHp}→0。${atk.name} 氣力 ${atk.morale}。`);
+    render();closeCutin(); /* 擊墜無反擊，關閉分鏡 */
+    if(def.side==="enemy"){ /* 資金即時入帳：戰敗/撤退也保留 */
+     const gain=def.boss?3000:800;funds+=gain;battleIncome+=gain;
+     let expMsg="";
+     if(atk.pilotRef){ /* 擊墜經驗/擊墜數歸擊墜者駕駛員（援攻歸援攻者、反擊亦同），即時入帳、戰敗保留 */
+      if(atk.core)kills++;else atk.pilotRef.kills++;
+      const xp=def.boss?80:30,ups=gainPilotExp(xp,atk.pilotRef),ps=atk.pilotRef;
+      expMsg=` ${atk.pilotName} 經驗 +${xp}（Lv ${ps.lv}・EXP ${ps.exp}/${pilotNeed(ps.lv)}）`+(ups?` 🎉 ${atk.pilotName}升級！Lv ${ps.lv}，BP +${ups*10}（可用 ${ps.bp}），回格納庫駕駛員頁分配。`:"");
+     }
+     saveLocal();
+     setMsg(`${def.name} 被擊墜！資金 +${gain.toLocaleString()}（總資金 ${funds.toLocaleString()}）。${expMsg}`);
+    }
+    if(def.boss)await claimCopy(); /* 複製領取暫停戰鬥，之後戰敗也保留 */
+    return;
+   }
+   def.morale=Math.min(150,def.morale+1);
+   render();
+  }
+  /* 援攻追擊：主攻後（命中或MISS皆可）相鄰隊友射程涵蓋→追擊，之後才反擊 */
+  if(supportPossible&&def.hp>0){
+   const sup=supportAttacker(atk,def);
+   if(sup){sup.supportAtk--;setMsg(`🛡️ ${sup.name} 援攻追擊！（傷害50%）`);render();await sleep(180);
+    await resolveAttack(sup,def,false,null,{support:true});}
+  }
+  if(def.hp<=0){closeCutin();return;} /* 援攻擊墜：經驗/擊墜數歸援攻者（擊墜分支已處理） */
+  if(counterPossible&&def.hp>0){
+   setMsg(`${def.name} 反擊（70%）！`);
+   await sleep(180); /* 分鏡保持開啟，短停頓後直接硬切反擊攻方 */
+   await resolveAttack(def,atk,true); /* 反擊分鏡結束時關閉 */
+  }else closeCutin();
+ }finally{resolveDepth--;if(resolveDepth===0)document.body.classList.remove("action-lock");}
+}
+/* 擊墜指揮官：依序複製一件，領取畫面暫停 */
+function claimCopy(){
+ const idx=COPY_ORDER.findIndex((c,i)=>!(collection&(1<<i)));
+ if(idx<0)return Promise.resolve();
+ collection|=(1<<idx);saveLocal();
+ const c=COPY_ORDER[idx],p=PARTS[c.slot].find(x=>x.id===c.id);
+ return new Promise(res=>{
+  showOverlay(c.icon,"🧩 部位複製完成！",
+   `禾芯掃描指揮官殘骸，複製了「${p.name}」（${idx+1}/6）。已存入格納庫收藏，即使之後戰敗也保留。`,
+   "收下，繼續戰鬥",null,()=>{hideOverlay();res();});
+ });
+}
+$("waitBtn").onclick=()=>{
+ if(!selected||busy||Date.now()<inputLockUntil)return;
+ selected.acted=true;setMsg(`${selected.name} 待機。`);selected=null;hideForecast();render();
+ if(units.filter(u=>u.side==="ally"&&u.hp>0).every(u=>u.acted))enemyPhase();
+};
+$("endTurnBtn").onclick=()=>{if(!busy&&phase==="player"&&Date.now()>=inputLockUntil){selected=null;hideForecast();enemyPhase();}};
+function useSpirit(kind,cost,line){
+ const core=units.find(u=>u.core);
+ const def=SPIRIT_DEFS.find(d=>d.key===kind);
+ if(selected!==core||core.sp<cost||spirit[kind]||(def&&!spiritUnlocked(def)))return;
+ if(kind==="accel"&&core.moved)return; /* 已移動不能加速 */
+ core.sp-=cost;spirit[kind]=true;setMsg("精神指令！"+line);render();
+}
+$("spHit").onclick=()=>useSpirit("hit",10,"禾芯：「這一下，絕對命中！」");
+$("spHot").onclick=()=>useSpirit("hot",15,"禾芯：「燃燒吧，我的鋼球之魂！」");
+$("spDodge").onclick=()=>useSpirit("dodge",10,"禾芯：「看得到，躲得掉！」");
+$("spFocus").onclick=()=>useSpirit("focus",15,"禾芯：「集中精神，全部看穿！」命中迴避+30。");
+$("spIron").onclick=()=>useSpirit("iron",20,"禾芯：「鐵壁展開，撐住這一回合！」受傷1/4。");
+$("spAccel").onclick=()=>useSpirit("accel",10,"禾芯：「推進器全開！」移動+3。");
+
+/* ================= 敵方回合（不集火最低血量） =================
+   防重入：enemyPhase 被二次呼叫（攻擊完成+待機/結束回合連點、事件重入）時，
+   舊版會整段重跑——每隻敵人各打兩次、回合數跳兩格。現在第二次直接忽略，
+   且每隻敵人攻擊前先上 acted 鎖，同一回合不可能打第二次。 */
+let enemyRunning=false;
+async function enemyPhase(){
+ if(enemyRunning||phase==="enemy"||phase==="over")return;
+ enemyRunning=true;
+ try{await enemyPhaseInner();}finally{enemyRunning=false;}
+}
+async function enemyPhaseInner(){
+ if(checkEnd())return;
+ phase="enemy";busy=true;selected=null;hideForecast();
+ for(const u of units)u.attackedCount=0; /* 我方回合結束：閃避衰減重置，敵方回合重新累計 */
+ render();
+ setMsg("敵方回合——小兵們攻過來了！");
+ await sleep(600);
+ for(const e of units.filter(u=>u.side==="enemy"&&u.hp>0)){
+  if(e.acted)continue; /* 本回合已攻擊過的敵人不重打 */
+  if(e.countered){ /* 已在玩家回合反擊過：本輪不再於敵方回合攻擊，避免同一敵人一輪打兩次、
+       我方也因此再反擊一次，看起來像攻擊動畫與傷害各演兩遍 */
+   setMsg(`${e.name} 已反擊，本回合不再行動。`);await sleep(420);continue;
+  }
+  if(checkEnd())return;
+  const allies=units.filter(u=>u.side==="ally"&&u.hp>0);
+  if(!allies.length)break;
+  let target=allies.slice().sort((a,b)=>dist(e,a)-dist(e,b))[0]; /* 追最近，不集火殘血 */
+  if(!inRange(e,target)){
+   let best=null,bestScore=1e9;
+   for(const [x,y] of moveTiles(e)){
+    const d=Math.abs(x-target.x)+Math.abs(y-target.y);
+    const score=((d>=e.weapon.rMin&&d<=e.weapon.rMax)?0:100)+d;
+    if(score<bestScore){bestScore=score;best=[x,y];}
+   }
+   if(best){e.x=best[0];e.y=best[1];render();await sleep(340);}
+  }
+  const inR=units.filter(u=>u.side==="ally"&&u.hp>0&&inRange(e,u));
+  target=inR.length?inR[Math.floor(Math.random()*inR.length)]:null; /* 射程內隨機，不集火最低血 */
+  if(target&&e.en>=e.weapon.en){
+   e.acted=true; /* 先鎖定再結算，防重入重打 */
+   await resolveAttack(e,target,false);
+   if(checkEnd())return;
+   await sleep(260);
+  }
+ }
+ turn++;phase="player";busy=false;skipCut=false;
+ for(const u of units){
+  if(u.hp<=0)continue;
+  u.acted=false;u.moved=false;u.countered=false;u.attackedCount=0;u.supportAtk=1;u.supportDef=1; /* 新回合：閃避衰減/援護次數重置 */
+  u.en=Math.min(u.maxEn,u.en+12);
+  if(u.st.regen&&u.hp<u.maxHp){u.hp=Math.min(u.maxHp,u.hp+u.st.regen);floatTxt(u,"+"+u.st.regen,"heal");}
+  if(u.core)u.sp=Math.min(u.st.sp+20,u.sp+5);
+ }
+ spirit.focus=false;spirit.iron=false;spirit.accel=false; /* 一回合精神指令到期 */
+ render();
+ setMsg(`第 ${turn} 回合。禾芯：「EN 回復了，繼續進攻！」`);
+}
+function checkEnd(){
+ if(phase==="over")return true; /* 冪等：重複呼叫不重複計勝負 */
+ const core=units.find(u=>u.core);
+ const enemiesAlive=units.some(u=>u.side==="enemy"&&u.hp>0);
+ if(core.hp<=0){
+  phase="over";busy=false;record.lose++;saveLocal();
+  showOverlay("💥","敗北",`小鋼球被擊墜了……但複製到的部位都還在。本場收入 💰${battleIncome.toLocaleString()}、經驗 +${battleExp}${battleLvUps?`（升級 ${battleLvUps} 次）`:""} 已入帳（總資金 ${funds.toLocaleString()}）。換個混搭，再挑戰一次！`,
+   "再打一場","回格納庫",()=>{hideOverlay();startBattle();},
+   ()=>{hideOverlay();toHangar();});
+  render();return true;
+ }
+ if(!enemiesAlive){
+  phase="over";busy=false;record.win++;
+  if(!record.best||turn<record.best)record.best=turn;
+  saveLocal();
+  const got=COPY_ORDER.filter((c,i)=>collection&(1<<i)).length;
+  showOverlay("🏆","勝利！",`第 ${turn} 回合全滅敵軍！本場收入 💰${battleIncome.toLocaleString()}、經驗 +${battleExp}${battleLvUps?`（升級 ${battleLvUps} 次）`:""}（總資金 ${funds.toLocaleString()}，回格納庫改造機體／分配 BP）。禾芯：「部位複製收藏 ${got}/6。」`,
+   "再打一場","回格納庫換裝",()=>{hideOverlay();startBattle();},
+   ()=>{hideOverlay();toHangar();});
+  render();return true;
+ }
+ return false;
+}
+function showOverlay(icon,title,text,primary,secondary,onPrimary,onSecondary){
+ $("ovIcon").textContent=icon;$("ovTitle").textContent=title;$("ovText").textContent=text;
+ const p=$("ovPrimary"),s=$("ovSecondary");
+ p.textContent=primary;p.onclick=onPrimary;
+ s.style.display=secondary?"block":"none";
+ if(secondary){s.textContent=secondary;s.onclick=onSecondary;}
+ $("overlay").classList.add("on");
+}
+function hideOverlay(){$("overlay").classList.remove("on");}
+function toHangar(){
+ $("battle").classList.remove("on");$("hangar").classList.add("on");
+ renderHangar();
+}
+$("sortieBtn").onclick=startBattle;
+
+/* iOS 可視高度（不用 viewport-fit=cover） */
+function fitViewport(){
+ const vv=window.visualViewport;
+ document.documentElement.style.setProperty("--app-h",(vv?vv.height:window.innerHeight)+"px");
+ document.documentElement.style.setProperty("--app-top",(vv?vv.offsetTop:0)+"px");
+}
+if(window.visualViewport){visualViewport.addEventListener("resize",fitViewport);visualViewport.addEventListener("scroll",fitViewport);}
+window.addEventListener("resize",fitViewport);
+document.addEventListener("gesturestart",e=>e.preventDefault());
+document.addEventListener("dblclick",e=>e.preventDefault());
+fitViewport();
+renderHangar();
+</script>
+</body>
+</html>
