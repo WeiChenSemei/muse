@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>鋼球戰線 HTML v4.3.1・浮游砲多段</title>
+<title>鋼球戰線 HTML v4.4・浮游砲脈衝環</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;background:#0b1220;color:#eef3ff;font-family:"PingFang TC","Microsoft JhengHei",system-ui,sans-serif;touch-action:manipulation;overscroll-behavior:none}
@@ -274,6 +274,19 @@ body.action-lock #battle{pointer-events:none} /* 結算/分鏡期間鎖定戰場
 @keyframes funnelFlow{from{background-position:0 0}to{background-position:-34px 0}}
 @keyframes funnelBeam{0%{opacity:0}18%{opacity:1}75%{opacity:1}100%{opacity:0}}
 .funnel-spark{position:absolute;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle,#fff8d6,#ffb74d 45%,transparent 70%);transform:translate(-50%,-50%);opacity:0;animation:funnelBeam .45s ease-out forwards;pointer-events:none}
+/* ---------- 脈衝環 ringpulse（v4.4）：借 00GameDevs-VFX-Library ringpulse ray 概念（MIT，只借概念自寫 2D） ----------
+   橢圓環沿光束方向壓扁（scaleX .45，像套著光束的環），自入射端沿光束路徑推進到目標，
+   抵達時刻與命中火花綻放對齊（ACTING.ringTravelMs/ringSparkMs）；MISS 段環掠過目標不爆。
+   亮青白高不透明度＋外暈，手機尺寸可見；推進距離由 JS 以 --rdx（px）注入。 */
+.funnel-ring{position:absolute;width:42px;height:42px;border-radius:50%;border:3px solid #eafcff;box-shadow:0 0 14px #37c8ff,0 0 30px rgba(55,200,255,.55),inset 0 0 10px rgba(234,252,255,.85);opacity:0;pointer-events:none;z-index:3}
+.funnel-ring.go{animation:ringTravel .45s linear both}
+@keyframes ringTravel{0%{opacity:0;transform:translate(-50%,-50%) scaleX(.45) scale(.65)}10%{opacity:1}88%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--rdx,0px)),-50%) scaleX(.45) scale(1.12)}}
+/* ---------- 後仰 stagger（v4.4 ACTING）：受擊機體內層 svg 被推離攻擊者＋傾斜，cubic-bezier 回彈收回 ----------
+   位移 ACTING.staggerPx=16px、總時長 ACTING.staggerMs=550ms（與下方 keyframes 同值，改節奏改 ACTING 並同步此處） */
+#cutMech.staggerL svg{animation:staggerL .55s cubic-bezier(.25,1.4,.4,1)}
+#cutMech.staggerR svg{animation:staggerR .55s cubic-bezier(.25,1.4,.4,1)}
+@keyframes staggerL{0%{transform:translateX(0) rotate(0)}35%{transform:translateX(-16px) rotate(-2.6deg)}65%{transform:translateX(3px) rotate(.5deg)}100%{transform:translateX(0) rotate(0)}}
+@keyframes staggerR{0%{transform:translateX(0) rotate(0)}35%{transform:translateX(16px) rotate(2.6deg)}65%{transform:translateX(-3px) rotate(-.5deg)}100%{transform:translateX(0) rotate(0)}}
 .dmg-pop.seg{font-size:clamp(24px,7vw,32px);color:#bfe9ff}
 .float-txt.seg{color:#bfe9ff;font-size:16px}
 @media (prefers-reduced-motion:reduce){.mech-bob,.core-ball,.funnel-unit{animation:none}.dmg-pop{animation:none;opacity:1}}
@@ -281,7 +294,7 @@ body.action-lock #battle{pointer-events:none} /* 結算/分鏡期間鎖定戰場
 </head>
 <body>
 <div id="app">
-<header><h1>⚙️ 鋼球戰線</h1><span class="ver">HTML v4.3.1</span><button class="anim-btn" id="animBtnHangar" aria-pressed="true">🎬 動畫：開</button></header>
+<header><h1>⚙️ 鋼球戰線</h1><span class="ver">HTML v4.4</span><button class="anim-btn" id="animBtnHangar" aria-pressed="true">🎬 動畫：開</button></header>
 
 <!-- 格納庫：常駐頂部（機體/數值/資金/出擊）＋四標籤 -->
 <section id="hangar" class="screen on">
@@ -1178,6 +1191,28 @@ let units=[],turn=1,phase="player",selected=null,pendingTarget=null,busy=false,s
 let inputLockUntil=0,skipArmAt=0,attackSeq=0,lastAttackSeq=0; /* 動畫期間輸入護盾/跳過防連點/攻擊序號 */
 let spirit={hit:false,hot:false,dodge:false,focus:false,iron:false,accel:false};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+/* ================= ACTING 時間表（v4.4・借 pixelfx acting 時間數據概念，只借概念自寫） =================
+   pixelfx acting 把動作寫成時間數據：wind-up → hit-freeze → stagger → recover。
+   本遊戲的分鏡節奏只認這張表（毫秒）；只調時間參數與呈現節奏，
+   不改任何傷害/命中/EN/資金數值（結算路徑完全不讀這張表）。
+   凍結經 GameDNA 模組 freeze(ms) 以 60fps 幀量化：實際凍結 = ceil(ms/16.67)*16.67ms。
+   CSS 側同值：stagger 動畫 .55s/16px、MISS 後退 transition .5s、ringTravel .45s（改值須同步）。 */
+const ACTING={
+ atkHoldMs:900,    /* wind-up 前：攻方 solo 亮相停留（v4.3.1 同值，納入表內管理） */
+ windUpMs:620,     /* wind-up：攻方蓄力衝鋒 → 硬切守方（v4.3.1 同值） */
+ hitStopMain:140,  /* hit-freeze：主武器命中（pixelfx 範例 freeze 0.14s；v4.3.1 light 僅 50ms → 對齊 140） */
+ hitStopHeavy:140, /* hit-freeze：大傷害 >=60 非爆擊（v4.3.1 heavy 100ms → 140，與主武器同級） */
+ hitStopCrit:200,  /* hit-freeze：CRIT/擊墜（沿用既有 finisher 200ms） */
+ hitStopSeg:50,    /* hit-freeze：浮游砲段命中且主武器 MISS 時（40-60ms 短凍結，避免連段拖慢） */
+ segGapMs:180,     /* 浮游砲段間隔：光束/脈衝環/火花/段字/地圖浮字共用（v4.3 同值） */
+ ringTravelMs:450, /* ringpulse：脈衝環沿光束推進時間（與 .funnel-beam 動畫 .5s 同壽命節奏） */
+ ringSparkMs:370,  /* 火花點燃時刻：環到達前 80ms 開始燃，綻放峰值（+81ms）正好與環抵達（450ms）重合 */
+ staggerPx:16,     /* stagger：受擊後仰位移 px（CSS stagger keyframes 同值；v4.3.1 僅 shake ±5px） */
+ staggerMs:550,    /* stagger：後仰＋回彈總時長（CSS .55s，cubic-bezier 回彈曲線） */
+ missEvadeMs:500,  /* MISS：守方後退閃避（CSS #cutMech transition .5s） */
+ textHoldMs:1450,  /* recover 前：結算文字停留（v4.3.1 同值） */
+ recoverMs:120     /* recover：收招停頓後關分鏡/接反擊（v4.3.1 同值） */
+};
 /* ================= GameDNA hit-stop-shake 適配（DOM/SVG分鏡，非canvas） =================
    模組原文在上方script；本遊戲無固定步進rAF世界迴圈，改以分鏡時序適配：
    命中瞬間 juice.hit() 一次 → rAF驅動 juice.step()（推進freeze/shake/flash計數）
@@ -1215,6 +1250,13 @@ async function juiceImpact(atk,def,result){
  const strength=(result.crit||def.hp<=0)?"finisher":(result.dmg>=60?"heavy":"light");
  juiceTarget=def.id;
  juice.hit({strength,target:def.id,dir:atk.side==="ally"?-1:1}); /* 我方右攻左首踢向左、敵方反之 */
+ /* v4.4 ACTING 對齊：模組預設凍結 light 50/heavy 100/finisher 200ms，
+    以 freeze() 補到時間表目標（freezeFrames 取較長者、不縮短）：
+    主武器命中 140ms、CRIT/擊墜 200ms、主武器 MISS 但浮游段命中只凍 50ms（連段不拖）。 */
+ const stopTarget=(result.crit||def.hp<=0)?ACTING.hitStopCrit
+  :(result.funnelSegs&&result.mainHit===false)?ACTING.hitStopSeg
+  :(result.dmg>=60?ACTING.hitStopHeavy:ACTING.hitStopMain);
+ juice.freeze(stopTarget);
  juiceDrive();
  const t0=Date.now();
  while(juice.frozen()&&!skipCut&&Date.now()-t0<300)await sleep(16); /* hit-stop微停頓，上限保險 */
@@ -1540,7 +1582,7 @@ function cutShow(u,sidePos,line,banner,hpShow){
 }
 let pendingSegFloats=[]; /* v4.3：動畫開時浮游段地圖浮字等分鏡關閉（回地圖）才依序彈，免被分鏡蓋住 */
 function flushSegFloats(){const q=pendingSegFloats;pendingSegFloats=[];
- for(const it of q)it.segs.forEach((sg,i)=>setTimeout(()=>floatTxt(it.def,sg.text,sg.cls),i*180));}
+ for(const it of q)it.segs.forEach((sg,i)=>setTimeout(()=>floatTxt(it.def,sg.text,sg.cls),i*ACTING.segGapMs));}
 function closeCutin(){juiceReset();popClear();if($("cutin").classList.contains("on")){ $("cutin").classList.remove("on");inputLockUntil=Date.now()+400;flushSegFloats();}} /* 動畫關閉時不誤鎖輸入 */
 async function playCutin(atk,def,result,keepOpen){
  if(result._played)return; /* 同一次結算的分鏡只演一次，任何重複呼叫直接忽略 */
@@ -1552,15 +1594,21 @@ async function playCutin(atk,def,result,keepOpen){
  $("cutBoth").textContent=`攻 ${atk.name} HP ${atk.hp}/${atk.maxHp}　守 ${def.name} HP ${def.hp}/${def.maxHp}`;
  const line=result.funnel?"禾芯：「浮游砲，齊射！」":(atk.side==="ally"?pilotDef(atk.id).line:(atk.boss?"格蘭將軍：「碾碎他們！」":`${atk.name}，攻擊！`));
  cutShow(atk,atkPos,line,result.funnel?atk.weapon.name+"＋浮游砲":atk.weapon.name);
- await cutWait(900); /* 攻方 solo 停留看得清（我方在右） */
+ await cutWait(ACTING.atkHoldMs); /* 攻方 solo 停留看得清（我方在右） */
  if(result.funnel){ /* 4 單元飛出散開、依序射三層光束（主角在右、朝左射出畫面） */
   $("cutMech").classList.add("funnel-out");
   const fx0=$("cutFx");
+  const stageW0=$("cutStage").clientWidth||360;
   for(let i=0;i<4;i++){const b=document.createElement("div");b.className="funnel-beam";
-   b.style.left="0%";b.style.width="58%";b.style.top=(30+i*13)+"%";b.style.animationDelay=(i*180)+"ms";fx0.appendChild(b);}
+   b.style.left="0%";b.style.width="58%";b.style.top=(30+i*13)+"%";b.style.animationDelay=(i*ACTING.segGapMs)+"ms";fx0.appendChild(b);
+   /* v4.4 脈衝環：自單元側（光束右端 58%）沿光束向左推進到射出端，與光束同延遲/同壽命節奏 */
+   const rg=document.createElement("div");rg.className="funnel-ring go";
+   rg.style.left="58%";rg.style.top=(30+i*13)+"%";
+   rg.style.setProperty("--rdx",Math.round(-0.58*stageW0)+"px");
+   rg.style.animationDelay=(i*ACTING.segGapMs)+"ms";rg.style.animationDuration=ACTING.ringTravelMs+"ms";fx0.appendChild(rg);}
  }
  $("cutMech").classList.add(atkPos==="right"?"chargeL":"chargeR",atkPos==="right"?"swingL":"swingR");
- await cutWait(620);
+ await cutWait(ACTING.windUpMs); /* ACTING wind-up */
  /* 硬切守方 */
  const defPos=def.side==="ally"?"right":"left";
  cutShow(def,defPos,result.guard?`🛡️ ${result.guard.name} 援防擋刀！`:(result.hit?"":"閃開了！"),"",result.preHp); /* 守方先顯示受擊前血量 */
@@ -1592,20 +1640,28 @@ async function playCutin(atk,def,result,keepOpen){
    const ty=sg.hit?cy+(i-1.5)*7:headY-6-i*3;
    if(atkPos==="right"){b.style.left=cx+"%";b.style.width=(100-cx)+"%";}
    else{b.style.left="0%";b.style.width=cx+"%";}
-   b.style.top=ty+"%";b.style.animationDelay=(i*180)+"ms";fx.appendChild(b);
+   b.style.top=ty+"%";b.style.animationDelay=(i*ACTING.segGapMs)+"ms";fx.appendChild(b);
+   /* v4.4 脈衝環：自入射端（攻方側）沿光束推進到守方核心；命中段抵達時火花綻放，
+      MISS 段多掠過 36px 穿過目標不爆（無火花） */
+   const rg=document.createElement("div");rg.className="funnel-ring go";
+   const startX=atkPos==="right"?100:0;
+   rg.style.left=startX+"%";rg.style.top=ty+"%";
+   rg.style.setProperty("--rdx",Math.round((cx-startX)/100*stageR.width+(sg.hit?0:(atkPos==="right"?-36:36)))+"px");
+   rg.style.animationDelay=(i*ACTING.segGapMs)+"ms";rg.style.animationDuration=ACTING.ringTravelMs+"ms";fx.appendChild(rg);
    if(sg.hit){const sp=document.createElement("div");sp.className="funnel-spark";
-    sp.style.left=cx+"%";sp.style.top=ty+"%";sp.style.animationDelay=(i*180+120)+"ms";fx.appendChild(sp);}
+    sp.style.left=cx+"%";sp.style.top=ty+"%";sp.style.animationDelay=(i*ACTING.segGapMs+ACTING.ringSparkMs)+"ms";fx.appendChild(sp);}
   });
  }
  if(result.hit){
   const burst=document.createElement("div");burst.className="burst";
   burst.style.left=cx+"%";burst.style.top=cy+"%";fx.appendChild(burst); /* 爆發在身上 */
   $("cutMech").classList.add("hitShake");
+  $("cutMech").classList.add(atkPos==="right"?"staggerL":"staggerR"); /* v4.4 ACTING 後仰：推離攻擊者+回彈（內層 svg） */
  }
  if(result.funnelSegs){ /* 多段：主武器字＋4 段浮游字依序彈出、往上疊（不重複顯示總量） */
   dmgPopSpawn(atk,def,result,stageR,mechR,result.mainHit?{amount:result.mainDmg}:{label:"MISS",seg:true});
   result.funnelSegs.forEach((sg,i)=>dmgPopSpawn(atk,def,result,stageR,mechR,
-   sg.hit?{amount:sg.dmg,seg:true,delay:180*(i+1),yOff:Math.round(40*FLOAT_STACK_K)*(i+1)}:{label:"MISS",seg:true,delay:180*(i+1),yOff:Math.round(40*FLOAT_STACK_K)*(i+1)})); /* v4.3.1：段字疊柱間距同步收緊 40→29px */
+   sg.hit?{amount:sg.dmg,seg:true,delay:ACTING.segGapMs*(i+1),yOff:Math.round(40*FLOAT_STACK_K)*(i+1)}:{label:"MISS",seg:true,delay:ACTING.segGapMs*(i+1),yOff:Math.round(40*FLOAT_STACK_K)*(i+1)})); /* v4.3.1：段字疊柱間距同步收緊 40→29px */
  }else if(result.hit)dmgPopSpawn(atk,def,result,stageR,mechR); /* 命中瞬間彈數字（實際扣血），MISS維持下方文字 */
  await juiceImpact(atk,def,result); /* 命中瞬間hit-stop+震屏+閃白（MISS/跳過不觸發，結算已扣血不受影響） */
  const d=$("cutDmg");
@@ -1619,11 +1675,11 @@ async function playCutin(atk,def,result,keepOpen){
  d.style.left=dx+"px";d.style.top=dy+"px";
  const fill=$("cutHpFill");
  fill.style.width=Math.max(0,def.hp/def.maxHp*100)+"%";
- await cutWait(1450); /* 文字停留看得清 */
+ await cutWait(ACTING.textHoldMs); /* 文字停留看得清 */
  /* 有反擊時不關閉分鏡：舊版關閉→地圖閃現約0.4秒→反擊再開啟，看起來動畫閃兩次。
     現在攻守交換在同一覆蓋層內硬切，全程不露地圖；無反擊才關閉+輸入護盾。 */
  if(!keepOpen)closeCutin();
- await sleep(120); /* 收招停頓 */
+ await sleep(ACTING.recoverMs); /* ACTING recover 收招停頓 */
 }
 /* v4.2.2 地圖浮字推擠疊柱（取代 v4.2.1 每400ms依序佇列）：
    新浮字即時出現在目標錨點（柱底），同目標還沒消失的舊浮字被往上推
@@ -1728,7 +1784,7 @@ async function resolveAttack(atk,def,isCounter,seq,opts={}){ /* opts.support=援
    .concat(funnelSegs.map(sg=>({text:sg.hit?"-"+sg.dmg:"MISS",cls:sg.hit?"seg":"miss"}))):null;
   if(segFloats){ /* 每段依序180ms彈出觸發推擠疊柱；動畫開等回地圖、動畫關立即依序彈 */
    if(animOn&&$("cutin").classList.contains("on"))pendingSegFloats.push({def,segs:segFloats}); /* 分鏡還開著（將反擊/援攻）等關閉再彈 */
-   else segFloats.forEach((sg,i)=>setTimeout(()=>floatTxt(def,sg.text,sg.cls),i*180)); /* 動畫關或分鏡已關：立即依序彈 */
+   else segFloats.forEach((sg,i)=>setTimeout(()=>floatTxt(def,sg.text,sg.cls),i*ACTING.segGapMs)); /* 動畫關或分鏡已關：立即依序彈 */
   }
   if(!hit){
    if(!animOn&&!funnel)floatTxt(def,"MISS","miss");
