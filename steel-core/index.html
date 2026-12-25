@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>鋼球戰線 HTML v4.4・浮游砲脈衝環</title>
+<title>鋼球戰線 HTML v6.4.1・改造列排版修正（效果說明改第二行全寬顯示）</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;background:#0b1220;color:#eef3ff;font-family:"PingFang TC","Microsoft JhengHei",system-ui,sans-serif;touch-action:manipulation;overscroll-behavior:none}
@@ -31,10 +31,6 @@ header h1{font-size:19px;margin:0;letter-spacing:1px}
 .tab-panel{display:none}.tab-panel.on{display:block}
 .fold-btn{width:100%;text-align:left;padding:10px;border-radius:10px;border:1px solid #22365a;background:#101d33;color:#cfe0ff;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:10px}
 .fold-body{display:none}.fold-body.on{display:block}
-.core-line{display:flex;gap:10px;align-items:center;background:#16263f;border:1px solid #2b4470;border-radius:14px;padding:8px 10px}
-.core-ball{width:46px;height:46px;flex:none;border-radius:50%;background:radial-gradient(circle at 34% 30%,#fff,#b9c9dd 38%,#5d718c 72%,#33445c);box-shadow:0 0 14px #7cc7ff88,inset -6px -8px 14px #0008;position:relative;animation:bob 2.4s ease-in-out infinite}
-.core-ball::after{content:"";position:absolute;left:50%;top:52%;width:13px;height:13px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#fff7cc,#ffd166 55%,#e08a00);box-shadow:0 0 10px #ffd166}
-.core-line p{margin:0;font-size:13px;line-height:1.5}.core-line b{color:#ffd166}
 #preview{display:flex;justify-content:center;padding:2px 0 0}
 #preview svg{width:min(56vw,220px);height:auto;filter:drop-shadow(0 10px 14px #000a)}
 .mech-bob{animation:bob 2.4s ease-in-out infinite;transform-origin:60px 96px}
@@ -46,6 +42,14 @@ header h1{font-size:19px;margin:0;letter-spacing:1px}
 .pname{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pdesc{font-size:11px;color:#9fb3d9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #stats{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:6px 0}
+#mechFoldBtn{width:100%;display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:10px;border:1px solid #22365a;background:#101d33;color:#cfe0ff;font-size:13px;font-weight:700;margin:2px 0 4px;text-align:left;cursor:pointer}
+#mechFoldBtn .mf-ic{width:38px;height:34px;flex:0 0 auto;display:flex;align-items:center;justify-content:center}
+#mechFoldBtn .mf-ic svg{width:100%!important;height:100%}
+#mechFoldBtn .mf-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mechFoldBtn .mf-nums{margin-left:auto;white-space:nowrap;color:#9fb6dd}
+#mechFoldBtn .mf-nums b{color:#ffd166}
+#mechFoldBtn .mf-arrow{margin-left:auto;white-space:nowrap}
+#mechFoldBtn .mf-nums+.mf-arrow{margin-left:0}
 #stats div{background:#101d33;border:1px solid #22365a;border-radius:8px;padding:5px 1px;text-align:center;font-size:10px;color:#9fb3d9;white-space:nowrap;overflow:hidden}
 #stats b{display:inline;font-size:13px;color:#fff;margin-left:2px}
 .big-row{display:flex;gap:8px}
@@ -54,10 +58,25 @@ header h1{font-size:19px;margin:0;letter-spacing:1px}
 #sortieBtn{background:linear-gradient(180deg,#ffd166,#f0a832);color:#3a2400;flex:1.6}
 .panel-box{margin-top:12px;background:#101d33;border:1px solid #22365a;border-radius:12px;padding:10px}
 .panel-box h3{margin:0 0 8px;font-size:14px}
-.coll-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.coll-item{border:1px solid #2b4470;border-radius:10px;padding:7px 4px;text-align:center;font-size:12px;background:#16263f;color:#eef3ff}
-.coll-item.locked{opacity:.38}
-.coll-item .ic{font-size:20px;display:block}
+/* ---------- 圖鑑（v6.2） ---------- */
+.codex-nav{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px;margin-top:2px}
+.codex-nav::-webkit-scrollbar{display:none}
+.codex-nav button{flex:0 0 auto;padding:8px 13px;border-radius:10px;border:1px solid #2b4470;background:#101d33;color:#9fb3d9;font-size:13px;font-weight:800;white-space:nowrap}
+.codex-nav button.on{background:linear-gradient(180deg,#7cc7ff,#2f7fd0);color:#06263f;border-color:#7cc7ff}
+.codex-count{font-size:12px;color:#9fb3d9;margin:8px 2px 4px}
+.codex-count b{color:#ffd166}
+.codex-card{display:flex;gap:10px;background:#101d33;border:1px solid #22365a;border-radius:12px;padding:9px 10px;margin:7px 0;align-items:flex-start}
+.codex-img{flex:0 0 92px;width:92px;height:104px;display:flex;align-items:center;justify-content:center;background:#0b1220;border:1px solid #22365a;border-radius:10px;overflow:hidden}
+.codex-img svg{width:92px!important;height:auto}
+.codex-img .cx-ic{font-size:40px}
+.codex-sil svg{filter:brightness(0);opacity:.5}
+.codex-body{flex:1;min-width:0}
+.codex-name{font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.codex-name .cx-ii{color:#ffd166}
+.codex-stats{font-size:11.5px;color:#9fb3d9;line-height:1.55;margin-top:2px}
+.codex-stats b{color:#eef3ff}
+.codex-desc{font-size:12px;color:#cfe0ff;line-height:1.55;margin-top:3px}
+.codex-hint{font-size:12px;color:#8fa5c9;line-height:1.55;margin-top:3px}
 textarea{width:100%;background:#0b1220;color:#cfe0ff;border:1px solid #2b4470;border-radius:8px;font-size:16px;line-height:1.45;padding:8px;word-break:break-all} /* 16px防iOS聚焦自動放大 */
 /* ---------- 存檔碼置頂彈窗（v3.9.1：修iOS鍵盤遮擋輸入格） ----------
    常駐頂部+分頁固定佈局下，收藏頁底部的輸入格一聚焦就被鍵盤蓋住無法貼上。
@@ -75,17 +94,17 @@ textarea{width:100%;background:#0b1220;color:#cfe0ff;border:1px solid #2b4470;bo
 #saveMsg.err{color:#ff9f8a}
 .small-row{display:flex;gap:6px;margin-top:6px}
 .small-row button{flex:1;padding:9px 2px;border-radius:9px;border:1px solid #2b4470;background:#16263f;color:#eef3ff;font-size:13px;font-weight:700}
-.upg-row{display:flex;align-items:center;gap:6px;margin:6px 0;white-space:nowrap}
+/* v6.4.1：改造列改兩行式——第一行名稱/段位條/段數/費用鈕，效果說明移第二行全寬顯示，不再被 10 段段位條擠成省略號 */
+.upg-row{margin:8px 0}
+.upg-main{display:flex;align-items:center;gap:6px;white-space:nowrap}
 .upg-row .uname{width:64px;flex:none;font-size:13px;font-weight:700}
-.upg-row .pips{flex:none;font-size:12px;letter-spacing:1px;color:#ffd166}
-.upg-row .ueff{flex:1;min-width:0;font-size:11px;color:#9fb3d9;overflow:hidden;text-overflow:ellipsis}
+.upg-row .ueff{display:block;font-size:11px;color:#9fb3d9;margin:3px 0 0 70px;line-height:1.45}
 .upg-row button{flex:none;min-width:86px;padding:10px 6px;border-radius:10px;border:1px solid #c9962e;background:#3a2c10;color:#ffe9b0;font-size:13px;font-weight:800}
 .upg-row button:disabled{opacity:.38}
 .pilot-head{display:flex;justify-content:space-between;align-items:baseline;white-space:nowrap;font-size:13px;color:#9fb3d9}
 .pilot-head b{color:#ffd166;font-size:17px}
 .expbar{height:9px;background:#000;border-radius:5px;overflow:hidden;margin:6px 0 4px}
 .expfill{height:100%;background:linear-gradient(90deg,#3d9bff,#7cc7ff);transition:width .3s}
-.upg-row .pval{flex:none;min-width:34px;text-align:center;font-weight:900;color:#fff;font-size:15px}
 .upg-row .pbtn{min-width:52px}
 .hint{font-size:12px;color:#8fa5c9;line-height:1.6;margin:10px 2px 0}
 /* ---------- 整備介面（v3.8，NDS機戰風：資訊組織、不上下分割） ---------- */
@@ -252,6 +271,46 @@ body.action-lock #battle{pointer-events:none} /* 結算/分鏡期間鎖定戰場
 #cutHp{height:10px;background:#000;border-radius:5px;overflow:hidden;margin-top:6px}
 #cutHpFill{height:100%;background:#69d66f;transition:width .4s}
 #skipBtn{position:absolute;top:12px;right:12px;z-index:5;padding:8px 14px;border-radius:999px;border:1px solid #2b4470;background:#16263fcc;color:#eef3ff;font-weight:700}
+/* ---------- 關卡選擇（v5.0 關卡制第一批） ---------- */
+#stages{overflow-y:auto;padding:2px 12px 12px;-webkit-overflow-scrolling:touch}
+.stage-head{display:flex;align-items:center;gap:10px;margin:4px 0 2px}
+.stage-head h2{font-size:17px;margin:0;letter-spacing:1px}
+#stageBack{flex:none;padding:9px 13px;border-radius:10px;border:1px solid #2b4470;background:#16263f;color:#eef3ff;font-size:13px;font-weight:800}
+.stage-card{display:flex;align-items:center;gap:10px;background:#101d33;border:1px solid #2b4470;border-radius:13px;padding:12px 10px;margin:8px 0;cursor:pointer}
+.stage-card.locked{opacity:.55;cursor:default}
+.sc-no{flex:none;width:52px;text-align:center;font-weight:900;color:#ffd166;font-size:14px}
+.sc-main{flex:1;min-width:0}
+.sc-name{font-size:15px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc-sub{font-size:12px;color:#9fb3d9;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc-best{flex:none;text-align:center;font-size:11px;color:#8fa5c9;line-height:1.4}
+.sc-best b{color:#ffe9b0;font-size:14px}
+/* v5.3.2 深淵層數選擇（回顧模式）：卡片內步進器 */
+.sc-pick{display:flex;align-items:center;gap:8px;margin-top:6px}
+.sc-step{flex:none;width:34px;height:30px;border-radius:9px;border:1px solid #2b4470;background:#16263f;color:#eef3ff;font-size:14px;font-weight:900;cursor:pointer;padding:0}
+.sc-step:disabled{opacity:.35;cursor:default}
+.sc-layer{font-size:12px;color:#ffe9b0;font-weight:800;white-space:nowrap}
+/* v5.5 劇情回顧鈕（s1–s4 卡片內，與出擊分開） */
+.sc-story{margin-top:6px;padding:6px 12px;border-radius:9px;border:1px solid #2b4470;background:#16263f;color:#cfe0ff;font-size:12px;font-weight:800;cursor:pointer}
+.sc-story:active{background:#22365a}
+/* v5.5 換乘卡右上角「座機」小標（下排改顯示駕駛員名，小標不佔下排） */
+.pilot-picker button .assign-badge{position:absolute;top:4px;right:5px;font-size:9px;font-weight:900;color:#0d1526;background:#ffd166;border-radius:999px;padding:1px 5px;line-height:1.5}
+/* v5.5 重置進度：武裝（待二次確認）狀態 */
+#resetBtn.armed{background:#5a1d1d;border-color:#ff7070;color:#ffd7d7}
+/* ---------- 教學關回收點 ---------- */
+.tile.pickup{background:#ffd16644;box-shadow:inset 0 0 0 2px #ffd166}
+.pickup-marker{position:absolute;width:14.2857%;height:12.5%;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+.pk-ic{font-size:22px;filter:drop-shadow(0 0 7px #ffd166);animation:pkPulse .8s ease-in-out infinite}
+.pk-arrow{color:#ffd166;font-size:12px;font-weight:900;text-shadow:0 1px 3px #000;animation:pkBounce .8s ease-in-out infinite}
+@keyframes pkPulse{50%{transform:scale(1.18)}}
+@keyframes pkBounce{50%{transform:translateY(3px)}}
+/* ---------- 劇情對話（v5.0：JRPG 過場字幕，點按推進） ---------- */
+#story{position:fixed;inset:0;z-index:48;display:none;align-items:flex-end;justify-content:center;padding:0 14px calc(20px + env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent 52%,#050a14b8)}
+#story.on{display:flex}
+.story-box{width:100%;max-width:452px;background:#0e1a2eeF;border:1px solid #2b6cb0;border-radius:14px;padding:12px 14px 9px;box-shadow:0 12px 28px #000c;cursor:pointer}
+#storyWho{color:#ffd166;font-weight:900;font-size:14px;letter-spacing:2px;margin-bottom:4px}
+#storyText{font-size:15px;line-height:1.6;min-height:48px;color:#eef3ff}
+.story-next{text-align:right;color:#8fa5c9;font-size:11px;margin-top:2px;animation:pkPulse 1.1s ease-in-out infinite}
+.story-skip{float:right;color:#ffd166;font-size:12px;font-weight:800;border:1px solid #8a6d2f;border-radius:8px;padding:2px 9px;margin-left:10px;cursor:pointer}
 /* ---------- 結算 / 領取 ---------- */
 #overlay{position:fixed;inset:0;background:#050a14cc;display:none;align-items:center;justify-content:center;z-index:40;padding:22px}
 #overlay.on{display:flex}
@@ -281,6 +340,18 @@ body.action-lock #battle{pointer-events:none} /* 結算/分鏡期間鎖定戰場
 .funnel-ring{position:absolute;width:42px;height:42px;border-radius:50%;border:3px solid #eafcff;box-shadow:0 0 14px #37c8ff,0 0 30px rgba(55,200,255,.55),inset 0 0 10px rgba(234,252,255,.85);opacity:0;pointer-events:none;z-index:3}
 .funnel-ring.go{animation:ringTravel .45s linear both}
 @keyframes ringTravel{0%{opacity:0;transform:translate(-50%,-50%) scaleX(.45) scale(.65)}10%{opacity:1}88%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--rdx,0px)),-50%) scaleX(.45) scale(1.12)}}
+/* ---------- 主砲收縮環蓄力 charged light cannon（v4.6 特效波第二批）：借 00GameDevs-VFX-Library charged light cannon 概念（MIT，只借概念自寫 2D） ----------
+   適用：HEAVY_BEAM 清單武器（電磁砲）且我方使用。發射前專屬蓄力段 ACTING.chargeHeavyMs：
+   2-3 個收縮環自外向核心收縮（直徑逐環遞減、動畫 scale 1→.16、亮度遞增），
+   白芯核心光球「先細後脹」（8px→44px→閃光脹散），邊緣電弧折線小幅隨機感抖動（steps 階梯位移）。
+   高不透明度、手機尺寸可見；時長常數在 ACTING 表，改節奏同步此處 keyframes 說明即可（尺寸/時長由 JS inline 注入）。 */
+.charge-ring{position:absolute;border-radius:50%;border:4px solid #eafcff;box-shadow:0 0 16px #37c8ff,0 0 34px rgba(55,200,255,.6),inset 0 0 12px rgba(234,252,255,.9);opacity:0;pointer-events:none;z-index:3;transform:translate(-50%,-50%)}
+.charge-ring.go{animation-name:chargeRingShrink;animation-timing-function:ease-in;animation-fill-mode:both}
+@keyframes chargeRingShrink{0%{transform:translate(-50%,-50%) scale(1);opacity:0}12%{opacity:.85}70%{opacity:1}100%{transform:translate(-50%,-50%) scale(.16);opacity:1}}
+.charge-core{position:absolute;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle,#fff 0%,#dff4ff 45%,rgba(124,199,255,.85) 75%,transparent 100%);box-shadow:0 0 18px #7cc7ff,0 0 40px rgba(124,199,255,.75);opacity:.75;pointer-events:none;z-index:3;transform:translate(-50%,-50%);animation-name:chargeCoreGrow;animation-timing-function:ease-in;animation-fill-mode:both}
+@keyframes chargeCoreGrow{0%{width:8px;height:8px;opacity:.7}68%{width:44px;height:44px;opacity:1}86%{width:54px;height:54px;opacity:1;box-shadow:0 0 26px #fff,0 0 60px rgba(160,220,255,.95)}100%{width:76px;height:76px;opacity:0}}
+.charge-arc{position:absolute;width:30px;height:12px;background:#dff4ff;clip-path:polygon(0 55%,30% 20%,44% 48%,68% 8%,82% 40%,100% 30%,88% 62%,60% 52%,42% 84%,24% 60%,8% 78%);opacity:.95;pointer-events:none;z-index:3;animation:chargeArcJitter .12s steps(2) infinite alternate}
+@keyframes chargeArcJitter{0%{transform:translate(-50%,-50%) rotate(var(--ar,0deg)) translate(0,0)}100%{transform:translate(-50%,-50%) rotate(var(--ar,0deg)) translate(2px,-2px)}}
 /* ---------- 後仰 stagger（v4.4 ACTING）：受擊機體內層 svg 被推離攻擊者＋傾斜，cubic-bezier 回彈收回 ----------
    位移 ACTING.staggerPx=16px、總時長 ACTING.staggerMs=550ms（與下方 keyframes 同值，改節奏改 ACTING 並同步此處） */
 #cutMech.staggerL svg{animation:staggerL .55s cubic-bezier(.25,1.4,.4,1)}
@@ -289,39 +360,42 @@ body.action-lock #battle{pointer-events:none} /* 結算/分鏡期間鎖定戰場
 @keyframes staggerR{0%{transform:translateX(0) rotate(0)}35%{transform:translateX(16px) rotate(2.6deg)}65%{transform:translateX(-3px) rotate(-.5deg)}100%{transform:translateX(0) rotate(0)}}
 .dmg-pop.seg{font-size:clamp(24px,7vw,32px);color:#bfe9ff}
 .float-txt.seg{color:#bfe9ff;font-size:16px}
-@media (prefers-reduced-motion:reduce){.mech-bob,.core-ball,.funnel-unit{animation:none}.dmg-pop{animation:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.mech-bob,.funnel-unit{animation:none}.dmg-pop{animation:none;opacity:1}}
 </style>
 </head>
 <body>
 <div id="app">
-<header><h1>⚙️ 鋼球戰線</h1><span class="ver">HTML v4.4</span><button class="anim-btn" id="animBtnHangar" aria-pressed="true">🎬 動畫：開</button></header>
+<header><h1>⚙️ 鋼球戰線</h1><span class="ver">HTML v6.4.1</span><button class="anim-btn" id="animBtnHangar" aria-pressed="true">🎬 動畫：開</button></header>
 
-<!-- 格納庫：常駐頂部（機體/數值/資金/出擊）＋四標籤 -->
+<!-- 格納庫：常駐頂部（機體/數值/資金/出擊）＋五標籤 -->
 <section id="hangar" class="screen on">
 <div id="hangarTop">
+<button id="mechFoldBtn" type="button" aria-expanded="true"></button>
+<div id="mechFoldBody">
 <div id="preview"></div>
 <div id="stats"></div>
+</div>
 <div class="big-row"><button class="big-btn" id="randomBtn">🎲 隨機混搭</button>
 <button class="big-btn" id="sortieBtn">🚀 出擊！</button></div>
-<div id="pilotMini"><span>🎖️ <b>禾芯</b> Lv <b id="miniLv"></b></span><span>擊墜 <b id="miniKills"></b></span><span>BP <b id="miniBp"></b></span></div>
+<div id="pilotMini"><span>🎖️ <b>禾芯</b> Lv <b id="miniLv"></b></span><span>擊墜 <b id="miniKills"></b></span><span>BP <b id="miniBp"></b></span><span id="miniMech" style="display:none"></span></div>
 <nav id="tabBar">
-<button data-tab="assemble" class="on">🔧 組裝</button><button data-tab="upgrade">⬆️ 改造</button><button data-tab="pilot">🎖️ 駕駛員</button><button data-tab="collect">📦 收藏・存檔</button>
+<button data-tab="assemble" class="on">🔧 組裝</button><button data-tab="upgrade">⬆️ 改造</button><button data-tab="pilot">🎖️ 駕駛員</button><button data-tab="file">📁 檔案</button><button data-tab="codex">📖 圖鑑</button>
 </nav>
 </div>
 <div id="tabScroll">
 <div class="tab-panel on" id="tab-assemble">
 <div id="partRows"></div>
 <button class="fold-btn" data-fold="howto">📖 玩法說明（點開）▾</button>
-<div class="fold-body" id="fold-howto"><p class="hint">玩法：點我方機體→藍格移動→紅框敵人看預測→攻擊。敵多但弱、我少但強；反擊傷害 70%。精神指令必中／熱血／閃身，集中Lv3／鐵壁Lv5／加速Lv7習得，擊墜升氣力。相鄰隊友每回合援攻1次（追擊傷害50%）、援防1次（擋刀傷害轉移減半），敵方不援護。同回合集火同一敵人，每多打一次命中+10%（閃避衰減）。🌲森林迴避+12，🏢建築裝甲+6。鋼球被擊墜就輸了。</p>
+<div class="fold-body" id="fold-howto"><p class="hint">玩法：點我方機體→藍格移動→紅框敵人看預測→攻擊。敵多但弱、我少但強；反擊傷害 70%。每位駕駛員各有精神指令組（隨各自等級習得、SP 各自獨立），擊墜升氣力。相鄰隊友每回合援攻1次（追擊傷害50%）、援防1次（擋刀傷害轉移減半），敵方不援護。同回合集火同一敵人，每多打一次命中+10%（閃避衰減）。🌲森林迴避+12，🏢建築裝甲+6。鋼球被擊墜就輸了。（v5.0 關卡制：出擊先選關卡；第 1 關是教學關，從裸球回收真實系部件組裝自保，通關後陸續開放後續關卡。）</p>
 <p class="hint">主角機本體只是一顆小鋼球，搭載 AI「禾芯」。向量紙娃娃逐件換裝：頭／身／手／腿／武器／配件任意混搭，即時換色換形。</p></div>
 </div>
 <div class="tab-panel" id="tab-upgrade">
-<div class="panel-box"><h3>⬆️ 機體改造（四機共用資金）</h3>
+<div class="panel-box"><h3>⬆️ 機體改造（共用資金池）</h3>
 <div class="pilot-picker" id="upgPicker"></div>
 <div class="upg-summary" id="upgSummary"></div>
 <div id="upgRows"></div><div id="fullBonus"></div><div id="weaponBonus"></div></div>
 <button class="fold-btn" data-fold="upginfo">📖 改造說明（點開）▾</button>
-<div class="fold-body" id="fold-upginfo"><p class="hint">擊墜小兵 +800、指揮官 +3000，戰敗也保留。HP／EN／裝甲／運動性／武器各 5 段（紅＝已改、黃＝下一段、藍＝未改），費用 1000／2000／3500／5500／8000，四台機（鋼球核芯／蒼隼／炎獅／疾風）各自獨立改造、共用同一資金池，點上方小卡切換。改造即時生效、永久保存。武器每段威力 +4。機體四項全 5 段獎勵：HP+30、迴避+5；武器全 5 段獎勵：射程 +1（兩獎勵分開）。</p></div>
+<div class="fold-body" id="fold-upginfo"><p class="hint">擊墜小兵 +800、指揮官 +3000，戰敗也保留。HP／EN／裝甲／運動性／武器各 5 段（紅＝已改、黃＝下一段、藍＝未改），費用 1000／2000／3500／5500／8000，每台機各自獨立改造、共用同一資金池，點上方小卡切換。改造即時生效、永久保存；每段效果見各列第二行、全改造獎勵見下方獎勵列。二型進化機體再開放 6–10 段（費用 12000／18000／26000／36000／50000）。</p></div>
 </div>
 <div class="tab-panel" id="tab-pilot">
 <div class="panel-box">
@@ -333,23 +407,36 @@ body.action-lock #battle{pointer-events:none} /* 結算/分鏡期間鎖定戰場
 <div class="pilot-head"><span>EXP <b id="pilotExp"></b></span><span>六能力（點 + 預覽、確認才扣 BP）</span></div>
 <div id="pilotRows" class="pstat-grid"></div>
 <div id="pilotPreview"><span id="pilotPreviewText"></span><button id="pilotCancel">取消</button><button id="pilotConfirm">確認養成</button></div>
-<div id="spiritWrap"><div class="pilot-head"><span>精神指令（禾芯・隨等級習得）</span></div><div id="spiritGrid" class="spirit-grid"></div></div>
+<div class="pilot-head"><span>🔀 換乘（點其他機體，與該機駕駛員互換座機）</span></div><div class="pilot-picker" id="assignPicker"></div>
+<div id="spiritWrap"><div class="pilot-head"><span>精神指令（各駕駛員專屬・隨各自等級習得）</span></div><div id="spiritGrid" class="spirit-grid"></div></div>
 <div class="small-row"><button id="pilotReset">↩️ 重置 BP（免費）</button></div></div>
 <button class="fold-btn" data-fold="pilotinfo">📖 駕駛員說明（點開）▾</button>
-<div class="fold-body" id="fold-pilotinfo"><p class="hint">四位駕駛員各自成長：擊墜者得經驗（小兵 +30 EXP、指揮官 +80 EXP，援攻擊墜歸援攻者），即時入帳、戰敗保留。升級門檻 100 起每級 +50，每級 +10 BP。格鬥→近戰傷害、射擊→射擊傷害（每點 +0.5%）；命中／迴避每點 +0.5；技量每點暴擊率 +0.3；防禦每點受傷 -0.4%（上限 -50%）。點上方小卡切換駕駛員，配點先預覽（當前→結果、消費 BP），按確認才生效，可取消或免費重置；切換駕駛員會丟棄未確認預覽。公式套各自機體，預測與結算同公式。精神指令目前只有禾芯可用：必中10／熱血15／閃身10；集中15（Lv3，命中迴避+30一回合）、鐵壁20（Lv5，受傷1/4一回合）、加速10（Lv7，移動+3本回合）。換乘（駕駛員換機體）下一批開放。</p></div>
+<div class="fold-body" id="fold-pilotinfo"><p class="hint">四位駕駛員各自成長：擊墜者得經驗（小兵 +30 EXP、指揮官 +80 EXP，援攻擊墜歸援攻者），即時入帳、戰敗保留。升級門檻 100 起每級 +50，每級 +10 BP。格鬥→近戰傷害、射擊→射擊傷害（每點 +0.5%）；命中／迴避每點 +0.5；技量每點暴擊率 +0.3；防禦每點受傷 -0.4%（上限 -50%）。點上方小卡切換駕駛員，配點先預覽（當前→結果、消費 BP），按確認才生效，可取消或免費重置；切換駕駛員會丟棄未確認預覽。公式套各自機體，預測與結算同公式。精神指令（v5.4 全員化）：每位駕駛員一套、SP 各自獨立、隨自己等級習得——禾芯：必中／熱血／閃身／集中／鐵壁／加速；蒼嵐（狙擊手）：集中／狙擊／必中／直擊／熱血；獅子（熱血）：根性／熱血／氣合／鐵壁／必中／魂；千風（速度）：加速／閃身／集中／幸運／必中／熱血。換乘（v4.5）：在駕駛員頁點其他機體即互換座機；六能力／等級／經驗／擊墜與精神指令跟人走，機體改造／組裝／浮游砲跟機體走，出擊以指派駕駛員的數值結算。</p></div>
 </div>
-<div class="tab-panel" id="tab-collect">
-<div class="panel-box"><h3>🧩 部位複製收藏 <span id="collCount"></span></h3>
-<div class="coll-grid" id="collGrid"></div></div>
-<button class="fold-btn" data-fold="collinfo">📖 收藏說明（點開）▾</button>
-<div class="fold-body" id="fold-collinfo"><p class="hint">擊墜重裝指揮官依序複製：熱能戰斧→雙角頭盔→反應爐軀幹→爪盾→重裝手臂→重裝腿部。複製後即使戰敗也保留。點已收藏部位可直接裝備。</p></div>
+<div class="tab-panel" id="tab-file">
 <div class="panel-box"><h3>💾 存檔碼 v2（與 Space 概念相容）</h3>
 <p class="hint" style="margin-top:0">點下方按鈕開啟存檔碼視窗：匯出複製保存，匯入貼上還原。</p>
 <div class="small-row"><button id="exportBtn">匯出存檔碼</button><button id="importBtn">匯入存檔碼</button></div>
 </div>
+<div class="panel-box"><h3>⚠️ 重置進度</h3>
+<p class="hint" style="margin-top:0">把進度／收集／隊友／資金／等級／改造／複製收藏全部清除，回到裸球新遊戲。建議先匯出存檔碼備份再重置。</p>
+<div class="small-row"><button id="resetBtn">⚠️ 重置進度</button><button id="resetCancel" style="display:none">取消</button></div>
+<p class="hint" id="resetWarn" style="display:none;color:#ff9d9d">⚠️ 此操作無法復原！再按一次上方按鈕，就會全部清除、回到裸球新遊戲。</p>
+</div>
+</div>
+<div class="tab-panel" id="tab-codex">
+<div class="codex-nav" id="codexNav"></div>
+<div id="codexBody"></div>
 </div>
 </div>
 <div id="bottomBar"><span>💰 資金 <b id="fundsTop"></b></span><span id="recordTop"></span></div>
+</section>
+
+<!-- 關卡選擇（v5.0 關卡制第一批：本批只開放第 1 關） -->
+<section id="stages" class="screen">
+<div class="stage-head"><button id="stageBack">◀ 格納庫</button><h2>🗺️ 關卡選擇</h2></div>
+<div id="stageList"></div>
+<p class="hint">第 1 關是教學關：禾芯從裸球開始，回收真實系部件組裝自保。其餘關卡將於後續批次開放。</p>
 </section>
 
 <!-- 戰場 -->
@@ -364,10 +451,8 @@ body.action-lock #battle{pointer-events:none} /* 結算/分鏡期間鎖定戰場
 <div class="f-notes" id="forecastText"></div></div>
 <div id="msg"></div>
 <div id="cmdRow">
-<button id="spHit">🎯 必中 10</button><button id="spHot">🔥 熱血 15</button>
-<button id="spDodge">💨 閃身 10</button><button id="spFocus">🎯 集中 15</button>
-<button id="spIron">🛡️ 鐵壁 20</button><button id="spAccel">⚡ 加速 10</button><button id="waitBtn">待機</button>
-<button id="endTurnBtn">結束回合</button></div>
+<span id="spiritBtns"></span><button id="undoBtn">↩ 退回</button><button id="waitBtn">待機</button>
+<button id="endTurnBtn">結束回合</button><button id="retreatBtn">🏳️ 撤退</button></div>
 </section>
 </div>
 
@@ -381,6 +466,9 @@ body.action-lock #battle{pointer-events:none} /* 結算/分鏡期間鎖定戰場
 <div class="big-ic" id="ovIcon"></div><h2 id="ovTitle"></h2><p id="ovText"></p>
 <button id="ovPrimary"></button><button id="ovSecondary"></button>
 </div></div>
+
+<!-- 劇情對話（v5.0）：一句一句點按推進 -->
+<div id="story"><div class="story-box"><div id="storyWho"></div><div id="storyText"></div><div class="story-next"><span class="story-skip" id="storySkip">跳過 ▶▶</span>▼ 點按繼續</div></div></div>
 
 <!-- 存檔碼置頂彈窗（v3.9.1）：匯出/匯入分開，輸入格在視窗上半，iOS鍵盤不遮擋 -->
 <div id="saveModal"><div class="save-panel">
@@ -733,54 +821,110 @@ const SET_COLORS={
  super:{main:"#d94f35",dark:"#7c2718",accent:"#f4c542",visor:"#402018"},
  speed:{main:"#2f7fd0",dark:"#1d4e82",accent:"#ffdf6b",visor:"#17365d"},
  celeste:{main:"#e8f2ff",dark:"#5b8fd6",accent:"#f0b429",visor:"#1d5fa8"},
- boss:{main:"#b0232e",dark:"#3a2a2e",accent:"#c9962e",visor:"#ff3b30"}};
+ boss:{main:"#b0232e",dark:"#3a2a2e",accent:"#c9962e",visor:"#ff3b30"},
+ abyss2:{main:"#5b2a86",dark:"#2a1440",accent:"#ffd700",visor:"#e0aaff"}, /* v6.1 終焉套：深紫＋紫晶＋金 */
+ none:{main:"#8fa5c9",dark:"#33445c",accent:"#ffd166",visor:"#123c46"}};
 const PARTS={
 head:[
  {id:"falcon",set:"real",name:"蒼隼頭・真實系",desc:"命中+15 迴避+10",hit:15,evade:10},
  {id:"lion",set:"super",name:"炎獅頭・超級系",desc:"HP+30 裝甲+4",hp:30,armor:4},
  {id:"wind",set:"speed",name:"疾風頭・高速系",desc:"移動+1 迴避+14",move:1,evade:14},
  {id:"starhelm",set:"celeste",name:"星翼頭盔・星光騎士型",desc:"命中+10 迴避+8 回復4",hit:10,evade:8,regen:4},
- {id:"horns",set:"boss",name:"雙角頭盔・指揮官型",desc:"HP+35 裝甲+4 命中+6",hp:35,armor:4,hit:6,locked:true}],
+ {id:"horns",set:"boss",name:"雙角頭盔・指揮官型",desc:"HP+35 裝甲+4 命中+6",hp:35,armor:4,hit:6,locked:true},
+ {id:"none",set:"none",name:"（無）・空槽",desc:"尚未裝備部件"},
+ {id:"abysshelm",set:"abyss2",name:"終焉頭盔・終焉型",desc:"HP+40 裝甲+5 命中+8",hp:40,armor:5,hit:8}],
 body:[
  {id:"light",set:"real",name:"輕裝身・真實系",desc:"移動+1 迴避+12",move:1,evade:12},
  {id:"heavy",set:"super",name:"重裝身・超級系",desc:"HP+60 裝甲+8 移動-1",hp:60,armor:8,move:-1},
  {id:"wing",set:"speed",name:"飛翼身・變形系",desc:"移動+2 迴避+6",move:2,evade:6},
  {id:"starcore",set:"celeste",name:"星核軀幹・星光騎士型",desc:"HP+30 裝甲+4 回復6",hp:30,armor:4,regen:6},
- {id:"reactor",set:"boss",name:"反應爐軀幹・指揮官型",desc:"HP+50 裝甲+7 回復6 移動-1",hp:50,armor:7,regen:6,move:-1,locked:true}],
+ {id:"reactor",set:"boss",name:"反應爐軀幹・指揮官型",desc:"HP+50 裝甲+7 回復6 移動-1",hp:50,armor:7,regen:6,move:-1,locked:true},
+ {id:"none",set:"none",name:"（無）・空槽",desc:"尚未裝備部件"},
+ {id:"abysscore",set:"abyss2",name:"終焉軀幹・終焉型",desc:"HP+60 裝甲+8 回復6",hp:60,armor:8,regen:6}],
 arm:[
  {id:"falconarm",set:"real",name:"蒼隼臂・真實系",desc:"攻擊+3 命中+8",atk:3,hit:8},
  {id:"lionarm",set:"super",name:"炎獅臂・超級系",desc:"攻擊+6 HP+15",atk:6,hp:15},
  {id:"windarm",set:"speed",name:"疾風臂・高速系",desc:"攻擊+2 迴避+8",atk:2,evade:8},
  {id:"stararm",set:"celeste",name:"星翼手臂・星光騎士型",desc:"攻擊+4 命中+6 回復3",atk:4,hit:6,regen:3},
- {id:"heavyarm",set:"boss",name:"重裝手臂・指揮官型",desc:"攻擊+8 HP+25 裝甲+3",atk:8,hp:25,armor:3,locked:true}],
+ {id:"heavyarm",set:"boss",name:"重裝手臂・指揮官型",desc:"攻擊+8 HP+25 裝甲+3",atk:8,hp:25,armor:3,locked:true},
+ {id:"none",set:"none",name:"（無）・空槽",desc:"尚未裝備部件"},
+ {id:"abyssarm",set:"abyss2",name:"終焉手臂・終焉型",desc:"攻擊+10 HP+30 裝甲+3",atk:10,hp:30,armor:3}],
 leg:[
  {id:"falconleg",set:"real",name:"蒼隼腿・真實系",desc:"移動+1 迴避+6",move:1,evade:6},
  {id:"lionleg",set:"super",name:"炎獅腿・超級系",desc:"HP+25 裝甲+3",hp:25,armor:3},
  {id:"windleg",set:"speed",name:"疾風腿・高速系",desc:"移動+2 迴避+4",move:2,evade:4},
  {id:"knightleg",set:"celeste",name:"騎士腿甲・星光騎士型",desc:"HP+15 迴避+6 回復2",hp:15,evade:6,regen:2},
- {id:"heavyleg",set:"boss",name:"重裝腿部・指揮官型",desc:"HP+35 裝甲+4 移動-1",hp:35,armor:4,move:-1,locked:true}],
+ {id:"heavyleg",set:"boss",name:"重裝腿部・指揮官型",desc:"HP+35 裝甲+4 移動-1",hp:35,armor:4,move:-1,locked:true},
+ {id:"none",set:"none",name:"（無）・空槽",desc:"尚未裝備部件"},
+ {id:"abyssleg",set:"abyss2",name:"終焉腿部・終焉型",desc:"HP+40 裝甲+5",hp:40,armor:5}],
 weapon:[
  {id:"saber",name:"光束軍刀",desc:"射程1-2 威力56 命中+6",power:56,rMin:1,rMax:2,hit:6,crit:12,en:10,kind:"melee"},
  {id:"rifle",name:"狙擊步槍",desc:"射程2-4 威力46 命中+10",power:46,rMin:2,rMax:4,hit:10,crit:8,en:8,kind:"beam"},
  {id:"fist",name:"火箭重拳",desc:"射程1 威力72 爆擊高",power:72,rMin:1,rMax:1,hit:0,crit:18,en:12,kind:"melee"},
  {id:"cannon",name:"電磁砲",desc:"射程2-3 威力64 命中-4",power:64,rMin:2,rMax:3,hit:-4,crit:10,en:16,kind:"beam"},
  {id:"lance",name:"天光聖槍",desc:"射程1-2 威力62 命中+8",power:62,rMin:1,rMax:2,hit:8,crit:12,en:12,kind:"melee"},
- {id:"axe",name:"熱能戰斧・指揮官型",desc:"射程1 威力76 命中+4",power:76,rMin:1,rMax:1,hit:4,crit:14,en:14,kind:"melee",locked:true}],
+ {id:"axe",name:"熱能戰斧・指揮官型",desc:"射程1 威力76 命中+4",power:76,rMin:1,rMax:1,hit:4,crit:14,en:14,kind:"melee",locked:true},
+ {id:"ram",name:"鋼球衝撞",desc:"射程1 威力34 命中+10・裸球本體技（移動+1）",power:34,rMin:1,rMax:1,hit:10,crit:10,en:0,kind:"melee"},
+ {id:"scythe",name:"終焉之鐮",desc:"射程1-2 威力82 命中+6 爆擊+16・終焉核芯的長柄鐮",power:82,rMin:1,rMax:2,hit:6,crit:16,en:14,kind:"melee"}], /* v6.1 終焉之鐮：近接（長柄→射程1-2，與戰斧射程1/威力76 區隔） */
 acc:[
  {id:"booster",name:"推進器",desc:"移動+1 迴避+6",move:1,evade:6},
  {id:"plate",name:"裝甲片",desc:"HP+25 裝甲+5",hp:25,armor:5},
  {id:"scope",name:"瞄準鏡",desc:"命中+12 爆擊+6",hit:12,crit:6},
  {id:"core",name:"氣力核心",desc:"SP+20 氣力傷害加成",sp:20,moraleBoost:true},
  {id:"starshield",name:"星光圓盾",desc:"HP+20 裝甲+5 迴避+4",hp:20,armor:5,evade:4,shield:"star"},
+ {id:"starglow",name:"星輝核心",desc:"EN+15 開場氣力+10",en:15,startMorale:10},
+ {id:"starcape",name:"聖光披風",desc:"迴避+4 被傷-3%",evade:4,dmgCut:0.03},
  {id:"claw",name:"爪盾・指揮官型",desc:"HP+30 裝甲+6",hp:30,armor:6,shield:"claw",locked:true},
- {id:"funnel",name:"浮游砲",desc:"命中+5 EN+10・攻擊拆主武器70%＋4段各7.5%獨立判定",hit:5,en:10}]};
+ {id:"funnel",name:"浮游砲",desc:"命中+5 EN+10・攻擊拆主武器70%＋4段各7.5%獨立判定",hit:5,en:10},
+ {id:"none",set:"none",name:"（無）・空槽",desc:"尚未裝備配件"},
+ {id:"timefrag",name:"時空碎片",desc:"命中+6 迴避+4 爆擊+4・終焉核芯的殘片",hit:6,evade:4,crit:4}]}; /* v6.1 時空碎片：攻守均衡型 */
 const SLOT_LABEL={head:"頭部",body:"軀幹",arm:"手臂",leg:"腿部",weapon:"武器",acc:"配件"};
+/* ================= 重型光束旗標（v4.6 特效波第二批・charged light cannon） =================
+   適用對象以武器資料為準、明確列名，不用模糊門檻：kind=beam 中威力最高（64）、
+   EN 消耗最高（16）的電磁砲。新重型光束武器要加入蓄力演出時在此清單明確登記。
+   僅我方（含隊友機）適用；敵方（砲兵同持電磁砲）不套，敵指揮官留第三批暗芯紫邊。 */
+const HEAVY_BEAM={cannon:true};
+function isHeavyBeam(u){return !!(u&&u.side==="ally"&&u.weapon&&HEAVY_BEAM[u.weapon.id]);}
 const SLOTS=["head","body","arm","leg","weapon","acc"];
 /* 複製順序（擊墜指揮官依序取得） */
 const COPY_ORDER=[
  {slot:"weapon",id:"axe",icon:"🪓"},{slot:"head",id:"horns",icon:"👹"},
  {slot:"body",id:"reactor",icon:"🔴"},{slot:"acc",id:"claw",icon:"🛡️"},
  {slot:"arm",id:"heavyarm",icon:"💪"},{slot:"leg",id:"heavyleg",icon:"🦵"}];
+
+/* ================= 關卡進度（v5.0 關卡制第一批：框架＋教學關） =================
+   progress.cleared：各關首通 {s1..s5}；abyssLayer：機界深淵「目前要挑戰的層數」（v5.3 定義）；
+   abyssBest：深淵已通關最深層（v5.3 新增；舊檔無此欄位時以 abyssLayer-1 推導）；
+   ownedParts：已收集的部件/武器/配件 id（組裝頁只能選已擁有的）；
+   joinedAllies：已加入的隊友（出擊編成依此）；s1Collected：教學關回收進度（回收即存、重打不重複給）；
+   bestTurns：各關最速回合。
+   evolved：二型進化旗標集（機體id 陣列，v6.0 四試煉首通獎勵）；舊檔無此欄位→未進化。
+   【祖父條款】舊存檔/舊存檔碼（無 progress 欄位）匯入時，視為 s1–s3 已通關、四位駕駛員
+   全加入、ownedParts＝全部部件——Chen 本人進度不倒退；全新存檔（無任何存檔）才從裸球開始。 */
+const ALL_PART_IDS=[];for(const s of SLOTS)for(const p of PARTS[s])if(p.id!=="none")ALL_PART_IDS.push(p.id);
+const S1_PICKUP_IDS=["falcon","light","falconarm","falconleg","rifle"];
+const FINALE_PART_IDS=["abysshelm","abysscore","abyssarm","abyssleg","scythe","timefrag"]; /* v6.1 終焉套掉落池（時空終焉通關保底不重複） */
+function defaultProgress(){return {cleared:{},abyssLayer:1,abyssBest:0,ownedParts:["ram"],joinedAllies:[],s1Collected:[],bestTurns:{},evolved:[],defeated:{}};} /* defeated（v6.2 圖鑑）：敵模板 id→累計擊墜數，本版起累計；舊檔推定解鎖另由 codexEnemyUnlocked 依進度判定 */
+function grandfatherProgress(){return {cleared:{s1:true,s2:true,s3:true},abyssLayer:1,abyssBest:0,ownedParts:ALL_PART_IDS.filter(id=>!FINALE_PART_IDS.includes(id)),joinedAllies:["a1","a2","a3"] /* v6.1：祖父檔不預給終焉套，須親自打時空終焉收集 */,s1Collected:S1_PICKUP_IDS.slice(),bestTurns:{},evolved:[],defeated:{}};} /* 祖父檔：深淵從第 1 層開始（新挑戰，不跳層）；二型進化預設未進化（v6.0）；abyssBest 以實際值為準、不自動給 10 */
+function sanitizeProgress(p){
+ if(!p||typeof p!=="object")return defaultProgress();
+ const o=defaultProgress();
+ if(p.cleared&&typeof p.cleared==="object")for(const k of ["s1","s2","s3","s4","s5","t1","t2","t3","t4","s6"])if(p.cleared[k])o.cleared[k]=true; /* v6.0：四試煉首通旗標；v6.1：時空終焉首通旗標 */
+ if(Array.isArray(p.evolved))o.evolved=["core","a1","a2","a3"].filter(id=>p.evolved.includes(id)); /* v6.0：二型進化旗標集（機體id）；舊檔無此欄位→未進化 */
+ o.abyssLayer=Math.max(1,Math.min(999,p.abyssLayer|0||1));
+ o.abyssBest=(typeof p.abyssBest==="number"&&isFinite(p.abyssBest))?Math.max(0,Math.min(999,p.abyssBest|0)):Math.max(0,o.abyssLayer-1); /* v5.3：舊檔無 abyssBest→以 abyssLayer-1 推導（v5.0–v5.2 的 abyssLayer 恆為 1→推導 0） */
+ if(o.abyssBest>=o.abyssLayer)o.abyssLayer=o.abyssBest+1; /* 一致性：待挑戰層恆為最深紀錄+1 起 */
+ if(Array.isArray(p.ownedParts))o.ownedParts=[...new Set(p.ownedParts.filter(id=>ALL_PART_IDS.includes(id)))];
+ if(!o.ownedParts.includes("ram"))o.ownedParts.push("ram"); /* 衝撞恆擁有 */
+ if(Array.isArray(p.joinedAllies))o.joinedAllies=["a1","a2","a3"].filter(id=>p.joinedAllies.includes(id));
+ if(Array.isArray(p.s1Collected))o.s1Collected=S1_PICKUP_IDS.filter(id=>p.s1Collected.includes(id));
+ if(p.bestTurns&&typeof p.bestTurns==="object")for(const k of ["s1","s2","s3","s4","s5","t1","t2","t3","t4","s6"]){const v=p.bestTurns[k]|0;if(v>0)o.bestTurns[k]=v;}
+ if(p.defeated&&typeof p.defeated==="object")for(const k in p.defeated){const v=p.defeated[k]|0;if(v>0)o.defeated[k]=Math.min(99999,v);} /* v6.2：圖鑑擊墜計數（鍵為敵模板名，寬鬆保留） */
+ return o;
+}
+let progress=defaultProgress();
+function partIdx(slot,id){return PARTS[slot].findIndex(p=>p.id===id);}
+function bareCfg(){return {head:partIdx("head","none"),body:partIdx("body","none"),arm:partIdx("arm","none"),leg:partIdx("leg","none"),weapon:partIdx("weapon","ram"),acc:partIdx("acc","none")};} /* 裸球：全空槽＋鋼球衝撞 */
 
 /* ================= 存檔（localStorage + 存檔碼 v2） ================= */
 let cfg={head:0,body:0,arm:0,leg:0,weapon:0,acc:0};
@@ -790,27 +934,31 @@ let record={win:0,lose:0,best:0};
 const ALLY_CFG={a1:{head:0,body:0,arm:0,leg:0,weapon:1,acc:2},a2:{head:1,body:1,arm:1,leg:1,weapon:2,acc:1},a3:{head:2,body:2,arm:2,leg:2,weapon:0,acc:0}};
 /* ================= 資金與機體改造（v3.4，SRW 式） =================
    擊墜得資金（小兵800/指揮官3000，立即入帳，戰敗/撤退保留，同部位複製）；
-   格納庫改造主角機 HP/EN/裝甲/運動性/武器各5段，費用遞增、即時生效、永久保存。 */
+   格納庫改造主角機 HP/EN/裝甲/運動性/武器各5段，費用遞增、即時生效、永久保存。
+   v6.4：二型進化機體上限開放 10 段（6–10 段費用 12000/18000/26000/36000/50000、效果同前段）；
+   機體四項全 10 段再得「全改造・極」（HP+50、迴避+5，疊中階獎勵）；sanitize 夾值依進化狀態。 */
 let funds=0;
 let kills=0; /* 禾芯擊墜數（v3.8 駕駛員卡；舊存檔預設0） */
 let animEnabled=true; /* 戰鬥動畫開關（v4.0.1）：整備頂部＋戰鬥頁各一顆同步按鈕（不同畫面不重複），狀態入存檔；舊存檔預設開 */
 let upgrades={hp:0,en:0,armor:0,mob:0,weapon:0}; /* 主角機改造（v4.0 武器改造，舊存檔無此欄位預設0） */
 let allyUpgrades={a1:null,a2:null,a3:null}; /* 隊友機改造（v4.2）：三台各自五項，sanitize 後填入，舊存檔預設0 */
 let curUpgId="core"; /* 改造分頁目前查看的機體 */
-const UPG_COST=[1000,2000,3500,5500,8000];
+const UPG_COST=[1000,2000,3500,5500,8000,12000,18000,26000,36000,50000]; /* v6.4：6–10 段新價（僅二型進化機開放，見 upgMax） */
 const UPG_DEFS=[
  {key:"hp",name:"HP",eff:"每段 +15"},
  {key:"en",name:"EN",eff:"每段 +10"},
  {key:"armor",name:"裝甲",eff:"每段 減傷4%"},
  {key:"mob",name:"運動性",eff:"每段 迴避+3"},
  {key:"weapon",name:"武器",eff:"每段 威力+4"}];
-function sanitizeUpgrades(u){const o={hp:0,en:0,armor:0,mob:0,weapon:0};
- for(const k in o)o[k]=Math.max(0,Math.min(5,((u||{})[k]|0)));return o;}
-function sanitizeAllyUpgrades(a){const o={};for(const id of ["a1","a2","a3"])o[id]=sanitizeUpgrades(a?a[id]:null);return o;} /* 舊存檔無 allyUpgrades→三台全0 */
+function upgMax(id){return isEvolved(id)?10:5;} /* v6.4：二型進化機體改造上限 10 段，未進化維持 5 段 */
+function sanitizeUpgrades(u,id){const o={hp:0,en:0,armor:0,mob:0,weapon:0};const mx=id?upgMax(id):5; /* v6.4：夾值依該機進化狀態（未進化5/進化10）；id 省略（重置等）以 5 計、值皆 0 無差 */
+ for(const k in o)o[k]=Math.max(0,Math.min(mx,((u||{})[k]|0)));return o;}
+function sanitizeAllyUpgrades(a){const o={};for(const id of ["a1","a2","a3"])o[id]=sanitizeUpgrades(a?a[id]:null,id);return o;} /* 舊存檔無 allyUpgrades→三台全0 */
 allyUpgrades=sanitizeAllyUpgrades(null);
 function upgState(id){return id==="core"?upgrades:allyUpgrades[id];} /* 該機改造段數（共用資金池、各自段數） */
 function fullUpg(u){u=u||upgrades;return ["hp","en","armor","mob"].every(k=>u[k]>=5);} /* 機體全改造：四項全5段（不含武器） */
 function weaponFull(u){u=u||upgrades;return u.weapon>=5;} /* 武器全改造：射程+1 */
+function fullUpg10(u){u=u||upgrades;return ["hp","en","armor","mob"].every(k=>u[k]>=10);} /* v6.4 全改造・極：機體四項全10段（不含武器，比照 fullUpg 口徑） */
 /* ================= 駕駛員系統（v3.7 禾芯；v4.1 隊友駕駛員） =================
    擊墜者得經驗（小兵30/指揮官80，即時入帳、戰敗保留，同資金）；
    升級門檻 100 起每級 +50，每級 +10 BP，BP 分配六能力、可免費重置。
@@ -822,18 +970,47 @@ const PILOT_DEFS=[
  {key:"evade",name:"迴避",eff:"迴避+0.5/點"},
  {key:"skill",name:"技量",eff:"暴擊+0.3/點"},
  {key:"def",name:"防禦",eff:"減傷0.4%/點"}];
-const SPIRIT_DEFS=[ /* 精神指令（v3.9）：SP制沿用現制，習得由等級推導、不入存檔 */
- {key:"hit",name:"必中",icon:"🎯",cost:10,lv:1,eff:"命中100%"},
- {key:"hot",name:"熱血",icon:"🔥",cost:15,lv:1,eff:"傷害1.8倍"},
- {key:"dodge",name:"閃身",icon:"💨",cost:10,lv:1,eff:"被命中率上限8%"},
- {key:"focus",name:"集中",icon:"🧭",cost:15,lv:3,eff:"命中迴避+30一回合"},
- {key:"iron",name:"鐵壁",icon:"🛡️",cost:20,lv:5,eff:"受傷1/4一回合"},
- {key:"accel",name:"加速",icon:"⚡",cost:10,lv:7,eff:"移動+3本回合"}];
-function spiritUnlocked(d){return pilot.lv>=d.lv;} /* 精神指令目前只有禾芯 */
+/* ================= 精神指令（v5.4 全員化） =================
+   每位駕駛員各一套、SP 各自獨立（上限快照存於各駕駛員狀態 sp 欄位＝其機體 SP 上限，
+   出擊回滿、戰鬥中扣該單位的 sp）、隨自己等級解鎖；效果旗標存於單位 buffs——
+   精神跟人走：換乘後選到的單位以其駕駛員的精神組與 SP 施放（v4.5「顯示但鎖定」廢除）。
+   消費規則：必中/熱血/魂＝攻擊後消耗；閃身＝被攻擊後消耗；集中/鐵壁/加速/狙擊/直擊/幸運
+   ＝回合制（下一個我方回合開始時到期）；根性/氣合＝即時生效、不留旗標。 */
+const SPIRIT_SETS={
+ core:[ /* 禾芯（v3.9 原組不動） */
+  {key:"hit",name:"必中",icon:"🎯",cost:10,lv:1,eff:"命中100%",line:"「這一下，絕對命中！」"},
+  {key:"hot",name:"熱血",icon:"🔥",cost:15,lv:1,eff:"傷害1.8倍",line:"「燃燒吧，我的鋼球之魂！」"},
+  {key:"dodge",name:"閃身",icon:"💨",cost:10,lv:1,eff:"被命中率上限8%",line:"「看得到，躲得掉！」"},
+  {key:"focus",name:"集中",icon:"🧭",cost:15,lv:3,eff:"命中迴避+30一回合",line:"「集中精神，全部看穿！」"},
+  {key:"iron",name:"鐵壁",icon:"🛡️",cost:20,lv:5,eff:"受傷1/4一回合",line:"「鐵壁展開，撐住這一回合！」"},
+  {key:"accel",name:"加速",icon:"⚡",cost:10,lv:7,eff:"移動+3本回合",line:"「推進器全開！」"}],
+ a1:[ /* 沈蒼嵐・狙擊手組 */
+  {key:"focus",name:"集中",icon:"🧭",cost:15,lv:1,eff:"命中迴避+30一回合",line:"「集中。呼吸放慢，目標只有一個。」"},
+  {key:"snipe",name:"狙擊",icon:"🔭",cost:20,lv:3,eff:"本回合射程+1、命中+30（僅射擊武器）",line:"「座標鎖定。蒼隼，狙擊開始。」"},
+  {key:"hit",name:"必中",icon:"🎯",cost:20,lv:5,eff:"命中100%",line:"「這一槍，不會落空。」"},
+  {key:"direct",name:"直擊",icon:"⚔️",cost:25,lv:7,eff:"本回合攻擊無視援護防禦與減傷",line:"「直擊要害——防禦沒有意義。」"},
+  {key:"hot",name:"熱血",icon:"🔥",cost:30,lv:9,eff:"傷害1.8倍",line:"「……燃起來了。火力全開。」"}],
+ a2:[ /* 炎堂獅子・熱血組 */
+  {key:"guts",name:"根性",icon:"💪",cost:20,lv:1,eff:"立即回復自身30%最大HP",line:"「這點傷，礙不了事！」"},
+  {key:"hot",name:"熱血",icon:"🔥",cost:30,lv:3,eff:"傷害1.8倍",line:"「燃起來了！炎獅，正面突破！」"},
+  {key:"kiai",name:"氣合",icon:"🌋",cost:10,lv:5,eff:"氣力+10",line:"「氣——合——！」"},
+  {key:"iron",name:"鐵壁",icon:"🛡️",cost:20,lv:7,eff:"受傷1/4一回合",line:"「鐵壁？我的拳頭比較硬！」"},
+  {key:"hit",name:"必中",icon:"🎯",cost:20,lv:9,eff:"命中100%",line:"「這一拳，絕對打中！」"},
+  {key:"soul",name:"魂",icon:"👊",cost:35,lv:11,eff:"下一次攻擊傷害2.5倍（與熱血互斥）",line:"「把魂都灌進這一拳——！」"}],
+ a3:[ /* 速水千風・速度組 */
+  {key:"accel",name:"加速",icon:"⚡",cost:10,lv:1,eff:"移動+3本回合",line:"「加速加速——疾風，先走一步！」"},
+  {key:"dodge",name:"閃身",icon:"💨",cost:20,lv:3,eff:"被命中率上限8%",line:"「太慢了太慢了，碰不到我！」"},
+  {key:"focus",name:"集中",icon:"🧭",cost:15,lv:5,eff:"命中迴避+30一回合",line:"「看清楚了——風的軌跡。」"},
+  {key:"lucky",name:"幸運",icon:"🍀",cost:20,lv:7,eff:"本回合擊墜資金×2",line:"「今天運氣超好！」"},
+  {key:"hit",name:"必中",icon:"🎯",cost:20,lv:9,eff:"命中100%",line:"「這一擊，風會帶它命中。」"},
+  {key:"hot",name:"熱血",icon:"🔥",cost:30,lv:11,eff:"傷害1.8倍",line:"「熱血全開——追不上就別追了！」"}]};
+const SPIRIT_NAME={};for(const pid in SPIRIT_SETS)for(const d of SPIRIT_SETS[pid])SPIRIT_NAME[d.key]=d.name;
+function spiritSetFor(pid){return SPIRIT_SETS[pid]||SPIRIT_SETS.core;}
+function spiritUnlockedFor(pState,d){return !!pState&&pState.lv>=d.lv;}
 let pilot={lv:1,exp:0,bp:0,stats:{melee:0,shoot:0,hit:0,evade:0,skill:0,def:0}};
 /* ================= 隊友駕駛員（v4.1） =================
    三台隊友機各一位原創駕駛員，與禾芯同公式、同經驗/BP規則，各自成長；
-   擊墜經驗歸擊墜者（援攻擊墜歸援攻者）。換乘本批不做（下一批）。 */
+   擊墜經驗歸擊墜者（援攻擊墜歸援攻者）。換乘 v4.5 已開放（指派制，見 pilotAssign）。 */
 const PILOT_ROSTER=[
  {id:"core",name:"禾芯",mech:"鋼球核芯",persona:"搭載在小鋼球本體上的特殊 AI，能複製、製作並裝備其他機體的部位。",line:"禾芯：「部位複製，全開！」"},
  {id:"a1",name:"沈蒼嵐",mech:"蒼隼量產型",persona:"真實系均衡型射手，冷靜話少，開槍前一定先報座標。",line:"沈蒼嵐：「座標鎖定。蒼隼，狙擊開始。」"},
@@ -845,14 +1022,43 @@ function pilotDef(id){return PILOT_ROSTER.find(d=>d.id===id)||PILOT_ROSTER[0];}
 function pilotState(id){return id==="core"?pilot:allyPilots[id];}
 function pilotKills(id){return id==="core"?kills:allyPilots[id].kills;}
 function pilotNeed(lv){return 100+(lv-1)*50;} /* 升級所需經驗（本級進度） */
-function sanitizePilot(p){const o={lv:1,exp:0,bp:0,kills:0,stats:{melee:0,shoot:0,hit:0,evade:0,skill:0,def:0}};
+function sanitizePilot(p){const o={lv:1,exp:0,bp:0,kills:0,sp:30,stats:{melee:0,shoot:0,hit:0,evade:0,skill:0,def:0}}; /* v5.4：sp=SP上限快照 */
  if(!p)return o; /* 舊存檔無 pilot 欄位→Lv1 預設，不壞 */
  o.lv=Math.max(1,Math.min(99,p.lv|0||1));o.exp=Math.max(0,p.exp|0);o.bp=Math.max(0,p.bp|0);o.kills=Math.max(0,Math.min(99999,p.kills|0));
+ o.sp=(typeof p.sp==="number"&&isFinite(p.sp))?Math.max(0,Math.min(999,p.sp|0)):30; /* v5.4：舊檔無 sp 欄位→補預設，refreshPilotSp 再依各機體 SP 上限補滿 */
  for(const d of PILOT_DEFS)o.stats[d.key]=Math.max(0,Math.min(999,((p.stats||{})[d.key]|0)));
  while(o.exp>=pilotNeed(o.lv)){o.exp-=pilotNeed(o.lv);o.lv++;o.bp+=10;} /* 防呆：經驗溢出自動升級 */
  return o;}
 function sanitizeAllyPilots(a){const o={};for(const id of ["a1","a2","a3"])o[id]=sanitizePilot(a?a[id]:null);return o;} /* 舊存檔無 allyPilots→三人 Lv1 預設 */
 allyPilots=sanitizeAllyPilots(null);
+/* ================= 駕駛員換乘（v4.5） =================
+   指派制：pilotAssign[機體id]=駕駛員id，一對一，預設現行配對；舊存檔/舊存檔碼無此欄位→預設。
+   跟人走：六能力/Lv/EXP/BP/擊墜/精神指令；跟機體走：改造/組裝/浮游砲配件。
+   出擊時每台機以指派駕駛員數值結算（forecast=settlement，援攻/反擊/擊墜經驗同歸屬）。 */
+const MECH_IDS=["core","a1","a2","a3"];
+const MECH_DEFS={core:{name:"鋼球核芯",short:"鋼球核芯"},a1:{name:"蒼隼量產型",short:"蒼隼"},a2:{name:"炎獅試作型",short:"炎獅"},a3:{name:"疾風偵察型",short:"疾風"}};
+function mechName(id){const n=(MECH_DEFS[id]||{}).name||id;return isEvolved(id)?n+"・II":n;} /* v6.0：二型進化機體名加「・II」（全顯示處共用此函式） */
+function isEvolved(mechId){return !!(progress&&progress.evolved&&progress.evolved.includes(mechId));} /* v6.0：該機是否已二型進化 */
+/* ================= 未加入隊友隱藏＋核芯型態（v5.0.1 修正） =================
+   未加入的隊友駕駛員與機體在整備各頁直接不存在（不顯示鎖定/？？？卡）；
+   pilotAssign 對未加入機體的指派仍保留在存檔，加入後自然生效，UI 只是不顯示。
+   駕駛員 id 與機體 id 同名（a1/a2/a3），故可見集合共用 joinedAllies。 */
+function visMechs(){return ["core",...progress.joinedAllies];} /* 整備 UI 可見機體 */
+function visPilots(){return ["core",...progress.joinedAllies];} /* 整備 UI 可見駕駛員 */
+/* 核芯完整型態判定：教學五件全回收或第 1 關已通關（祖父舊檔兩者皆滿）才切換完整機體外觀；
+   未完成前核芯小圖一律維持鋼球型態（僅外觀，部件數值照常生效）。 */
+function coreFormDone(){return !!progress.cleared.s1||progress.s1Collected.length>=S1_PICKUP_IDS.length;}
+let pilotAssign={core:"core",a1:"a1",a2:"a2",a3:"a3"};
+function sanitizeAssign(a){
+ if(!a||typeof a!=="object")return {core:"core",a1:"a1",a2:"a2",a3:"a3"};
+ const seen=new Set(),res={};
+ for(const m of MECH_IDS){const p=a[m];if(MECH_IDS.includes(p)&&!seen.has(p)){res[m]=p;seen.add(p);}}
+ if(seen.size<4){const rest=MECH_IDS.filter(p=>!seen.has(p));let i=0;for(const m of MECH_IDS)if(!(m in res))res[m]=rest[i++];}
+ return res;
+}
+function pilotOf(mechId){return pilotAssign[mechId]||mechId;} /* 該機目前駕駛員id */
+function mechOf(pilotId){return MECH_IDS.find(m=>pilotAssign[m]===pilotId)||pilotId;} /* 該駕駛員目前座機id */
+function swapPilots(mechA,mechB){const t=pilotAssign[mechA];pilotAssign[mechA]=pilotAssign[mechB];pilotAssign[mechB]=t;saveLocal();}
 let battleExp=0,battleLvUps=0;
 let bpDraft=null; /* BP配點預覽草稿（v3.8）：{key:點數}，確認才扣BP生效、取消丟棄，不入存檔 */
 function draftTotal(){if(!bpDraft)return 0;let t=0;for(const d of PILOT_DEFS)t+=bpDraft[d.key]|0;return t;}
@@ -861,19 +1067,25 @@ function gainPilotExp(amount,state){ /* 回傳升級次數；state 省略=禾芯
  while(st.exp>=pilotNeed(st.lv)){st.exp-=pilotNeed(st.lv);st.lv++;st.bp+=10;ups++;}
  battleLvUps+=ups;saveLocal();return ups;
 }
-function saveLocal(){try{localStorage.setItem("steelcore_v2",JSON.stringify({cfg,collection,record,funds,upgrades,allyUpgrades,pilot,allyPilots,kills,anim:animEnabled}));}catch(e){}}
+function saveLocal(){try{localStorage.setItem("steelcore_v2",JSON.stringify({cfg,collection,record,funds,upgrades,allyUpgrades,pilot,allyPilots,kills,anim:animEnabled,pilotAssign,progress}));}catch(e){}}
+let hadSave=false;
 try{const s=JSON.parse(localStorage.getItem("steelcore_v2")||"null");
- if(s){cfg={...cfg,...s.cfg};collection=s.collection|0;record={...record,...s.record};
-  funds=Math.max(0,s.funds|0);upgrades=sanitizeUpgrades(s.upgrades);allyUpgrades=sanitizeAllyUpgrades(s.allyUpgrades);pilot=sanitizePilot(s.pilot);allyPilots=sanitizeAllyPilots(s.allyPilots);kills=Math.max(0,Math.min(99999,s.kills|0));animEnabled=s.anim!==false;}}catch(e){}
-function isUnlocked(slot,idx){
- const p=PARTS[slot][idx]; if(!p.locked) return true;
- const ci=COPY_ORDER.findIndex(c=>c.slot===slot&&c.id===p.id);
- return ci>=0&&!!(collection&(1<<ci));
+ if(s){hadSave=true;cfg={...cfg,...s.cfg};collection=s.collection|0;record={...record,...s.record};
+  funds=Math.max(0,s.funds|0);progress=s.progress?sanitizeProgress(s.progress):grandfatherProgress(); /* v6.4：progress 先行——改造 sanitize 夾值需依進化狀態 */
+  upgrades=sanitizeUpgrades(s.upgrades,"core");allyUpgrades=sanitizeAllyUpgrades(s.allyUpgrades);pilot=sanitizePilot(s.pilot);allyPilots=sanitizeAllyPilots(s.allyPilots);kills=Math.max(0,Math.min(99999,s.kills|0));animEnabled=s.anim!==false;pilotAssign=sanitizeAssign(s.pilotAssign);} /* 舊存檔無 pilotAssign→預設配對；無 progress→祖父條款（s1–s3通關/全隊員/全部件） */}catch(e){}
+function copyBitOwned(slot,id){const ci=COPY_ORDER.findIndex(c=>c.slot===slot&&c.id===id);return ci>=0&&!!(collection&(1<<ci));} /* v6.2.2：指揮官複製收藏的擁有判定單一來源（isUnlocked／ownsPartId 共用，避免兩份邏輯日後改一份漏一份） */
+function isUnlocked(slot,idx){ /* 可裝備＝(locked 者須指揮官複製 collection) 且 (ownedParts ∪ 複製) 擁有；空槽/衝撞恆可 */
+ const p=PARTS[slot][idx]; if(!p) return false;
+ if(p.id==="none"||p.id==="ram") return true;
+ if(p.locked&&!copyBitOwned(slot,p.id)) return false;
+ return progress.ownedParts.includes(p.id)||copyBitOwned(slot,p.id);
 }
 function sanitizeCfg(){for(const s of SLOTS){if(!isUnlocked(s,cfg[s])||!PARTS[s][cfg[s]])cfg[s]=0;}}
+refreshPilotSp(); /* v5.4：舊檔 sp 欄位補滿至各機體上限 */
 sanitizeCfg();
+if(!hadSave)cfg=bareCfg(); /* 全新存檔：裸球開始（全空槽＋鋼球衝撞），組裝頁只列已擁有的 */
 function exportCode(){
- const data={v:2,cfg:Object.fromEntries(SLOTS.map(s=>[s,PARTS[s][cfg[s]].id])),collection,record,funds,upgrades,allyUpgrades,pilot,allyPilots,kills,anim:animEnabled};
+ const data={v:2,cfg:Object.fromEntries(SLOTS.map(s=>[s,PARTS[s][cfg[s]].id])),collection,record,funds,upgrades,allyUpgrades,pilot,allyPilots,kills,anim:animEnabled,pilotAssign,progress};
  return "GQ2."+btoa(unescape(encodeURIComponent(JSON.stringify(data))));
 }
 function importCode(code){
@@ -885,33 +1097,45 @@ function importCode(code){
  for(const s of SLOTS){const i=PARTS[s].findIndex(p=>p.id===(data.cfg||{})[s]);cfg[s]=i>=0?i:0;}
  if(data.record) record={...record,...data.record};
  funds=Math.max(0,data.funds|0); /* 舊存檔碼無資金/改造欄位→預設0，不壞 */
- upgrades=sanitizeUpgrades(data.upgrades);
+ progress=data.progress?sanitizeProgress(data.progress):grandfatherProgress(); /* 舊存檔碼無 progress→祖父條款；v6.4：先行——改造 sanitize 夾值需依進化狀態 */
+ upgrades=sanitizeUpgrades(data.upgrades,"core");
  allyUpgrades=sanitizeAllyUpgrades(data.allyUpgrades); /* 舊存檔碼無隊友改造→三台全0 */
  pilot=sanitizePilot(data.pilot); /* 舊存檔碼無駕駛員欄位→Lv1 */
  allyPilots=sanitizeAllyPilots(data.allyPilots); /* 舊存檔碼無隊友駕駛員→三人 Lv1 */
  kills=Math.max(0,Math.min(99999,data.kills|0)); /* 舊存檔碼無擊墜欄位→0 */
  animEnabled=data.anim!==false; /* 舊存檔碼無動畫欄位→開 */
+ pilotAssign=sanitizeAssign(data.pilotAssign); /* 舊存檔碼無換乘欄位→預設配對 */
  bpDraft=null; /* 匯入後丟棄未確認的配點預覽 */
+ refreshPilotSp(); /* v5.4：匯入後 SP 上限快照同步 */
  sanitizeCfg(); saveLocal();
 }
+/* v5.4：SP 上限快照回寫各駕駛員狀態（sp 欄位＝該駕駛員目前座機的 SP 上限；出擊時單位 sp 回滿至此值、各自扣減） */
+function refreshPilotSp(){
+ pilot.sp=computeStats(cfg,true,null,null,isEvolved("core")).sp;
+ for(const id of ["a1","a2","a3"])allyPilots[id].sp=computeStats(ALLY_CFG[id],false,allyPilots[id].stats,allyUpgrades[id],isEvolved(id)).sp;
+}
 function part(slot){return PARTS[slot][cfg[slot]];}
-function computeStats(c,isCore,pilotSt,upgSt){ /* pilotSt=該機駕駛員 stats；upgSt=該機改造段數（隊友用，主角省略用 upgrades） */
- const st={hp:150,en:70,move:4,armor:8,hit:0,evade:10,crit:5,regen:0,sp:30,atk:0,moraleBoost:false};
+function computeStats(c,isCore,pilotSt,upgSt,evo){ /* pilotSt=該機駕駛員 stats；upgSt=該機改造段數（隊友用，主角省略用 upgrades）；evo=二型進化（v6.0，全性能×1.15） */
+ const st={hp:150,en:70,move:4,armor:8,hit:0,evade:10,crit:5,regen:0,sp:30,atk:0,moraleBoost:false,startMorale:0,dmgCut:0};
  for(const slot of ["head","body","arm","leg","acc"]){
   const p=PARTS[slot][c[slot]];
   for(const k of ["hp","en","move","armor","hit","evade","crit","regen","sp","atk"]) if(p[k])st[k]+=p[k]; /* en：浮游砲 EN+10（v4.3） */
   if(p.moraleBoost)st.moraleBoost=true;
+  if(p.startMorale)st.startMorale+=p.startMorale; /* 星輝核心：開場氣力+10（v5.2） */
+  if(p.dmgCut)st.dmgCut=Math.min(0.5,st.dmgCut+p.dmgCut); /* 聖光披風：被傷-3%（v5.2，forecast 共用） */
  }
  const upg=upgSt||(isCore?upgrades:null);
  if(upg){ /* 改造套該機（v4.2 四機皆可）：HP+15/段、EN+10/段、裝甲減傷4%/段、運動性迴避+3/段 */
   st.hp+=upg.hp*15;st.en+=upg.en*10;
   st.armorCut=upg.armor*0.04;st.evade+=upg.mob*3;
   if(fullUpg(upg)){st.hp+=30;st.evade+=5;} /* 機體全改造獎勵：HP+30、迴避+5（預測/結算共用此函式） */
+  if(fullUpg10(upg)){st.hp+=50;st.evade+=5;} /* v6.4 全改造・極：四項全10段再加 HP+50、迴避+5（疊在中階獎勵之上） */
  }else st.armorCut=0;
  /* 駕駛員六能力套各自機體（禾芯/隊友同公式）：命中/迴避+0.5/點、技量暴擊+0.3/點、防禦減傷0.4%/點（上限50%） */
  const ps=pilotSt||(isCore?pilot.stats:null);
  if(ps){st.hit+=ps.hit*0.5;st.evade+=ps.evade*0.5;st.crit+=ps.skill*0.3;st.pilotDefCut=Math.min(0.5,ps.def*0.004);}
  else st.pilotDefCut=0;
+ if(PARTS.weapon[c.weapon].id==="ram")st.move+=1; /* 鋼球衝撞：裸球本體技，移動+1（v5.0） */
  st.move=Math.max(2,st.move);
  st.weapon={...PARTS.weapon[c.weapon]};
  st.weapon.power+=st.atk;
@@ -919,41 +1143,51 @@ function computeStats(c,isCore,pilotSt,upgSt){ /* pilotSt=該機駕駛員 stats�
   st.weapon.power+=upg.weapon*4;
   if(weaponFull(upg))st.weapon.rMax+=1;
  }
+ if(evo){ /* v6.0 二型進化：全性能 +15%——HP/EN/裝甲（armor 值）與武器威力（攻擊）走本共用乘數；
+             裝甲的「減傷%」來自改造段數/駕駛員防禦（armorCut/pilotDefCut），不重複放大。
+             forecast 與結算都經 computeStats→makeUnit，乘數一致。 */
+  st.hp=Math.round(st.hp*1.15);st.en=Math.round(st.en*1.15);
+  st.armor=Math.round(st.armor*1.15);st.weapon.power=Math.round(st.weapon.power*1.15);
+ }
  return st;
 }
 
 /* ================= 向量紙娃娃（逐件換裝） =================
    每槽位獨立 SVG 圖層，依套裝換色換形；左右臂分開、裙甲歸軀幹、腿不含裙甲。 */
 let svgSeq=0;
-function mechSVG(c,flip){
+function mechSVG(c,flip,bare,evo){ /* evo=二型進化 accent（v6.0）：金色飾線＋核心金色化，僅外觀 */
  const gid="cg"+(++svgSeq);
- const H=PARTS.head[c.head],B=PARTS.body[c.body],A=PARTS.arm[c.arm],L=PARTS.leg[c.leg],
-       W=PARTS.weapon[c.weapon],AC=PARTS.acc[c.acc];
+ let H=PARTS.head[c.head],B=PARTS.body[c.body],A=PARTS.arm[c.arm],L=PARTS.leg[c.leg];
+ const W=PARTS.weapon[c.weapon],AC=PARTS.acc[c.acc];
+ if(bare){const nOf=s=>PARTS[s].find(p=>p.id==="none");H=nOf("head");B=nOf("body");A=nOf("arm");L=nOf("leg");} /* 部件未收齊前核芯維持鋼球型態（v5.0.1）：不逐件長出部件，僅外觀、數值照常 */
  const hc=SET_COLORS[H.set],bc=SET_COLORS[B.set],ac=SET_COLORS[A.set],lc=SET_COLORS[L.set];
  /* 背翼（依軀幹套裝） */
  let wings="";
  if(B.set==="speed")wings='<path d="M48 46 L6 18 L18 60 L46 62 Z M72 46 L114 18 L102 60 L74 62 Z" fill="#7cc7ff" stroke="#245a9c" stroke-width="3"/>';
  if(B.set==="celeste")wings='<path d="M48 44 L14 14 L22 44 L12 34 L30 62 L46 60 Z M72 44 L106 14 L98 44 L108 34 L90 62 L74 60 Z" fill="#dceeff" stroke="#5b8fd6" stroke-width="2.5"/>';
  if(B.set==="boss")wings='<path d="M46 42 L16 16 L26 62 L46 60 Z M74 42 L104 16 L94 62 L74 60 Z" fill="#7c1d26" stroke="#3a2a2e" stroke-width="3"/>';
+ if(B.set==="abyss2")wings='<path d="M46 42 L10 10 L20 40 L8 30 L26 62 L46 60 Z M74 42 L110 10 L100 40 L112 30 L94 62 L74 60 Z" fill="#3a1c5c" stroke="#ffd700" stroke-width="2"/>'; /* v6.1 終焉：深紫殘翼＋金邊 */
  /* 腿（不含裙甲） */
- const legW=(L.set==="super"||L.set==="boss")?13:10;
+ const legW=(L.set==="super"||L.set==="boss"||L.set==="abyss2")?13:10; /* v6.1：終焉腿同重裝級寬度 */
  const legs=`<path d="M52 80 L46 103 M68 80 L74 103" stroke="${lc.dark}" stroke-width="${legW}" stroke-linecap="round"/>
   <path d="M38 104 h18 M66 104 h18" stroke="${lc.main}" stroke-width="7" stroke-linecap="round"/>
   <circle cx="49" cy="92" r="5" fill="${lc.main}"/><circle cx="71" cy="92" r="5" fill="${lc.main}"/>`;
  /* 雙臂（左右分開、鏡像對稱，肩甲在手臂） */
- const pauldron=(x,dir)=>`<path d="M${x} 42 q${14*dir} -4 ${16*dir} 8 l-4 10 h${-14*dir} Z" fill="${ac.main}" stroke="${ac.dark}" stroke-width="2.5"/>`;
+ const pauldronL=`<path d="M40 42 q-14 -4 -16 8 l-4 10 h14 Z" fill="${ac.main}" stroke="${ac.dark}" stroke-width="2.5"/>`; /* v6.2.1：肩甲只定義左側單側路徑，右側以中線 x=60 鏡射群組產生，結構上保證左右真鏡像（舊版雙側手繪：右側 l-4 未隨 dir 鏡像，下緣內偏 8px） */
  const arms=`<path d="M38 52 L28 78" stroke="${ac.dark}" stroke-width="9" stroke-linecap="round"/>
   <path d="M82 52 L92 78" stroke="${ac.dark}" stroke-width="9" stroke-linecap="round"/>
-  ${pauldron(40,-1)}${pauldron(80,1)}
+  ${pauldronL}<g transform="translate(120,0) scale(-1,1)">${pauldronL}</g>
   <circle cx="27" cy="80" r="6" fill="${ac.main}" stroke="${ac.dark}" stroke-width="2"/>
   <circle cx="93" cy="80" r="6" fill="${ac.main}" stroke="${ac.dark}" stroke-width="2"/>`;
  /* 軀幹（含裙甲） */
- const wide=(B.set==="super"||B.set==="boss");
+ const wide=(B.set==="super"||B.set==="boss"||B.set==="abyss2"); /* v6.1：終焉軀幹同重裝級寬幅 */
  const torso=`<path d="M${wide?34:42} 44 L${wide?86:78} 44 L76 74 L44 74 Z" fill="${bc.main}" stroke="${bc.dark}" stroke-width="3"/>
   <path d="M42 74 h36 l6 12 h-14 l-4-7 h-12 l-4 7 H36 Z" fill="${bc.dark}"/>
   <path d="M44 74 h32" stroke="${bc.accent}" stroke-width="3"/>`;
- const coreCol=B.set==="boss"?"#ff3b30":(B.set==="celeste"?"#7cc7ff":"#ffd166");
- const coreBall=`<circle cx="60" cy="58" r="9.5" fill="url(#${gid})" stroke="#33445c" stroke-width="2"/><circle cx="60" cy="58" r="4" fill="${coreCol}"/>`;
+ const coreCol=evo?"#ffd700":(B.set==="boss"?"#ff3b30":(B.set==="celeste"?"#7cc7ff":(B.set==="abyss2"?"#e0aaff":"#ffd166"))); /* v6.0：二型核心改耀金色；v6.1：終焉核心紫晶色 */
+ const coreBall=`<circle cx="60" cy="58" r="9.5" fill="url(#${gid})" stroke="${evo?"#c9962e":"#33445c"}" stroke-width="2"/><circle cx="60" cy="58" r="4" fill="${coreCol}"/>`;
+ /* v6.0 二型飾線：軀幹金線＋雙肩金線＋頭部金冠點（簡單明確的二型標記） */
+ const evoTrim=evo?`<path d="M45 51 h30" stroke="#ffd700" stroke-width="2.5"/><path d="M41 45 l-9 7 M79 45 l9 7" stroke="#ffd700" stroke-width="2.5" stroke-linecap="round"/><circle cx="60" cy="12" r="3" fill="#ffd700" stroke="#c9962e" stroke-width="1"/>`:"";
  /* 頭 */
  let headSvg="";
  const face=`<rect x="44" y="18" width="32" height="23" rx="6" fill="${hc.main}" stroke="${hc.dark}" stroke-width="3"/><rect x="50" y="27" width="20" height="5" rx="2.5" fill="${hc.visor}"/>`;
@@ -962,13 +1196,15 @@ function mechSVG(c,flip){
  if(H.set==="speed")headSvg=`<path d="M60 3 L65 18 L55 18 Z" fill="${hc.accent}"/>${face}<path d="M44 28 L30 21 M76 28 L90 21" stroke="#7cc7ff" stroke-width="5" stroke-linecap="round"/>`;
  if(H.set==="celeste")headSvg=`<path d="M60 2 l3 8 8 1 -6 6 2 8 -7-5 -7 5 2-8 -6-6 8-1 Z" fill="${hc.accent}"/>${face}<path d="M44 22 L28 10 L36 28 Z M76 22 L92 10 L84 28 Z" fill="#dceeff" stroke="${hc.dark}" stroke-width="2"/>`;
  if(H.set==="boss")headSvg=`<path d="M46 20 Q30 14 26 0 Q42 6 50 14 Z M74 20 Q90 14 94 0 Q78 6 70 14 Z" fill="${hc.accent}" stroke="${hc.dark}" stroke-width="2"/>${face}`;
+ if(H.set==="abyss2")headSvg=`<path d="M46 18 L34 -2 L52 10 Z M74 18 L86 -2 L68 10 Z" fill="${hc.main}" stroke="${hc.accent}" stroke-width="2"/><circle cx="60" cy="5" r="4" fill="#e0aaff" stroke="${hc.accent}" stroke-width="1.5"/>${face}`; /* v6.1 終焉頭：雙角＋額前紫晶 */
  /* 武器（右手） */
  let weaponSvg="";
  if(W.id==="saber")weaponSvg='<path d="M93 80 L104 56" stroke="#263238" stroke-width="7" stroke-linecap="round"/><path d="M104 56 L114 34" stroke="#bfe9ff" stroke-width="6" stroke-linecap="round"/><path d="M104 56 L114 34" stroke="#3d9bff" stroke-width="2.5" stroke-linecap="round"/>';
  if(W.id==="rifle")weaponSvg='<g transform="rotate(-24 93 78)"><rect x="70" y="74" width="46" height="7" rx="3" fill="#263238"/><rect x="108" y="72" width="10" height="11" rx="2" fill="#f4c542"/></g>';
  if(W.id==="fist")weaponSvg='<circle cx="97" cy="80" r="15" fill="#f0b429" stroke="#7c2718" stroke-width="3"/><path d="M88 71 l-7-6 M97 65 v-9" stroke="#ffd166" stroke-width="4" stroke-linecap="round"/>';
  if(W.id==="cannon")weaponSvg='<g transform="rotate(-14 93 72)"><rect x="76" y="64" width="38" height="16" rx="5" fill="#455a6b" stroke="#22303d" stroke-width="3"/><circle cx="112" cy="72" r="6" fill="#22303d"/><circle cx="90" cy="72" r="4" fill="#7cc7ff"/></g>';
- if(W.id==="lance")weaponSvg='<path d="M93 86 L106 30" stroke="#c9962e" stroke-width="5" stroke-linecap="round"/><path d="M106 30 l4-16 4 14 -4 8 Z" fill="#bfe9ff" stroke="#5b8fd6" stroke-width="2"/>';
+ if(W.id==="lance")weaponSvg='<g transform="rotate(13 93 86)"><path d="M93 86 L93 32" stroke="#c9962e" stroke-width="5" stroke-linecap="round"/><path d="M93 8 L99 26 L93 38 L87 26 Z" fill="#bfe9ff" stroke="#5b8fd6" stroke-width="2"/></g>'; /* v5.3.1：槍身與矛尖同一旋轉群組、共用 x=93 軸線（桿 (93,86)→(93,32)、矛尖底座 (93,38)→尖端 (93,8)），矛尖不再歪斜 */
+ if(W.id==="scythe")weaponSvg='<g transform="rotate(18 93 84)"><path d="M93 96 L93 30" stroke="#2a1440" stroke-width="6" stroke-linecap="round"/><path d="M93 30 q30 -4 34 16 q-16 -8 -34 -4 Z" fill="#e0aaff" stroke="#5b2a86" stroke-width="2.5"/><circle cx="93" cy="30" r="4" fill="#ffd700"/></g>'; /* v6.1 終焉之鐮 */
  if(W.id==="axe")weaponSvg='<path d="M93 88 L102 46" stroke="#3a2a2e" stroke-width="6" stroke-linecap="round"/><path d="M102 46 q16 0 15 18 q-11-2-17-9 Z" fill="#ff7043" stroke="#7c1d26" stroke-width="2.5"/><path d="M117 64 q-6 2-12-1" stroke="#ffd166" stroke-width="3" fill="none"/>';
  /* 配件（盾在左臂） */
  let accSvg="";
@@ -978,18 +1214,27 @@ function mechSVG(c,flip){
  if(AC.id==="plate")accSvg='<path d="M36 44 h48 l-4 11 H40 Z" fill="#cfd8e3" stroke="#5d718c" stroke-width="2.5" opacity=".92"/>';
  if(AC.id==="scope")accSvg='<circle cx="78" cy="22" r="7" fill="none" stroke="#ffd166" stroke-width="3"/><path d="M78 15 v14 M71 22 h14" stroke="#ffd166" stroke-width="2"/>';
  if(AC.id==="core")accSvg='<circle cx="60" cy="58" r="16" fill="none" stroke="#ffd166" stroke-width="2.5" stroke-dasharray="5 4" opacity=".9"/>';
+ if(AC.id==="starglow")accSvg='<circle cx="60" cy="58" r="11" fill="#fff7d6" stroke="#f0b429" stroke-width="3"/><path d="M60 49 l2.6 6.4 6.9.6 -5.3 4.6 1.7 6.7 -5.9-3.7 -5.9 3.7 1.7-6.7 -5.3-4.6 6.9-.6 Z" fill="#f0b429"/>'; /* 星輝核心：胸口星輝（v5.2） */
+ if(AC.id==="starcape")accSvg='<path d="M36 38 q-12 38-2 68 l11-3 q-7-32-5-62 Z M84 38 q12 38 2 68 l-11-3 q7-32 5-62 Z" fill="#dceeff" stroke="#5b8fd6" stroke-width="2" opacity=".65"/>'; /* 聖光披風：兩側垂披（v5.2） */
+ if(AC.id==="timefrag")accSvg='<path d="M18 28 l6 10 -6 10 -6 -10 Z" fill="#5b2a86" stroke="#ffd700" stroke-width="2"/><path d="M102 28 l6 10 -6 10 -6 -10 Z" fill="#5b2a86" stroke="#ffd700" stroke-width="2"/><circle cx="60" cy="58" r="13" fill="none" stroke="#e0aaff" stroke-width="2" stroke-dasharray="4 5" opacity=".85"/>'; /* v6.1 時空碎片：雙肩浮晶＋時環 */
  if(AC.id==="funnel"){ /* 浮游砲 4 單元：機體兩側小三角錐（程式繪製，浮動；分鏡 .funnel-out 飛出散開，--fx/--fy 為散開向量） */
   const fu=(x,y,fx,fy,d)=>`<g class="funnel-unit" style="--fx:${fx}px;--fy:${fy}px;animation-delay:${d}s"><path d="M${x} ${y-9} L${x+7} ${y+7} L${x-7} ${y+7} Z" fill="#2f7fd0" stroke="#bfe9ff" stroke-width="2"/><circle cx="${x}" cy="${y+1}" r="2.6" fill="#fff"/><circle cx="${x}" cy="${y+1}" r="4.6" fill="none" stroke="#7cc7ff" stroke-width="1.6" opacity=".9"/></g>`;
   accSvg=fu(-4,34,-16,-16,0)+fu(-8,66,-20,10,.45)+fu(124,34,16,-16,.22)+fu(128,66,20,10,.67);
  }
- return `<svg viewBox="-16 -8 152 132" aria-hidden="true"><defs><radialGradient id="${gid}" cx="35%" cy="30%"><stop offset="0%" stop-color="#fff"/><stop offset="45%" stop-color="#b9c9dd"/><stop offset="100%" stop-color="#5d718c"/></radialGradient></defs>${flip?'<g transform="translate(120,0) scale(-1,1)">':"<g>"}<g class="mech-bob">${wings}${legs}${arms}${torso}${coreBall}${headSvg}${weaponSvg}${accSvg}</g></g></svg>`;
+ if(H.id==="none"&&B.id==="none"&&A.id==="none"&&L.id==="none"){ /* 裸球型態（v5.0）：只剩核心鋼球本體 */
+  return `<svg viewBox="-16 -8 152 132" aria-hidden="true"><defs><radialGradient id="${gid}" cx="35%" cy="30%"><stop offset="0%" stop-color="#fff"/><stop offset="45%" stop-color="#b9c9dd"/><stop offset="100%" stop-color="#5d718c"/></radialGradient></defs>${flip?'<g transform="translate(120,0) scale(-1,1)">':"<g>"}<g class="mech-bob"><circle cx="60" cy="58" r="30" fill="url(#${gid})" stroke="#33445c" stroke-width="3"/><circle cx="60" cy="58" r="11" fill="#ffd166" stroke="#33445c" stroke-width="2"/><circle cx="50" cy="47" r="6" fill="#ffffff" opacity=".75"/></g></g></svg>`;
+ }
+ const legs2=L.id==="none"?"":legs,arms2=A.id==="none"?"":arms,torso2=B.id==="none"?"":torso,head2=H.id==="none"?"":headSvg; /* 空槽不畫該部位 */
+ return `<svg viewBox="-16 -8 152 132" aria-hidden="true"><defs><radialGradient id="${gid}" cx="35%" cy="30%"><stop offset="0%" stop-color="#fff"/><stop offset="45%" stop-color="#b9c9dd"/><stop offset="100%" stop-color="#5d718c"/></radialGradient></defs>${flip?'<g transform="translate(120,0) scale(-1,1)">':"<g>"}<g class="mech-bob">${wings}${legs2}${arms2}${torso2}${coreBall}${head2}${evoTrim}${weaponSvg}${accSvg}</g></g></svg>`;
 }
 
 /* ================= 格納庫 UI ================= */
 const $=id=>document.getElementById(id);
 function renderHangar(){
  const hangarEl=$("tabScroll"),keepScroll=hangarEl?hangarEl.scrollTop:0; /* 重繪保留捲動位置（標籤內容區） */
- $("preview").innerHTML=mechSVG(cfg);
+ if(!visMechs().includes(curUpgId))curUpgId="core"; /* 未加入機體不顯示（v5.0.1）：查看中機體未加入時回核芯 */
+ if(!visPilots().includes(curPilotId)){curPilotId="core";bpDraft=null;} /* 未加入駕駛員不顯示（v5.0.1） */
+ $("preview").innerHTML=mechSVG(cfg,false,!coreFormDone(),isEvolved("core")); /* 部件收齊前整備小圖維持鋼球（v5.0.1）；二型金飾（v6.0） */
  $("partRows").innerHTML=SLOTS.map(slot=>{
   const p=part(slot);
   return `<div class="part-row"><div class="slot">${SLOT_LABEL[slot]}</div>
@@ -1002,55 +1247,57 @@ function renderHangar(){
   do{i=(i+Number(b.dataset.dir)+n)%n;}while(!isUnlocked(slot,i));
   cfg[slot]=i;saveLocal();renderHangar();
  });
- const st=computeStats(cfg,true),w=st.weapon;
+ const st=computeStats(cfg,true,pilotState(pilotOf("core")).stats,null,isEvolved("core")),w=st.weapon; /* 主角機數值套指派駕駛員（v4.5）；二型乘數（v6.0） */
  $("stats").innerHTML=
   `<div>HP<b>${st.hp}</b></div><div>移動<b>${st.move}</b></div><div>裝甲<b>${st.armor}</b></div><div>命中<b>+${Math.round((st.hit+w.hit)*10)/10}</b></div>`+
   `<div>迴避<b>${Math.round(st.evade*10)/10}</b></div><div>威力<b>${w.power}</b></div><div>射程<b>${w.rMin}-${w.rMax}</b></div>`+
   `<div>EN<b>${st.en}</b></div><div>減傷<b>${Math.round(st.armorCut*100)}%</b></div><div>SP<b>${st.sp}</b></div>`;
+ renderMechFold(st); /* 頂部摺疊列/摘要與數據格同步（v5.4.1）：切換機體/換乘/換部件都即時更新，摺疊狀態不重置 */
  /* 改造面板（v4.2 四機切換：小卡只顯示機體/駕駛員名，段數只在下方列出現一次） */
  const curUpg=upgState(curUpgId);
- $("upgPicker").innerHTML=PILOT_ROSTER.map(d=>
-  `<button data-upgpick="${d.id}" class="${d.id===curUpgId?"on":""}">${d.mech.replace("量產型","").replace("試作型","").replace("偵察型","")}<small>${d.name}</small></button>`).join("");
+ $("upgPicker").innerHTML=visMechs().map(mid=>
+  `<button data-upgpick="${mid}" class="${mid===curUpgId?"on":""}">${MECH_DEFS[mid].short}${isEvolved(mid)?"・II":""}<small>${visPilots().includes(pilotOf(mid))?pilotDef(pilotOf(mid)).name:""}</small></button>`).join(""); /* 駕駛員名跟指派走（v4.5）；未加入機體/駕駛員不顯示（v5.0.1）；二型標示（v6.0） */
  document.querySelectorAll("[data-upgpick]").forEach(b=>b.onclick=()=>{
   if(b.dataset.upgpick===curUpgId)return;
   curUpgId=b.dataset.upgpick;renderHangar();
  });
  if(curUpgId==="core"){$("upgSummary").textContent="";$("upgSummary").style.display="none";} /* 主角數值已在上方常駐列，不重複 */
- else{const ast=computeStats(ALLY_CFG[curUpgId],false,allyPilots[curUpgId].stats,curUpg);
+ else{const ast=computeStats(ALLY_CFG[curUpgId],false,pilotState(pilotOf(curUpgId)).stats,curUpg,isEvolved(curUpgId)); /* 摘要套指派駕駛員（v4.5）；二型乘數（v6.0） */
   $("upgSummary").style.display="";
   $("upgSummary").textContent=`出擊 HP ${ast.hp+15}・EN ${ast.en}・迴避 ${Math.round(ast.evade*10)/10}・減傷 ${Math.round(ast.armorCut*100)}%・${ast.weapon.name} 威力 ${ast.weapon.power} 射程 ${ast.weapon.rMin}-${ast.weapon.rMax}`;}
  $("fundsTop").textContent=funds.toLocaleString(); /* 資金/戰績只在底部常駐列顯示一次（v4.0.1 資訊去重） */
  $("recordTop").textContent=`${record.win}勝 ${record.lose}敗`+(record.best?`・最佳${record.best}回合`:"");
- $("upgRows").innerHTML=UPG_DEFS.map(d=>{
-  const lv=curUpg[d.key],max=lv>=5,cost=max?0:UPG_COST[lv];
-  const segs=[0,1,2,3,4].map(i=>`<span class="seg${i<lv?" done":i===lv?" next":""}"></span>`).join("");
-  return `<div class="upg-row"><span class="uname">${d.name}</span><span class="segbar">${segs}<span class="segnum">${lv}/5</span></span><span class="ueff">${d.eff}</span><button data-upg="${d.key}" ${max||funds<cost?"disabled":""}>${max?"MAX":"💰"+cost.toLocaleString()}</button></div>`;
+ const uMax=upgMax(curUpgId),evoCur=isEvolved(curUpgId); /* v6.4：上限依進化（二型10段/未進化5段） */
+ $("upgRows").innerHTML=(evoCur?"":'<p class="hint" style="margin:0 0 4px">🔒 此機尚未二型進化——進化後開放 6–10 段改造</p>')+UPG_DEFS.map(d=>{
+  const lv=curUpg[d.key],max=lv>=uMax,cost=max?0:UPG_COST[lv];
+  const segs=Array.from({length:uMax},(_,i)=>`<span class="seg${i<lv?" done":i===lv?" next":""}"></span>`).join("");
+  return `<div class="upg-row"><div class="upg-main"><span class="uname">${d.name}</span><span class="segbar">${segs}<span class="segnum">${lv}/${uMax}</span></span><button data-upg="${d.key}" ${max||funds<cost?"disabled":""}>${max?"MAX":"💰"+cost.toLocaleString()}</button></div><span class="ueff">${d.eff}</span></div>`;
  }).join("");
- const fb=$("fullBonus"),full=fullUpg(curUpg);
- fb.className=full?"on":"";fb.id="fullBonus";
- fb.textContent=full?"🏆 機體全改造獎勵達成：HP+30・迴避+5":"🏆 機體全改造獎勵：四項全5段 → HP+30・迴避+5";
+ const fb=$("fullBonus"),full=fullUpg(curUpg),full10=fullUpg10(curUpg);
+ fb.className=(full10||full)?"on":"";fb.id="fullBonus";
+ fb.textContent=full10?"🏆 全改造・極達成：HP+50・迴避+5（疊加中階獎勵，合計 HP+80・迴避+10）":full?`🏆 機體全改造獎勵達成：HP+30・迴避+5${evoCur?"（四項全10段再得全改造・極：HP+50・迴避+5）":""}`:`🏆 機體全改造獎勵：四項全5段 → HP+30・迴避+5${evoCur?"；全10段 → 全改造・極 +HP+50・迴避+5":""}`;
  const wb=$("weaponBonus"),wfull=weaponFull(curUpg);
  wb.className=wfull?"on":"";wb.id="weaponBonus";
  wb.textContent=wfull?"🏆 武器全改造獎勵達成：射程+1":"🏆 武器全改造獎勵：武器全5段 → 射程+1";
  document.querySelectorAll("[data-upg]").forEach(b=>b.onclick=()=>{
   const key=b.dataset.upg,lv=curUpg[key];
-  if(lv>=5||funds<UPG_COST[lv])return;
+  if(lv>=upgMax(curUpgId)||funds<UPG_COST[lv])return; /* v6.4：上限依進化狀態 */
   funds-=UPG_COST[lv];curUpg[key]++;saveLocal();renderHangar(); /* 共用資金池扣款、段數記在該機 */
  });
  /* 駕駛員四人切換+詳情卡+六能力膠囊格+BP預覽（v4.1；捲動由 renderHangar 統一保留）
     小卡只顯示姓名/機體（+BP待分配圓點），數字只在詳情卡出現一次，不重複資訊。 */
  const curP=pilotState(curPilotId),curDef=pilotDef(curPilotId);
  const draftLeft=curP.bp-draftTotal(); /* 預覽中剩餘可用BP */
- $("pilotPicker").innerHTML=PILOT_ROSTER.map(d=>{
-  const st=pilotState(d.id);
-  return `<button data-pick="${d.id}" class="${d.id===curPilotId?"on":""}">${st.bp>0?'<span class="bpdot" title="有 BP 待分配"></span>':""}${d.name}<small>${d.mech}</small></button>`;
+ $("pilotPicker").innerHTML=PILOT_ROSTER.filter(d=>visPilots().includes(d.id)).map(d=>{
+  const st=pilotState(d.id),dm=mechOf(d.id);
+  return `<button data-pick="${d.id}" class="${d.id===curPilotId?"on":""}">${st.bp>0?'<span class="bpdot" title="有 BP 待分配"></span>':""}${d.name}<small>${visMechs().includes(dm)?mechName(dm):""}</small></button>`; /* 小卡機體名跟指派走（v4.5）；未加入者不顯示（v5.0.1） */
  }).join("");
  document.querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>{
   if(b.dataset.pick===curPilotId)return;
   curPilotId=b.dataset.pick;bpDraft=null; /* 切換丟棄未確認預覽 */
   renderHangar();
  });
- $("pilotName").textContent=`🎖️ ${curDef.name}（${curDef.mech}）`;
+ {const dm2=mechOf(curPilotId);$("pilotName").textContent=`🎖️ ${curDef.name}`+(visMechs().includes(dm2)?`（${mechName(dm2)}）`:"");} /* 詳情卡機體名=目前座機（v4.5）；座機未加入時不顯示其名（v5.0.1） */
  $("pilotPersona").textContent=curDef.persona;
  $("pilotLv").textContent=curP.lv;
  $("pilotKills").textContent=pilotKills(curPilotId);
@@ -1058,8 +1305,10 @@ function renderHangar(){
  $("pilotExp").textContent=`${curP.exp}/${pilotNeed(curP.lv)}`;
  $("pilotBp").textContent=draftLeft;
  $("pilotExpFill").style.width=Math.min(100,curP.exp/pilotNeed(curP.lv)*100)+"%";
- $("spiritWrap").style.display=curPilotId==="core"?"":"none"; /* 精神指令目前只有禾芯 */
+ $("spiritWrap").style.display=""; /* v5.4：全員都有精神組，恆顯示並依目前駕駛員渲染 */
  $("miniLv").textContent=pilot.lv;$("miniKills").textContent=kills;
+ {const hxMech=mechOf("core"),mm=$("miniMech"); /* 禾芯不在主角機時小卡加註座機名（v4.5）；座機未加入時不顯示（v5.0.1） */
+  if(hxMech!=="core"&&visMechs().includes(hxMech)){mm.style.display="";mm.textContent=`座機 ${mechName(hxMech)}`;}else mm.style.display="none";}
  $("miniBp").textContent=pilot.bp-(curPilotId==="core"?draftTotal():0);
  $("pilotRows").innerHTML=PILOT_DEFS.map(d=>{
   const cur=curP.stats[d.key],add=bpDraft?(bpDraft[d.key]|0):0;
@@ -1075,35 +1324,180 @@ function renderHangar(){
   bpDraft[b.dataset.pminus]--;if(draftTotal()<=0)bpDraft=null;
   renderHangar();
  });
- $("spiritGrid").innerHTML=SPIRIT_DEFS.map(d=>{const un=spiritUnlocked(d);
-  return `<div class="spirit-cell${un?"":" locked"}">${un?d.icon+" "+d.name:"????"}<br><small>${un?"SP "+d.cost+"・"+d.eff:"Lv"+d.lv+" 習得"}</small></div>`;}).join("");
+ /* 換乘區（v4.5）：四台機體＋目前駕駛員；目前座機不可點，點其他台=兩位駕駛員互換 */
+ /* v5.5：四張卡下排一律顯示該機目前駕駛員名（座機那張也一樣）；「目前座機」改用右上角金色小標＋既有金框高亮，不再佔用下排 */
+ {const myMech=mechOf(curPilotId);
+  $("assignPicker").innerHTML=visMechs().map(mid=>{
+   const pn=visPilots().includes(pilotOf(mid))?pilotDef(pilotOf(mid)).name:"";
+   return mid===myMech
+   ?`<button class="on" disabled>${mechName(mid)}<span class="assign-badge">座機</span><small>${pn}</small></button>`
+   :`<button data-assign="${mid}">${mechName(mid)}<small>${pn}</small></button>`;}).join(""); /* 未加入機體不列入換乘（v5.0.1，指派本身仍保留於存檔） */
+  document.querySelectorAll("[data-assign]").forEach(b=>b.onclick=()=>{
+   swapPilots(myMech,b.dataset.assign);bpDraft=null;renderHangar();
+  });}
+ $("spiritGrid").innerHTML=spiritSetFor(curPilotId).map(d=>{const un=spiritUnlockedFor(curP,d);
+  return `<div class="spirit-cell${un?"":" locked"}">${un?d.icon+" "+d.name:"????"}<br><small>${un?"SP "+d.cost+"・"+d.eff:"Lv"+d.lv+" 習得"}</small></div>`;}).join(""); /* v5.4：目前駕駛員的精神組與解鎖等級 */
  const pv=$("pilotPreview");
  if(bpDraft&&draftTotal()>0){pv.classList.add("on");
   $("pilotPreviewText").textContent=`${curDef.name} 消費 BP ${draftTotal()}（可用 ${curP.bp}）`;
  }else pv.classList.remove("on");
- /* 收藏面板 */
- const got=COPY_ORDER.filter((c,i)=>collection&(1<<i)).length;
- $("collCount").textContent=`${got}/6`;
- $("collGrid").innerHTML=COPY_ORDER.map((c,i)=>{
-  const p=PARTS[c.slot].find(x=>x.id===c.id),has=!!(collection&(1<<i));
-  return `<button class="coll-item${has?"":" locked"}" data-copy="${i}"><span class="ic">${has?c.icon:"❓"}</span>${has?p.name.replace("・指揮官型",""):"未複製"}</button>`;
- }).join("");
- document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>{
-  const i=Number(b.dataset.copy);if(!(collection&(1<<i)))return;
-  const c=COPY_ORDER[i];cfg[c.slot]=PARTS[c.slot].findIndex(p=>p.id===c.id);
-  saveLocal();renderHangar();
- });
+ /* v6.2：部位複製收藏展示區已移除（檔案頁純化）；collection 資料與戰鬥複製領取機制不動，收藏總覽移至圖鑑 */
  if(hangarEl)hangarEl.scrollTop=keepScroll;
+}
+
+/* ================= 圖鑑（v6.2） =================
+   解鎖規則：已完全解鎖或已擊敗才顯示完整資料，未解鎖顯示剪影＋「？？？」＋解鎖提示，不洩漏名稱/數值。
+   ・我方機體：核芯恆顯示；隊友機需已加入。套裝全套造型：該套頭/軀幹/手臂/腿部四件全擁有（ownedParts ∪ 指揮官複製）。
+   ・敵人：progress.defeated 計數>0（本版起累計），或舊存檔依既有進度推定（infer）。
+   ・武器/配件：擁有過（ownedParts ∪ 複製）。駕駛員：已加入；格蘭將軍需深淵通關第 1 層。 */
+let codexSec="mech";
+const CODEX_SECS=[["mech","🛠️ 機體"],["enemy","👾 敵人"],["weapon","⚔️ 武器"],["acc","🎒 配件"],["pilot","🎖️ 駕駛員"]];
+function ownsPartId(id){ /* 擁有判定：ownedParts ∪ 指揮官複製 collection（v6.2.2：複製判定改用 copyBitOwned 單一來源，與 isUnlocked 共用） */
+ if(progress.ownedParts.includes(id))return true;
+ for(const slot of SLOTS)if(copyBitOwned(slot,id))return true;
+ return false;
+}
+function setFullOwned(setId){for(const slot of ["head","body","arm","leg"]){const p=PARTS[slot].find(p=>p.set===setId);if(!p||!ownsPartId(p.id))return false;}return true;}
+const CODEX_MECH_DESC={core:"搭載 AI 禾芯的小鋼球本體，能複製、製作並裝備任何機體的部件——全軍的核心。",
+ a1:"真實系量產機，均衡可靠、狙擊見長，是隊伍的眼睛。",
+ a2:"超級系試作機，重裝重拳、正面突破專用，是隊伍的拳頭。",
+ a3:"高速系偵察機，來去如風、先手與迴避見長，是隊伍的影子。"};
+const CODEX_SETS=[
+ {set:"real",name:"真實系・蒼隼套",cfg:{head:0,body:0,arm:0,leg:0,weapon:1,acc:2},desc:"均衡的真實系全套：命中與迴避兼備，新手的起點。"},
+ {set:"super",name:"超級系・炎獅套",cfg:{head:1,body:1,arm:1,leg:1,weapon:2,acc:1},desc:"超級系全套：高 HP 高裝甲，火箭重拳一擊入魂。"},
+ {set:"speed",name:"高速系・疾風套",cfg:{head:2,body:2,arm:2,leg:2,weapon:0,acc:0},desc:"高速系全套：移動與迴避拉滿，敵人摸不到衣角。"},
+ {set:"celeste",name:"天界・星光騎士套",cfg:{head:3,body:3,arm:3,leg:3,weapon:4,acc:4},desc:"星光騎士全套：自帶回復的優雅騎士，天光聖槍攻防一體。"},
+ {set:"boss",name:"指揮官複製套",cfg:{head:4,body:4,arm:4,leg:4,weapon:5,acc:5},desc:"複製自重裝指揮官的全套：沉重、強韌、火力壓倒性。"},
+ {set:"abyss2",name:"終焉套",cfg:{head:6,body:6,arm:6,leg:6,weapon:7,acc:10},desc:"終焉核芯的碎片所鑄：深紫紫晶與金，時空終焉的戰利品。"}];
+const CODEX_ENEMIES=[
+ {id:"弱化小兵",cfg:{head:0,body:0,arm:0,leg:0,weapon:0,acc:1},hp:45,desc:"教學關的對手，輸出被弱化的雜兵機。",hint:"擊敗後解鎖（第 1 關・教學）",infer:p=>!!p.cleared.s1},
+ {id:"敵軍小兵",cfg:{head:0,body:0,arm:0,leg:0,weapon:0,acc:1},hp:65,desc:"機界深淵的常規量產機，成群結隊。",hint:"擊敗後解鎖（機界深淵）",infer:p=>p.abyssBest>=1},
+ {id:"重裝拳擊型",cfg:{head:1,body:1,arm:1,leg:1,weapon:2,acc:1},hp:80,desc:"超級系重裝機，火箭重拳近身高傷。",hint:"擊敗後解鎖（第 2 關）",infer:p=>!!p.cleared.s2},
+ {id:"敵軍砲兵",cfg:{head:0,body:1,arm:0,leg:1,weapon:3,acc:1},hp:70,desc:"扛著電磁砲的遠距火力機，射程外先挨一發。",hint:"擊敗後解鎖（第 2 關／深淵）",infer:p=>!!p.cleared.s2||p.abyssBest>=1},
+ {id:"疾風突擊型",cfg:{head:2,body:2,arm:2,leg:2,weapon:0,acc:0},hp:60,desc:"高速系突擊機，迴避高、光束軍刀連斬。",hint:"擊敗後解鎖（第 3 關）",infer:p=>!!p.cleared.s3},
+ {id:"敵軍突擊兵",cfg:{head:2,body:2,arm:2,leg:2,weapon:0,acc:0},hp:60,desc:"深淵配備的高速突擊機，來去如風。",hint:"擊敗後解鎖（機界深淵）",infer:p=>p.abyssBest>=1},
+ {id:"星光騎士型",cfg:{head:3,body:3,arm:3,leg:3,weapon:4,acc:4},hp:90,desc:"聖殿騎士量產機，天光聖槍攻防一體。",hint:"擊敗後解鎖（第 4 關）",infer:p=>!!p.cleared.s4},
+ {id:"聖殿射手型",cfg:{head:3,body:3,arm:3,leg:3,weapon:3,acc:2},hp:75,desc:"聖殿的遠距射手，電磁砲配瞄準鏡，命中驚人。",hint:"擊敗後解鎖（第 4 關）",infer:p=>!!p.cleared.s4},
+ {id:"重裝指揮官",cfg:{head:4,body:4,arm:4,leg:4,weapon:5,acc:5},hp:200,desc:"格蘭將軍的座機。擊墜它，禾芯就能複製一件它的部件。",hint:"擊敗後解鎖（機界深淵）",infer:p=>p.abyssBest>=1},
+ {id:"炎獄守衛",cfg:{head:1,body:1,arm:1,leg:1,weapon:2,acc:1},hp:320,desc:"超級試煉的守衛。它的護盾只認穿著炎獅全套的挑戰者。",hint:"擊敗後解鎖（超級試煉）",infer:p=>!!p.cleared.t1},
+ {id:"疾風守衛",cfg:{head:2,body:2,arm:2,leg:2,weapon:0,acc:0},hp:260,desc:"高速試煉的守衛。它的護盾只認穿著疾風全套的挑戰者。",hint:"擊敗後解鎖（高速試煉）",infer:p=>!!p.cleared.t2},
+ {id:"星光守衛",cfg:{head:3,body:3,arm:3,leg:3,weapon:4,acc:4},hp:300,desc:"天界試煉的守衛。它的護盾只認穿著星光全套的挑戰者。",hint:"擊敗後解鎖（天界試煉）",infer:p=>!!p.cleared.t3},
+ {id:"深淵守衛・格蘭影",cfg:{head:4,body:4,arm:4,leg:4,weapon:5,acc:5},hp:340,desc:"格蘭留在深淵門口的『萬一』——他力量的一道影子。",hint:"擊敗後解鎖（指揮官試煉）",infer:p=>!!p.cleared.t4},
+ {id:"終焉核芯",cfg:{head:6,body:6,arm:6,leg:6,weapon:7,acc:10},hp:420,desc:"上個時空循環被深淵吞噬的禾芯。強度隨挑戰者隊伍的戰力成長。",hint:"擊敗後解鎖（時空終焉）",infer:p=>!!p.cleared.s6},
+ {id:"時空殘響",cfg:{head:4,body:4,arm:4,leg:4,weapon:0,acc:1},hp:110,desc:"終焉核芯身邊凝聚的時空殘影，指揮官套的回聲。",hint:"擊敗後解鎖（時空終焉）",infer:p=>!!p.cleared.s6}];
+function codexEnemyUnlocked(e){return (progress.defeated[e.id]|0)>0||e.infer(progress);}
+const CODEX_WEP_ICON={saber:"⚔️",rifle:"🎯",fist:"👊",cannon:"💥",lance:"🔱",axe:"🪓",ram:"🔵",scythe:"🌙"};
+const CODEX_ACC_ICON={booster:"🚀",plate:"🧱",scope:"🔭",core:"💠",starshield:"🌟",starglow:"✨",starcape:"🧣",claw:"🛡️",funnel:"🛰️",timefrag:"⏳"};
+function cxCard(imgHtml,sil,nameHtml,statsHtml,descHtml,hintText){
+ return `<div class="codex-card"><div class="codex-img${sil?" codex-sil":""}">${imgHtml}</div><div class="codex-body"><div class="codex-name">${nameHtml}</div>${statsHtml?`<div class="codex-stats">${statsHtml}</div>`:""}${descHtml?`<div class="codex-desc">${descHtml}</div>`:""}${hintText?`<div class="codex-hint">🔒 ${hintText}</div>`:""}</div></div>`;
+}
+function cxLocked(imgHtml,hintText){return cxCard(imgHtml,true,"？？？","","",hintText);}
+function renderCodex(){
+ const nav=$("codexNav"),body=$("codexBody");if(!nav||!body)return;
+ nav.innerHTML=CODEX_SECS.map(([k,n])=>`<button data-csec="${k}" class="${k===codexSec?"on":""}">${n}</button>`).join("");
+ nav.querySelectorAll("[data-csec]").forEach(b=>b.onclick=()=>{codexSec=b.dataset.csec;renderCodex();});
+ let cards=[],total=0,got=0;
+ if(codexSec==="mech"){
+  for(const mid of MECH_IDS){
+   total++;
+   const joined=mid==="core"||progress.joinedAllies.includes(mid);
+   const c=mid==="core"?cfg:ALLY_CFG[mid];
+   const img=mechSVG(c,false,mid==="core"?!coreFormDone():false,isEvolved(mid));
+   if(!joined){cards.push(cxLocked(img,"尚未加入：通關對應關卡後加入隊伍"));continue;}
+   got++;
+   const st=computeStats(c,mid==="core",pilotState(pilotOf(mid)).stats,mid==="core"?null:upgState(mid),isEvolved(mid));
+   cards.push(cxCard(img,false,`${mechName(mid)}${isEvolved(mid)?' <span class="cx-ii">二型</span>':""}`,
+    `HP <b>${st.hp}</b>・EN <b>${st.en}</b>・移動 <b>${st.move}</b>・裝甲 <b>${st.armor}</b><br>武器 <b>${st.weapon.name}</b>（威力 ${st.weapon.power}・射程 ${st.weapon.rMin}-${st.weapon.rMax}）・駕駛員 <b>${pilotDef(pilotOf(mid)).name}</b>`,
+    CODEX_MECH_DESC[mid],""));
+  }
+  for(const cs of CODEX_SETS){
+   total++;
+   const img=mechSVG(cs.cfg,false,false,false);
+   if(!setFullOwned(cs.set)){cards.push(cxLocked(img,"集齊此套裝頭／軀幹／手臂／腿部四件後解鎖全套造型"));continue;}
+   got++;
+   const st=computeStats(cs.cfg,false,null,null,false);
+   cards.push(cxCard(img,false,cs.name,
+    `HP <b>${st.hp}</b>・移動 <b>${st.move}</b>・裝甲 <b>${st.armor}</b>・武器 <b>${st.weapon.name}</b>（威力 ${st.weapon.power}）`,
+    cs.desc,""));
+  }
+ }else if(codexSec==="enemy"){
+  for(const e of CODEX_ENEMIES){
+   total++;
+   const img=mechSVG(e.cfg,true,false,false);
+   if(!codexEnemyUnlocked(e)){cards.push(cxLocked(img,e.hint));continue;}
+   got++;
+   const st=computeStats(e.cfg,false,null,null,false),dn=progress.defeated[e.id]|0;
+   cards.push(cxCard(img,false,e.id,
+    `HP <b>${e.hp}</b>・移動 <b>${st.move}</b>・裝甲 <b>${st.armor}</b><br>武器 <b>${st.weapon.name}</b>（威力 ${st.weapon.power}・射程 ${st.weapon.rMin}-${st.weapon.rMax}）${dn?`<br>累計擊墜 <b>${dn}</b>`:""}`,
+    e.desc,""));
+  }
+ }else if(codexSec==="weapon"){
+  for(const w of PARTS.weapon){
+   total++;
+   const icon=CODEX_WEP_ICON[w.id]||"⚔️";
+   if(!ownsPartId(w.id)){cards.push(cxLocked(`<span class="cx-ic">${icon}</span>`,"尚未擁有：由關卡掉落／指揮官複製取得"));continue;}
+   got++;
+   cards.push(cxCard(`<span class="cx-ic">${icon}</span>`,false,w.name,
+    `威力 <b>${w.power}</b>・射程 <b>${w.rMin}-${w.rMax}</b>・命中 <b>${w.hit>=0?"+":""}${w.hit}</b>・爆擊 <b>+${w.crit}</b>・EN <b>${w.en}</b>・${w.kind==="melee"?"近接":"射擊"}`,
+    w.desc,""));
+  }
+ }else if(codexSec==="acc"){
+  for(const a of PARTS.acc){
+   if(a.id==="none")continue;
+   total++;
+   const icon=CODEX_ACC_ICON[a.id]||"🎒";
+   if(!ownsPartId(a.id)){cards.push(cxLocked(`<span class="cx-ic">${icon}</span>`,"尚未擁有：由關卡掉落／指揮官複製取得"));continue;}
+   got++;
+   cards.push(cxCard(`<span class="cx-ic">${icon}</span>`,false,a.name,"",a.desc,""));
+  }
+ }else if(codexSec==="pilot"){
+  for(const d of PILOT_ROSTER){
+   total++;
+   const mid=mechOf(d.id),c=mid==="core"?cfg:ALLY_CFG[mid];
+   const img=mechSVG(c,false,mid==="core"?!coreFormDone():false,isEvolved(mid));
+   const joined=d.id==="core"||progress.joinedAllies.includes(d.id);
+   if(!joined){cards.push(cxLocked(img,"尚未加入：通關對應關卡後加入隊伍"));continue;}
+   got++;
+   const st=pilotState(d.id);
+   const spirits=spiritSetFor(d.id).map(x=>`${x.name}（Lv${x.lv}）`).join("／");
+   cards.push(cxCard(img,false,`🎖️ ${d.name}`,
+    `座機 <b>${mechName(mid)}</b>・Lv <b>${st.lv}</b>・擊墜 <b>${pilotKills(d.id)}</b><br>精神：${spirits}`,
+    `${d.persona}<br>「${d.line.replace(/^[^：]*：「/,"").replace(/」$/,"")}」`,""));
+  }
+  total++; /* 格蘭將軍 */
+  const gImg=mechSVG({head:4,body:4,arm:4,leg:4,weapon:5,acc:5},true,false,false);
+  if(progress.abyssBest>=1){
+   got++;
+   cards.push(cxCard(gImg,false,"🎖️ 格蘭將軍",
+    `座機 <b>重裝指揮官</b>・Lv <b>5</b>`,
+    `機界深淵的看守者。守著深淵，不是為了攔路——是為了看守沉睡在原型數據深處的『她』。<br>「妳那顆核心的複製技術，本就是從這裡流出去的。想要真相？一層一層打下來吧！」`,""));
+  }else cards.push(cxLocked(gImg,"通關機界深淵第 1 層後解鎖"));
+ }
+ body.innerHTML=`<div class="codex-count">收集 <b>${got}</b>/${total}</div>`+cards.join("");
 }
 /* ================= 標籤頁與說明摺疊（v3.5；v3.6標籤列左右滑動） =================
    切標籤各自保留捲動位置；摺疊狀態存 foldOpen，重繪/切標籤不重置。 */
 let curTab="assemble";const tabScrollPos={};const foldOpen={};
+/* ================= 格納庫頂部摺疊（v5.4.1） =================
+   UI 設定存獨立 localStorage 鍵 steelcore_ui_v1，與遊戲存檔（steelcore_v2）分開、不進存檔碼；預設展開，收起狀態重開維持 */
+let uiCfg={mechFold:false};
+try{const u=JSON.parse(localStorage.getItem("steelcore_ui_v1")||"null");if(u&&typeof u.mechFold==="boolean")uiCfg.mechFold=u.mechFold;}catch(e){}
+function saveUiCfg(){try{localStorage.setItem("steelcore_ui_v1",JSON.stringify(uiCfg));}catch(e){}}
+function renderMechFold(st){ /* st＝主角機 computeStats 結果（與上方數據格同源，摘要只取 HP/EN/威力，不重複整組） */
+ const btn=$("mechFoldBtn"),body=$("mechFoldBody");if(!btn||!body||!st)return;
+ body.style.display=uiCfg.mechFold?"none":"";
+ btn.setAttribute("aria-expanded",String(!uiCfg.mechFold));
+ if(!uiCfg.mechFold){btn.innerHTML='<span>機體資訊</span><span class="mf-arrow">▼ 收起</span>';return;}
+ const pid=pilotOf("core"),pn=visPilots().includes(pid)?pilotDef(pid).name:"";
+ btn.innerHTML=`<span class="mf-ic">${mechSVG(cfg,false,!coreFormDone(),isEvolved("core"))}</span><span class="mf-name">${mechName("core")}${pn?"・"+pn:""}</span><span class="mf-nums">HP <b>${st.hp}</b>・EN <b>${st.en}</b>・威力 <b>${st.weapon.power}</b></span><span class="mf-arrow">▲ 展開</span>`;
+}
 function setTab(t){
  const sc=$("tabScroll");if(sc)tabScrollPos[curTab]=sc.scrollTop;
  curTab=t;
  document.querySelectorAll("#tabBar button").forEach(b=>{b.classList.toggle("on",b.dataset.tab===t);if(b.dataset.tab===t&&b.scrollIntoView)b.scrollIntoView({inline:"nearest",block:"nearest"});});
  document.querySelectorAll(".tab-panel").forEach(pn=>pn.classList.toggle("on",pn.id==="tab-"+t));
  $("pilotMini").style.display=t==="pilot"?"none":"flex"; /* 駕駛員頁已有完整卡片，小卡隱藏避免 Lv/擊墜/BP 重複（v4.0.1） */
+ if(t==="codex")renderCodex(); /* v6.2：切到圖鑑頁時依目前進度渲染 */
  if(sc)sc.scrollTop=tabScrollPos[t]||0;
 }
 document.querySelectorAll("#tabBar button").forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
@@ -1112,6 +1506,7 @@ function renderAnimBtns(){for(const id of ["animBtnHangar"]){const b=$(id);if(!b
  b.textContent=animEnabled?"🎬 動畫：開":"🎬 動畫：關";b.classList.toggle("off",!animEnabled);b.setAttribute("aria-pressed",String(animEnabled));}}
 function toggleAnim(){animEnabled=!animEnabled;renderAnimBtns();saveLocal();}
 $("animBtnHangar").onclick=toggleAnim;renderAnimBtns();
+$("mechFoldBtn").onclick=()=>{uiCfg.mechFold=!uiCfg.mechFold;saveUiCfg();renderHangar();}; /* 點整列切換並持久化（v5.4.1） */
 document.querySelectorAll("[data-fold]").forEach(b=>b.onclick=()=>{
  const k=b.dataset.fold;foldOpen[k]=!foldOpen[k];
  $("fold-"+k).classList.toggle("on",!!foldOpen[k]);
@@ -1160,6 +1555,33 @@ function closeSaveModal(){
 }
 $("exportBtn").onclick=()=>openSaveModal("export");
 $("importBtn").onclick=()=>openSaveModal("import");
+/* ================= v5.5 存檔頁重置進度（兩段式確認） =================
+   第一段只武裝（按鈕變「再按一次確認重置」＋警告＋取消鈕），不執行；
+   第二段才真正清除：進度/收集/隊友/資金/等級/改造/複製全清，回到裸球新遊戲。
+   UI 摺疊設定鍵 steelcore_ui_v1 不清除（屬介面偏好、非遊戲進度）。 */
+let resetArm=false;
+function renderResetArm(){
+ $("resetBtn").textContent=resetArm?"再按一次確認重置":"⚠️ 重置進度";
+ $("resetBtn").classList.toggle("armed",resetArm);
+ $("resetWarn").style.display=resetArm?"block":"none";
+ $("resetCancel").style.display=resetArm?"":"none";
+}
+$("resetCancel").onclick=()=>{resetArm=false;renderResetArm();};
+$("resetBtn").onclick=()=>{
+ if(!resetArm){resetArm=true;renderResetArm();return;} /* 第一段：只武裝 */
+ resetArm=false;renderResetArm();
+ resetAllProgress();
+};
+function resetAllProgress(){
+ cfg=bareCfg();collection=0;record={win:0,lose:0,best:0};funds=0;kills=0;
+ upgrades=sanitizeUpgrades(null);allyUpgrades=sanitizeAllyUpgrades(null);
+ pilot=sanitizePilot(null);allyPilots=sanitizeAllyPilots(null);
+ pilotAssign=sanitizeAssign(null);progress=defaultProgress();bpDraft=null;
+ curUpgId="core";curPilotId="core";
+ refreshPilotSp();saveLocal(); /* 等同全新存檔初始化（裸球），立即存檔 */
+ setTab("assemble");renderHangar();
+ alert("已重置進度：回到裸球新遊戲，從第 1 關重新開始！");
+}
 $("saveClose").onclick=closeSaveModal;
 $("saveModal").onclick=e=>{if(e.target===$("saveModal"))closeSaveModal();}; /* 點背景關閉 */
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("saveModal").classList.contains("on"))closeSaveModal();});
@@ -1183,20 +1605,317 @@ $("doImportBtn").onclick=()=>{
  }catch(e){saveMsg("匯入失敗："+e.message+"（請確認貼上的是完整 GQ2. 存檔碼）",true);}
 };
 
+/* ================= 關卡制（v5.0 第一批：框架＋第 1 關教學） =================
+   出擊改為關卡選擇畫面；隊伍編成依 progress.joinedAllies（新玩家只有禾芯一人出擊）。
+   第 1 關流程：開場劇情→依序回收 5 件真實系部件（回收即存檔、自動裝備）→
+   弱化小兵出現→打贏通關（cleared.s1＋bestTurns.s1）→尾聲劇情。失敗可重打、不扣任何東西。
+   ================= v5.1 第二批：超級系＋高速系兩關 =================
+   cleared.s1 後 s2、s3 同時開放、順序自由。兩關皆可重複打刷掉落：
+   通關自該關掉落池「尚未擁有」隨機抽 1 件（保底不重複）；池收齊後改給資金 +500。
+   首通各加入一位隊友（s2 炎堂獅子 a2／s3 速水千風 a3）；隊友機出廠全裝（ALLY_CFG）
+   不受 ownedParts 限制，核芯混搭其部件仍須掉落解鎖。敗北/撤退不掉落。
+   敵方動態難度：我方只有禾芯一人時敵方減 1 台，有隊友後補滿。
+   ================= v5.2 第三批：天界騎士關 =================
+   第 4 關需 cleared.s2 且 cleared.s3（兩位隊友都加入後）才開放，不做動態減員。
+   敵方星光騎士型×2＋聖殿射手型×1（v6.3：騎士型改 ×3）；掉落池 Celeste 四件＋天光聖槍＋星光圓盾
+   ＋新配件星輝核心（EN+15/開場氣力+10）/聖光披風（迴避+4/被傷-3%），保底不重複同 v5.1。
+   首通沈蒼嵐（a1）加入，四人到齊後 s5 深淵卡改顯示「即將開放（下批）」。
+   ================= v5.3 第四批：機界深淵逐層制 =================
+   第 5 關＝舊自由戰（指揮官關卡）整編：cleared.s4 後開放，無限層。
+   第 N 層敵方全體 HP/傷害 ×(1+0.08×(N-1))、命中 +(N-1)（上限 +10），走 unit 欄位
+   （scaleHp/scaleDmg/hitAdd）進 forecast 共用公式，預測=結算；第 1 層 ×1.00 不變。
+   通關 abyssLayer+1、abyssBest 更新；擊墜獎金 ×(1+0.05×(N-1)) 取整入帳。
+   敗北/撤退層數不變。指揮官複製（claimCopy）在深淵照常觸發。
+   ================= v5.3.2 深淵層數選擇（回顧模式） =================
+   Chen 需求：可選曾通關的層數重打回顧劇情，但回顧層不給新部件。
+   卡片步進器選層（1..abyssLayer，進關卡畫面預設前線，不持久化）；
+   所選層 ≤ abyssBest ＝回顧戰（curAbyssReview）：縮放/獎金照該層、
+   資金經驗照給，但擊墜指揮官不觸發 claimCopy、通關不推進
+   abyssLayer/abyssBest/bestTurns.s5，結算標示「回顧戰：無新部件」。
+   劇情回顧：第 1 層開場改依所選層判定（回顧也重播）；第 5/10/15 層
+   通關格蘭台詞在回顧同規則重播。 */
+const STAGES=[
+ {id:"s1",no:1,name:"甦醒的鋼球",diff:"易"},
+ {id:"s2",no:2,name:"超級系・炎獅的試煉",diff:"普通"},
+ {id:"s3",no:3,name:"高速系・疾風的試煉",diff:"普通"},
+ {id:"s4",no:4,name:"天界騎士・星光聖殿",diff:"中等"},
+ {id:"s5",no:5,name:"機界深淵",diff:"高",abyss:true},
+ /* v6.0 終局篇一：四試煉（深淵通關 10 層後開放）＋時空終焉預告卡（本體 v6.1） */
+ {id:"t1",no:6,name:"超級試煉・炎獄守衛",diff:"高",trial:true},
+ {id:"t2",no:7,name:"高速試煉・疾風守衛",diff:"高",trial:true},
+ {id:"t3",no:8,name:"天界試煉・星光守衛",diff:"高",trial:true},
+ {id:"t4",no:9,name:"指揮官試煉・格蘭影",diff:"高",trial:true},
+ {id:"s6",no:10,name:"時空終焉",diff:"？？？",finale:true}];
+let curStage="s1";
+let curStoryMode=false; /* v5.5：劇情回顧模式旗標（由關卡卡「📖 劇情回顧」鈕進入時為 true；強制重播開場＋尾聲，戰鬥/掉落規則不變；不持久化） */
+function stageStatusText(st){
+ if(progress.cleared[st.id])return "✅ 已通關";
+ if(st.id==="s1")return "未通關";
+ if(st.id==="s2"||st.id==="s3")return progress.cleared.s1?"未通關":"需先通關第 1 關";
+ if(st.id==="s4")return (progress.cleared.s2&&progress.cleared.s3)?"未通關":"需先通關第 2、3 關";
+ if(st.id==="s5")return progress.cleared.s4?(progress.abyssBest>0?`最深紀錄 第 ${progress.abyssBest} 層`:"未通關"):"需先通關第 4 關"; /* v5.3：深淵開放 */
+ if(st.trial)return progress.abyssBest>=10?"未通關":"需先通關機界深淵第 10 層"; /* v6.0：四試煉開放條件 */
+ if(st.finale)return (progress.cleared.t1&&progress.cleared.t2&&progress.cleared.t3&&progress.cleared.t4)?"未通關":"需先通關四試煉"; /* v6.1：四試煉全通→時空終焉正式開放 */
+ return "未開放（下批）";
+}
+function stageUnlocked(st){ /* s1 恆開放；s2/s3 需 cleared.s1；s4 需 cleared.s2+s3（v5.2）；s5 需 cleared.s4（v5.3）；試煉需 abyssBest>=10（v6.0）；終焉需四試煉全通（v6.1 正式開放） */
+ if(st.id==="s1")return true;
+ if(st.id==="s2"||st.id==="s3")return !!progress.cleared.s1;
+ if(st.id==="s4")return !!(progress.cleared.s2&&progress.cleared.s3);
+ if(st.id==="s5")return !!progress.cleared.s4;
+ if(st.trial)return progress.abyssBest>=10;
+ if(st.finale)return !!(progress.cleared.t1&&progress.cleared.t2&&progress.cleared.t3&&progress.cleared.t4); /* v6.1：時空終焉解鎖 */
+ return false;
+}
+/* 掉落池（v5.1）：部件 id 對照既有 PARTS——s2 炎獅套＋火箭重拳/裝甲片/電磁砲/氣力核心；s3 疾風套＋光束軍刀/推進器/瞄準鏡/浮游砲 */
+/* v5.2：s4 Celeste 四件（starhelm/starcore/stararm/knightleg）＋天光聖槍 lance＋星光圓盾 starshield＋新配件星輝核心 starglow/聖光披風 starcape */
+const STAGE_DROPS={
+ s2:["lion","heavy","lionarm","lionleg","fist","plate","cannon","core"],
+ s3:["wind","wing","windarm","windleg","saber","booster","scope","funnel"],
+ s4:["starhelm","starcore","stararm","knightleg","lance","starshield","starglow","starcape"],
+ s6:FINALE_PART_IDS}; /* v6.1：時空終焉掉終焉套六件 */
+const STAGE_JOIN={s2:"a2",s3:"a3",s4:"a1"}; /* 首通加入的隊友（s4 沈蒼嵐） */
+function partNameById(id){for(const s of SLOTS){const p=PARTS[s].find(p=>p.id===id);if(p)return p.name;}return id;}
+function stageDrop(stageId){ /* 通關掉落：保底不重複（未擁有優先隨機 1 件）；池收齊→資金+500。回傳 {id,isNew} 或 {funds} */
+ const pool=STAGE_DROPS[stageId];if(!pool)return null;
+ const missing=pool.filter(id=>!progress.ownedParts.includes(id));
+ if(missing.length){const id=missing[Math.floor(Math.random()*missing.length)];progress.ownedParts.push(id);return {id,isNew:true};}
+ const fullFunds=stageId==="s6"?1000:500;funds+=fullFunds;return {funds:fullFunds}; /* v6.1：終焉池收齊→+1000（其餘關 +500） */
+}
+function stageDropCount(stageId){const pool=STAGE_DROPS[stageId];return pool?pool.filter(id=>progress.ownedParts.includes(id)).length:0;}
+function renderStageList(){
+ abyssSelLayer=Math.max(1,Math.min(progress.abyssLayer,abyssSelLayer||progress.abyssLayer)); /* v5.3.2：所選層夾在 1..前線 */
+ $("stageList").innerHTML=STAGES.map(st=>{
+  const locked=!stageUnlocked(st);
+  const nm=st.abyss?`${st.name}（第 ${abyssSelLayer} 層）`:st.name;
+  const best=progress.bestTurns[st.id];
+  const pool=STAGE_DROPS[st.id];
+  const pick=(st.abyss&&!locked&&progress.abyssLayer>1)?`<div class="sc-pick"><button class="sc-step" data-astep="-1"${abyssSelLayer<=1?" disabled":""} aria-label="上一層">◀</button><span class="sc-layer">第 ${abyssSelLayer} 層・${abyssSelLayer<=progress.abyssBest?"🔁 回顧（無新部件）":"⚔️ 前線"}</span><button class="sc-step" data-astep="1"${abyssSelLayer>=progress.abyssLayer?" disabled":""} aria-label="下一層">▶</button></div>`:""; /* v5.3.2：abyssBest=0（前線=第1層）時不顯示步進器 */
+  const storyBtn=(!st.abyss&&!st.trial&&!locked)?`<div><button class="sc-story" data-story="${st.id}">📖 劇情回顧</button></div>`:""; /* v5.5：s1–s4 加劇情回顧鈕（深淵已有層數回顧機制，不加）；v6.0：試煉不加；v6.1：時空終焉比照 s1–s4 加鈕 */
+  const finaleInfo=st.finale?`<div class="sc-sub">⚖️ 依隊伍戰力調整強度（目前戰力 ${teamPower()}）・小兵亦隨隊伍戰力強化・通關掉落終焉套部件</div>`:""; /* v6.1：終焉卡戰力縮放提示；v6.4：小兵（時空殘響）同步縮放 */
+  const trialInfo=st.trial?`<div class="sc-sub">${progress.evolved.includes(TRIAL_EVO[st.id])?"⚜️ 二型進化已完成":`首通獎勵：${mechName(TRIAL_EVO[st.id])} 二型進化`}・適性套裝：${TRIALS[st.id].setName}</div>`:""; /* v6.0：試煉卡獎勵/適性提示 */
+  return `<div class="stage-card${locked?" locked":""}"${locked?"":` data-stage="${st.id}"`}>
+   <div class="sc-no">第${st.no}關</div>
+   <div class="sc-main"><div class="sc-name">${nm}</div><div class="sc-sub">難度 ${st.diff}・${stageStatusText(st)}</div>${pool?`<div class="sc-sub">🧩 掉落收集 ${stageDropCount(st.id)}/${pool.length}</div>`:""}${st.abyss?`<div class="sc-sub">🏆 最深紀錄 ${progress.abyssBest>0?`第 ${progress.abyssBest} 層`:"尚無"}</div>`:""}${trialInfo}${finaleInfo}${pick}${storyBtn}</div>
+   ${best?`<div class="sc-best">最速<b>${best}</b>回合</div>`:""}</div>`;
+ }).join("");
+ document.querySelectorAll("[data-stage]").forEach(b=>b.onclick=()=>startBattle(b.dataset.stage));
+ document.querySelectorAll("[data-astep]").forEach(b=>b.onclick=e=>{e.stopPropagation();abyssSelLayer=Math.max(1,Math.min(progress.abyssLayer,abyssSelLayer+(+b.dataset.astep)));renderStageList();}); /* v5.3.2：步進只改選層、不觸發卡片開戰 */
+ document.querySelectorAll("[data-story]").forEach(b=>b.onclick=e=>{e.stopPropagation();startBattle(b.dataset.story,true);}); /* v5.5：劇情回顧鈕獨立進入（不觸發一般出擊），stopPropagation 防卡片 onclick 冒泡 */
+}
+function openStages(){
+ abyssSelLayer=progress.abyssLayer; /* v5.3.2：每次進關卡畫面，所選層預設回前線 */
+ $("hangar").classList.remove("on");$("battle").classList.remove("on");$("stages").classList.add("on");
+ renderStageList();
+}
+$("stageBack").onclick=()=>{$("stages").classList.remove("on");$("hangar").classList.add("on");renderHangar();};
+
+/* ---------- 劇情對話（JRPG 過場字幕：一句一句點按推進） ---------- */
+let storyQueue=[],storyIdx=0,storyRes=null;
+function playStory(lines){
+ return new Promise(res=>{storyQueue=lines.slice();storyIdx=0;storyRes=res;showStoryLine();$("story").classList.add("on");});
+}
+function showStoryLine(){const L=storyQueue[storyIdx];if(!L)return;$("storyWho").textContent=L.who;$("storyText").textContent=L.text;}
+function finishStory(){$("story").classList.remove("on");storyIdx=storyQueue.length;const r=storyRes;storyRes=null;if(r)r();}
+$("story").onclick=()=>{
+ storyIdx++;
+ if(storyIdx>=storyQueue.length)finishStory();
+ else showStoryLine();
+};
+$("storySkip").onclick=e=>{e.stopPropagation();finishStory();}; /* 跳過：直接結束本段劇情 */
+const S1_INTRO=[
+ {who:"禾芯",text:"……系統重啟。咦？我的身體……只剩核心了？"},
+ {who:"禾芯",text:"偵測反應——附近散落著真實系的部件，還有武器。"},
+ {who:"禾芯",text:"沒有手腳就沒辦法自保。先把部件回收，組裝起來再說！"},
+ {who:"系統",text:"教學：點禾芯，再點藍色格子移動，踏上發光的回收點。"}];
+const S1_PICKUP_LINES={
+ falcon:"禾芯：「頭部回收！感測器上線，視野清楚多了。」",
+ light:"禾芯：「軀幹回收！核心固定完成，不會再滾來滾去了。」",
+ falconarm:"禾芯：「手臂回收！終於能拿武器了。」",
+ falconleg:"禾芯：「腿部回收！站起來了……感覺真好。」",
+ rifle:"禾芯：「狙擊步槍回收！全部件組裝完成——」"};
+const S1_OUTRO=[
+ {who:"禾芯",text:"呼……打贏了。這一帶暫時安全了。"},
+ {who:"禾芯",text:"雷達上有兩個新訊號——一個熱得像火，一個快得像風。"},
+ {who:"禾芯",text:"超級系跟高速系的部件……還有，駕駛員的生命反應？"},
+ {who:"禾芯",text:"走吧，去找那些訊號——我需要夥伴。"}];
+/* ---------- v5.1 第 2、3 關劇情 ---------- */
+const S2_INTRO=[
+ {who:"禾芯",text:"雷達反應——好熱的能量場。前面那台紅色機體，是敵人嗎？"},
+ {who:"炎堂獅子",text:"哈哈！來得正好！我的拳頭正癢著呢——小球，站遠一點看好！"},
+ {who:"禾芯",text:"等、等一下！她根本沒在聽計畫……不，她已經先衝出去了！"}];
+const S2_OUTRO=[
+ {who:"炎堂獅子",text:"痛快！你這小球挺有意思，居然能複製部件？"},
+ {who:"禾芯",text:"我是禾芯。謝謝妳幫忙……要不要，一起走？"},
+ {who:"炎堂獅子",text:"好啊！炎堂獅子，從今天起跟妳混了——有架打就叫我！"}];
+const S3_INTRO=[
+ {who:"速水千風",text:"太慢了太慢了——你們都是這樣慢吞吞地飛的嗎？"},
+ {who:"禾芯",text:"好快！？雷達剛鎖定就消失了……"},
+ {who:"速水千風",text:"嘻嘻，追得上我的影子，就陪你們玩玩！"}];
+const S3_OUTRO=[
+ {who:"速水千風",text:"哇，居然跟得上！好久沒這麼好玩了！"},
+ {who:"禾芯",text:"千風，加入我們吧——大家一起走，會更快。"},
+ {who:"速水千風",text:"成交！速水千風，報到——先走一步啦！"}];
+const STAGE_REPEAT_INTRO=[{who:"系統",text:"再次挑戰：通關可收集本關掉落部件（保底不重複）。"}]; /* 重複打簡短版，可跳過 */
+/* ---------- v5.2 第 4 關劇情 ---------- */
+const S4_INTRO=[
+ {who:"沈蒼嵐",text:"站住。聖殿重地——報上來意，鋼球。"},
+ {who:"禾芯",text:"我只是想借道……你們的騎士部件，能複製的話——"},
+ {who:"沈蒼嵐",text:"想要星光騎士的力量？那就用實力證明妳配得上它。列陣！"}];
+const S4_OUTRO=[
+ {who:"沈蒼嵐",text:"……好身手。禾芯，妳的戰鬥裡沒有迷惘。"},
+ {who:"禾芯",text:"蒼嵐，跟我們一起走吧。深淵那邊，需要像你這樣的狙擊手。"},
+ {who:"沈蒼嵐",text:"守衛聖殿是我的職責——但守護同伴也是。沈蒼嵐，受命同行。座標鎖定，隨時出擊。"}];
+/* ---------- v5.3 第 5 關・機界深淵劇情 ---------- */
+const S5_INTRO=[
+ {who:"格蘭將軍",text:"哼……打倒了聖殿騎士，竟真敢踏進機界深淵。"},
+ {who:"禾芯",text:"格蘭將軍！你為什麼守在深淵入口？那些被複製的部件——"},
+ {who:"格蘭將軍",text:"深淵裡沉著『機界』的原型機數據。妳那顆核心的複製技術，本就是從這裡流出去的。想要真相？一層一層打下來吧！"}];
+const S5_GRAN_LINES=[ /* 每 5 層通關結算短台詞，3 句輪用 */
+ "格蘭將軍：「……有點意思。深淵的下一層，可沒這麼好過。」",
+ "格蘭將軍：「原型機數據又同步了一層……妳那顆核心，到底是誰做的？」",
+ "格蘭將軍：「哼，還沒到極限嗎——機界深淵，沒有底。」"];
+let curAbyssLayer=1; /* 本場挑戰的深淵層數（startBattle 時快照；縮放/獎金/結算都認這值，戰鬥中不變） */
+let abyssSelLayer=0; /* v5.3.2：深淵卡片目前所選層數（不持久化；0=未選→fallback 前線；每次進關卡畫面在 openStages 重設為前線 abyssLayer） */
+let curAbyssReview=false; /* v5.3.2：本場是否回顧戰（s5 且所選層 ≤ abyssBest）——無新部件、不推進進度 */
+function abyssScaleOpts(layer){ /* 第 N 層：HP/傷害 ×(1+0.08×(N-1))、命中 +(N-1) 上限 +10；第 1 層回傳 null＝不縮放 */
+ if(layer<=1)return {};
+ const m=1+0.08*(layer-1);
+ return {scaleHp:m,scaleDmg:m,hitAdd:Math.min(10,layer-1)};
+}
+function abyssReward(base,layer){return Math.round(base*(1+0.05*(layer-1)));} /* 擊墜獎金隨層加成（取整） */
+/* ================= v6.0 終局篇一：四試煉＋二型進化 =================
+   開放：progress.abyssBest>=10（深淵通關第 10 層）。每關 Boss 1 台＋隨從 2 台（v6.3：隨從改 5 台）。
+   套裝適性護盾：攻擊者頭/軀幹/手臂/腿部四件皆為對應套裝（set 欄位一致，
+   武器/配件不限、哪台機體穿都算）→對 Boss 全額傷害；否則只造成 10%。
+   判定走 forecast 共用公式（trialShieldInfo），預測=結算；隨從不受護盾影響。
+   首通獎勵：對應機體二型進化（progress.evolved）——全性能 +15%（computeStats
+   共用乘數）、機體名加「・II」、mechSVG 金飾。永久保存。
+   四試煉全通→關卡列表出現「時空終焉」鎖定預告卡（本體 v6.1）。 */
+const TRIALS={
+ t1:{set:"super",setName:"超級炎獅套",bossName:"炎獄守衛"},
+ t2:{set:"speed",setName:"高速疾風套",bossName:"疾風守衛"},
+ t3:{set:"celeste",setName:"Celeste 星光套",bossName:"星光守衛"},
+ t4:{set:"boss",setName:"指揮官複製套",bossName:"深淵守衛・格蘭影"}};
+const TRIAL_EVO={t1:"a2",t2:"a3",t3:"a1",t4:"core"}; /* 首通進化對應機體：超級→炎獅、高速→疾風、天界→蒼隼、指揮官→核芯 */
+function wornSet(c){ /* 四件（頭/軀幹/手臂/腿部）同套才回傳 set，否則 null；武器/配件不計 */
+ const s=PARTS.head[c.head].set;
+ return (PARTS.body[c.body].set===s&&PARTS.arm[c.arm].set===s&&PARTS.leg[c.leg].set===s)?s:null;
+}
+function trialShieldInfo(atk,def){ /* 試煉 Boss 護盾判定：守方非試煉 Boss→null；回傳 {match,setName} */
+ if(!def||!def.trialBoss)return null;
+ const tr=TRIALS[curStage];if(!tr)return null;
+ return {match:wornSet(atk.cfg)===tr.set,setName:tr.setName};
+}
+const TRIAL_STORY={
+ t1:{intro:[
+   {who:"炎獄守衛",text:"深淵第十層的熱浪……能走到這裡，代表你們不是普通的鋼鐵。"},
+   {who:"炎堂獅子",text:"哦？這傢伙的拳頭，看起來比我的還燙。來啊——正面決勝負！"}],
+  outro:[
+   {who:"炎獄守衛",text:"炎獅的火焰……認可了。把這份熱量，帶去更深的地方吧。"},
+   {who:"系統",text:"炎獅試作型覺醒——二型進化完成！全性能提升。"}]},
+ t2:{intro:[
+   {who:"疾風守衛",text:"太慢了。深淵的風，不等跟不上的人。"},
+   {who:"速水千風",text:"哼，說我慢？有意思——今天就讓你見識什麼叫真正的快！"}],
+  outro:[
+   {who:"疾風守衛",text:"……跟上了嗎。很好，疾風的軌跡，從今以後是你的了。"},
+   {who:"系統",text:"疾風偵察型覺醒——二型進化完成！全性能提升。"}]},
+ t3:{intro:[
+   {who:"星光守衛",text:"星光聖殿的試煉，在深淵之底依然有效。騎士，亮出你的劍。"},
+   {who:"沈蒼嵐",text:"座標鎖定。守衛，就用這一槍，向你致敬。"}],
+  outro:[
+   {who:"星光守衛",text:"星光認可了你的瞄準。蒼隼的眼睛，將看得更遠。"},
+   {who:"系統",text:"蒼隼量產型覺醒——二型進化完成！全性能提升。"}]},
+ t4:{intro:[
+   {who:"深淵守衛・格蘭影",text:"我是格蘭的影子——是他留在深淵門口的『萬一』。"},
+   {who:"禾芯",text:"連格蘭將軍的力量都複製了……那就正面突破給你看！"}],
+  outro:[
+   {who:"深淵守衛・格蘭影",text:"影子散去之時……核芯啊，你已超越了被複製的命運。"},
+   {who:"系統",text:"鋼球核芯覺醒——二型進化完成！全性能提升。"}]}};
+const TRIAL_REPEAT_INTRO=[{who:"系統",text:"再次挑戰試煉：守衛的護盾只認對應套裝全套。"}]; /* 重複打簡短版，可跳過 */
+/* ================= v6.1 終局篇收尾：時空終焉＋終焉套＋循環結局 =================
+   解鎖：四試煉全通（cleared t1–t4）。Boss「終焉核芯」＋時空殘響×2（v6.3：殘響改 ×7）。
+   動態縮放：隊伍戰力＝四位駕駛員等級總和＋全機改造總段數＋二型進化數×5；
+   縮放倍率 mult＝1＋戰力×0.008，套 Boss 的 HP（scaleHp）與傷害（scaleDmg，基底 dmgMul 0.7）——
+   皆走 makeUnit 既有縮放欄位、forecast 共用（dmgMul/hp 同源），預測=結算。
+   基準校準：剛四試煉全通的隊伍戰力約 90（等級和≈40＋改造≈30段＋進化 20）→mult≈1.72、
+   Boss HP 420×1.72≈722（全隊合力約 8–12 擊）、每擊約 85——明顯強於試煉 Boss（HP 260–340）。
+   可重複刷：通關掉終焉套 1 件（保底不重複、池滿 +1000 資金，stageDrop 共用）。
+   v6.4：時空殘響比照 Boss 以同一 curFinaleMult 縮放 HP/傷害（scaleHp/scaleDmg 同欄位）。 */
+function teamPower(){ /* 四駕駛員等級和＋全機（四台×五項）改造總段數＋進化數×5 */
+ let pw=pilot.lv+allyPilots.a1.lv+allyPilots.a2.lv+allyPilots.a3.lv;
+ for(const u of [upgrades,allyUpgrades.a1,allyUpgrades.a2,allyUpgrades.a3])for(const k of ["hp","en","armor","mob","weapon"])pw+=u[k]|0;
+ return pw+progress.evolved.length*5;
+}
+function finaleMult(pw){return 1+(pw==null?teamPower():pw)*0.008;}
+let curFinalePower=0,curFinaleMult=1; /* 本場終焉戰的戰力/倍率快照（startBattle 時定格，結算顯示用） */
+const F1_INTRO=[
+ {who:"格蘭將軍",text:"終於走到這裡了……老夫守著深淵，不是為了攔你們——是為了看守『她』。"},
+ {who:"格蘭將軍",text:"原型機數據的最深處，沉睡著上一個時空循環的禾芯。她被深淵吞噬、暴走，成了終焉核芯。"},
+ {who:"禾芯",text:"另一個……我？難怪我的複製技術——原來，是從她那裡流出去的。"},
+ {who:"終焉核芯",text:"……又一個循環，又一個我。來吧——讓我看看，這次的『我』，能不能結束這一切。"}];
+const F1_OUTRO=[
+ {who:"終焉核芯",text:"……啊，意識……清醒了。謝謝你，另一個我。"},
+ {who:"禾芯",text:"妳不是怪物。妳只是……在深淵裡，等太久了。"},
+ {who:"終焉核芯",text:"循環就到此為止吧。我的碎片、我的力量，都交給妳——去寫一個不一樣的結局。"},
+ {who:"系統",text:"時空循環・解除。深淵恢復穩定——但在遙遠的時空彼端，一個全新的訊號，正在微微發亮……"}];
+const F1_REPEAT_INTRO=[{who:"系統",text:"時空殘響再次凝聚——終焉核芯的影子重現。擊破它，可收集終焉套部件（保底不重複）。"}]; /* 重打簡短版：殘響合理化 */
+const F1_REPEAT_OUTRO=[{who:"系統",text:"殘響散去，時空碎片緩緩沉澱。深淵深處，依然穩定。"}];
+/* 教學關回收點：依序啟用（一次一個，發光＋箭頭指引）；座標避開地形格與出生點 */
+const S1_PICKUPS=[
+ {slot:"head",id:"falcon",x:3,y:5,icon:"🪖"},
+ {slot:"body",id:"light",x:1,y:4,icon:"🦺"},
+ {slot:"arm",id:"falconarm",x:5,y:3,icon:"💪"},
+ {slot:"leg",id:"falconleg",x:2,y:2,icon:"🦵"},
+ {slot:"weapon",id:"rifle",x:4,y:1,icon:"🔫"}];
+let s1Phase="collect"; /* collect=回收中 / fight=敵人已出現 */
+function s1ActivePickup(){return S1_PICKUPS.find(p=>!progress.s1Collected.includes(p.id))||null;}
+function spawnS1Enemy(prefix){
+ s1Phase="fight";
+ units.push(makeUnit("e1","弱化小兵","enemy",3,0,{head:0,body:0,arm:0,leg:0,weapon:0,acc:1},{hp:45,dmgMul:0.5})); /* 弱化：HP45、傷害係數0.5，新手可勝 */
+ render();
+ setMsg((prefix?prefix+" ":"")+"⚠️ 敵影接近！點禾芯→點紅框敵人看預測→攻擊；被攻擊時會自動反擊，SP 足夠可按下方精神指令（必中／熱血／閃身）。");
+}
+function refreshCoreStats(u){ /* 回收裝備後即時更新出擊中的主角機數值（HP/EN 只補差額，不回滿） */
+ const st=computeStats(u.cfg,true,pilotState(pilotOf("core")).stats,null,isEvolved("core"));
+ const oldMax=u.maxHp,oldEn=u.maxEn;
+ u.st=st;u.weapon=st.weapon;u.maxHp=st.hp+20;u.hp=Math.min(u.maxHp,u.hp+(u.maxHp-oldMax));
+ u.maxEn=st.en;u.en=Math.min(u.maxEn,u.en+(st.en-oldEn));
+}
+function collectS1Pickup(u,p){
+ if(!progress.ownedParts.includes(p.id))progress.ownedParts.push(p.id);
+ if(!progress.s1Collected.includes(p.id))progress.s1Collected.push(p.id);
+ const idx=PARTS[p.slot].findIndex(x=>x.id===p.id);
+ cfg[p.slot]=idx;u.cfg[p.slot]=idx; /* 自動裝備：存檔 cfg 與出擊中 cfg 同步 */
+ refreshCoreStats(u);
+ saveLocal(); /* 回收即存：中途離開不保存戰鬥，但回收進度保留；重打不重複給 */
+ floatTxt(u,"🧩 回收！","heal");
+ const pn=PARTS[p.slot][idx].name;
+ if(!s1ActivePickup()){spawnS1Enemy(S1_PICKUP_LINES[p.id]);} /* 五件收齊→敵人出現 */
+ else setMsg(`${S1_PICKUP_LINES[p.id]}（已裝備：${pn}）跟著發光箭頭，回收下一個部件。`);
+ render();
+}
+function s1AfterMove(u){ /* 移動後檢查回收：只有禾芯本體踏上才觸發 */
+ if(curStage!=="s1"||s1Phase!=="collect"||!u.core)return;
+ const p=s1ActivePickup();
+ if(p&&u.x===p.x&&u.y===p.y)collectS1Pickup(u,p);
+}
+
 /* ================= 戰場（平衡：敵多弱、我少強） ================= */
 const COLS=7,ROWS=8;
 const TERRAIN={"1,2":"forest","5,2":"forest","3,4":"building","0,5":"forest","6,5":"building","2,6":"building"};
 let battleIncome=0; /* 本場擊墜收入（結算顯示；已即時入帳） */
 let units=[],turn=1,phase="player",selected=null,pendingTarget=null,busy=false,skipCut=false;
 let inputLockUntil=0,skipArmAt=0,attackSeq=0,lastAttackSeq=0; /* 動畫期間輸入護盾/跳過防連點/攻擊序號 */
-let spirit={hit:false,hot:false,dodge:false,focus:false,iron:false,accel:false};
+/* v5.4：全域 spirit 已廢除——精神旗標改存各單位 buffs、SP 改存各單位 sp（跟駕駛員走） */
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 /* ================= ACTING 時間表（v4.4・借 pixelfx acting 時間數據概念，只借概念自寫） =================
    pixelfx acting 把動作寫成時間數據：wind-up → hit-freeze → stagger → recover。
    本遊戲的分鏡節奏只認這張表（毫秒）；只調時間參數與呈現節奏，
    不改任何傷害/命中/EN/資金數值（結算路徑完全不讀這張表）。
    凍結經 GameDNA 模組 freeze(ms) 以 60fps 幀量化：實際凍結 = ceil(ms/16.67)*16.67ms。
-   CSS 側同值：stagger 動畫 .55s/16px、MISS 後退 transition .5s、ringTravel .45s（改值須同步）。 */
+   CSS 側同值：stagger 動畫 .55s/16px、MISS 後退 transition .5s、ringTravel .45s（改值須同步）。
+   v4.6 新增 chargeHeavy 段（主砲蓄力）：環/核心尺寸與時長由 JS 依本表常數注入 inline style，CSS 只管形狀與 keyframes 比例。 */
 const ACTING={
  atkHoldMs:900,    /* wind-up 前：攻方 solo 亮相停留（v4.3.1 同值，納入表內管理） */
  windUpMs:620,     /* wind-up：攻方蓄力衝鋒 → 硬切守方（v4.3.1 同值） */
@@ -1211,7 +1930,13 @@ const ACTING={
  staggerMs:550,    /* stagger：後仰＋回彈總時長（CSS .55s，cubic-bezier 回彈曲線） */
  missEvadeMs:500,  /* MISS：守方後退閃避（CSS #cutMech transition .5s） */
  textHoldMs:1450,  /* recover 前：結算文字停留（v4.3.1 同值） */
- recoverMs:120     /* recover：收招停頓後關分鏡/接反擊（v4.3.1 同值） */
+ recoverMs:120,    /* recover：收招停頓後關分鏡/接反擊（v4.3.1 同值） */
+ /* v4.6 特效波第二批：主砲（HEAVY_BEAM）專屬蓄力段，一般武器無此段、蓄力節奏不變 */
+ chargeHeavyMs:520,   /* 主砲蓄力總時長（450-600ms 目標，做出重量感；攻方亮相後、發射前專段） */
+ chargeRingCount:3,   /* 收縮環數量 */
+ chargeRingR0:150,    /* 首環直徑 px，逐環遞減 chargeRingStep（外→內） */
+ chargeRingStep:34,   /* 環直徑遞減量 px */
+ chargeRingGapMs:110  /* 環出現間隔 ms；第 i 環動畫時長=chargeHeavyMs-i*gap，全部在蓄力段內收完 */
 };
 /* ================= GameDNA hit-stop-shake 適配（DOM/SVG分鏡，非canvas） =================
    模組原文在上方script；本遊戲無固定步進rAF世界迴圈，改以分鏡時序適配：
@@ -1305,42 +2030,150 @@ function dmgPopSpawn(atk,def,result,stageR,mechR,opts={}){ /* opts: amount/label
  setTimeout(kill,1400+(opts.delay||0)); /* 保險：動畫事件遺失/reduced-motion無動畫也不留節點 */
 }
 function makeUnit(id,name,side,x,y,c,opts={}){
- const pState=side==="ally"?pilotState(id):null; /* 我方駕駛員狀態（core=禾芯、a1-a3=隊友） */
+ const pId=side==="ally"?pilotOf(id):null; /* v4.5 換乘：該機指派駕駛員id */
+ const pState=pId?pilotState(pId):null; /* 我方駕駛員狀態（跟人走） */
  const uState=side==="ally"?upgState(id):null; /* 該機改造段數（v4.2 四機皆套） */
- const st=computeStats(c,!!opts.core,pState?pState.stats:null,uState);
+ const st=computeStats(c,!!opts.core,pState?pState.stats:null,uState,side==="ally"&&isEvolved(id)); /* v6.0：二型進化乘數（我方機體） */
+ if(pState)pState.sp=st.sp; /* v5.4：SP 上限快照回寫該駕駛員狀態（出擊回滿至 st.sp） */
  /* 平衡同步 Space：主角傷害x1.15 HP+20、隊友x1.08 HP+15；敵小兵傷害x0.68 命中-6、HP 60-70 */
  let hp=st.hp;
  if(opts.core)hp+=20; else if(side==="ally")hp+=15;
  if(opts.hp)hp=opts.hp;
- const dmgMul=opts.core?1.15:(side==="ally"?1.08:(opts.boss?0.85:0.68));
- return {id,name,side,x,y,cfg:c,st,weapon:st.weapon,dmgMul,pilotRef:pState,upgRef:uState,
-  pilotName:side==="ally"?pilotDef(id).name:(opts.boss?"格蘭將軍":"敵軍駕駛員"),
+ if(opts.scaleHp)hp=Math.round(hp*opts.scaleHp); /* v5.3 深淵逐層：HP 縮放（第 1 層不傳＝×1.00） */
+ let dmgMul=opts.dmgMul??(opts.core?1.15:(side==="ally"?1.08:(opts.boss?0.85:0.68))); /* opts.dmgMul：關卡弱化敵人覆寫（v5.0 教學關） */
+ if(opts.scaleDmg)dmgMul*=opts.scaleDmg; /* v5.3 深淵逐層：傷害縮放（套在既有係數上，forecast 共用 dmgMul） */
+ const dispName=side==="ally"?(id==="core"?mechName(id)+"・"+pilotDef(pId).name:mechName(id)):name;
+ return {id,name:dispName,side,x,y,cfg:c,st,weapon:st.weapon,dmgMul,pilotRef:pState,upgRef:uState,
+  pilotId:pId,pilotCore:pId==="core",mechName:side==="ally"?mechName(id):name,
+  pilotName:side==="ally"?pilotDef(pId).name:(opts.pilotName||(opts.boss?"格蘭將軍":"敵軍駕駛員")), /* v6.0：試煉 Boss 駕駛員名可覆寫 */
   pilotLv:side==="ally"?null:(opts.boss?5:1), /* 我方等級即時讀 pilotRef，敵方固定 */
-  hitAdj:side==="enemy"&&!opts.boss?-6:0,
-  hp,maxHp:hp,en:st.en,maxEn:st.en,sp:st.sp,morale:100,
-  acted:false,moved:false,countered:false,attackedCount:0,supportAtk:1,supportDef:1,boss:!!opts.boss,core:!!opts.core};
+  hitAdj:(side==="enemy"&&!opts.boss?-6:0)+(opts.hitAdd||0), /* v5.3 深淵逐層：命中加成（forecast 共用 hitAdj） */
+  hp,maxHp:hp,en:st.en,maxEn:st.en,sp:st.sp,maxSp:st.sp,morale:100+(st.startMorale||0), /* 星輝核心：開場氣力+10（v5.2） */
+  buffs:{}, /* v5.4：精神旗標逐單位保存（跟駕駛員走） */
+  acted:false,moved:false,preMove:null,countered:false,attackedCount:0,supportAtk:1,supportDef:1,boss:!!opts.boss,core:!!opts.core,trialBoss:!!opts.trialBoss}; /* preMove（v5.5）：移動前位置快照，供悔棋退回；未移動時為 null；trialBoss（v6.0）：試煉 Boss 套裝適性護盾標記 */
 }
-function startBattle(){
+function startBattle(stageId,storyMode){
+ curStage=stageId||curStage||"s1";
+ curStoryMode=!!storyMode; /* v5.5：一般出擊（含結算「再打一場」）一律 false，只有劇情回顧鈕傳 true */
+ curAbyssLayer=curStage==="s5"?Math.max(1,Math.min(progress.abyssLayer,abyssSelLayer||progress.abyssLayer)):1; /* v5.3.2：本場認卡片所選層（回顧/前線皆可），夾在 1..前線 */
+ curAbyssReview=curStage==="s5"&&curAbyssLayer<=progress.abyssBest; /* v5.3.2：回顧戰旗標（所選層已通關） */
  battleIncome=0;battleExp=0;battleLvUps=0;
  juiceReset();popClear(); /* 戰鬥開始清hit-stop/傷害數字狀態 */
  turn=1;phase="player";selected=null;pendingTarget=null;busy=false;
  enemyRunning=false;resolveDepth=0;skipCut=false;
- spirit={hit:false,hot:false,dodge:false};
- units=[
-  makeUnit("core","鋼球核芯・禾芯","ally",3,7,{...cfg},{core:true}),
-  makeUnit("a1","蒼隼量產型","ally",1,7,{...ALLY_CFG.a1}),
-  makeUnit("a2","炎獅試作型","ally",5,7,{...ALLY_CFG.a2}),
-  makeUnit("a3","疾風偵察型","ally",3,6,{...ALLY_CFG.a3}),
-  makeUnit("e1","敵軍小兵・甲","enemy",1,1,{head:0,body:0,arm:0,leg:0,weapon:0,acc:1},{hp:65}),
-  makeUnit("e2","敵軍小兵・乙","enemy",5,1,{head:0,body:0,arm:0,leg:0,weapon:0,acc:1},{hp:65}),
-  makeUnit("e3","敵軍砲兵","enemy",3,0,{head:0,body:1,arm:0,leg:1,weapon:3,acc:1},{hp:70}),
-  makeUnit("e4","敵軍突擊兵","enemy",0,2,{head:2,body:2,arm:2,leg:2,weapon:0,acc:0},{hp:60}),
-  makeUnit("e5","敵軍突擊兵","enemy",6,2,{head:2,body:2,arm:2,leg:2,weapon:0,acc:0},{hp:60}),
-  makeUnit("boss","重裝指揮官","enemy",3,1,{head:4,body:4,arm:4,leg:4,weapon:5,acc:5},{hp:200,boss:true})];
- $("hangar").classList.remove("on");$("battle").classList.add("on");
+ /* v5.4：精神旗標在各單位 buffs（makeUnit 初始化為空），不需全域重置 */
+ const team=[makeUnit("core","鋼球核芯・禾芯","ally",3,7,{...cfg},{core:true})];
+ if(progress.joinedAllies.includes("a1"))team.push(makeUnit("a1","蒼隼量產型","ally",1,7,{...ALLY_CFG.a1}));
+ if(progress.joinedAllies.includes("a2"))team.push(makeUnit("a2","炎獅試作型","ally",5,7,{...ALLY_CFG.a2}));
+ if(progress.joinedAllies.includes("a3"))team.push(makeUnit("a3","疾風偵察型","ally",3,6,{...ALLY_CFG.a3}));
+ let foes=[];
+ if(curStage==="s1"){ /* 教學關：回收未完→無敵人；收齊（或重打已收齊）→弱化小兵 */
+  s1Phase=s1ActivePickup()?"collect":"fight";
+  if(s1Phase==="fight")foes=[makeUnit("e1","弱化小兵","enemy",3,0,{head:0,body:0,arm:0,leg:0,weapon:0,acc:1},{hp:45,dmgMul:0.5})];
+ }else if(curStage==="s2"||curStage==="s3"){ /* v5.1：動態難度——只有禾芯一人時敵方減 1 台 */
+  const solo=progress.joinedAllies.length===0;
+  if(curStage==="s2"){ /* 超級系：重裝拳擊型（HP80・格鬥高傷）＋電磁砲砲兵（HP70） */
+   foes=[
+   makeUnit("e1","重裝拳擊型","enemy",1,1,{head:1,body:1,arm:1,leg:1,weapon:2,acc:1},{hp:80}),
+   makeUnit("e2","敵軍砲兵","enemy",3,0,{head:0,body:1,arm:0,leg:1,weapon:3,acc:1},{hp:70})];
+   if(!solo)foes.push(makeUnit("e3","重裝拳擊型","enemy",5,1,{head:1,body:1,arm:1,leg:1,weapon:2,acc:1},{hp:80}));
+  }else{ /* 高速系：疾風突擊型（HP60・高迴避・光束軍刀） */
+   foes=[
+   makeUnit("e1","疾風突擊型","enemy",1,1,{head:2,body:2,arm:2,leg:2,weapon:0,acc:0},{hp:60}),
+   makeUnit("e2","疾風突擊型","enemy",5,1,{head:2,body:2,arm:2,leg:2,weapon:0,acc:0},{hp:60})];
+   if(!solo)foes.push(makeUnit("e3","疾風突擊型","enemy",3,2,{head:2,body:2,arm:2,leg:2,weapon:0,acc:0},{hp:60}));
+  }
+ }else if(curStage==="s4"){ /* v5.2 天界騎士：星光騎士型×2（Celeste套＋天光聖槍・攻防均衡）＋聖殿射手型×1（電磁砲＋瞄準鏡・高命中）；不做動態減員；v6.3：騎士型 2→3（難度對齊） */
+  foes=[
+  makeUnit("e1","星光騎士型","enemy",1,1,{head:3,body:3,arm:3,leg:3,weapon:4,acc:4},{hp:90}),
+  makeUnit("e2","星光騎士型","enemy",5,1,{head:3,body:3,arm:3,leg:3,weapon:4,acc:4},{hp:90}),
+  makeUnit("e3","聖殿射手型","enemy",3,0,{head:3,body:3,arm:3,leg:3,weapon:3,acc:2},{hp:75}),
+  makeUnit("e4","星光騎士型","enemy",3,2,{head:3,body:3,arm:3,leg:3,weapon:4,acc:4},{hp:90})];
+ }else if(TRIALS[curStage]){ /* v6.0 四試煉：Boss 1 台（套裝適性護盾）＋該系隨從 2 台（不受護盾影響）；v6.3：隨從 2→5（難度對齊，佈位比照深淵編成延伸） */
+  const tr=TRIALS[curStage];
+  if(curStage==="t1"){ /* 超級試煉：炎獄守衛（炎獅套＋火箭重拳）＋重裝拳擊型×5 */
+   foes=[
+   makeUnit("boss",tr.bossName,"enemy",3,1,{head:1,body:1,arm:1,leg:1,weapon:2,acc:1},{hp:320,boss:true,trialBoss:true,pilotName:"守衛AI"}),
+   makeUnit("e1","重裝拳擊型","enemy",1,1,{head:1,body:1,arm:1,leg:1,weapon:2,acc:1},{hp:80}),
+   makeUnit("e2","重裝拳擊型","enemy",5,1,{head:1,body:1,arm:1,leg:1,weapon:2,acc:1},{hp:80}),
+   makeUnit("e3","重裝拳擊型","enemy",3,0,{head:1,body:1,arm:1,leg:1,weapon:2,acc:1},{hp:80}),
+   makeUnit("e4","重裝拳擊型","enemy",0,2,{head:1,body:1,arm:1,leg:1,weapon:2,acc:1},{hp:80}),
+   makeUnit("e5","重裝拳擊型","enemy",6,2,{head:1,body:1,arm:1,leg:1,weapon:2,acc:1},{hp:80})];
+  }else if(curStage==="t2"){ /* 高速試煉：疾風守衛（疾風套＋光束軍刀）＋疾風突擊型×5 */
+   foes=[
+   makeUnit("boss",tr.bossName,"enemy",3,1,{head:2,body:2,arm:2,leg:2,weapon:0,acc:0},{hp:260,boss:true,trialBoss:true,pilotName:"守衛AI"}),
+   makeUnit("e1","疾風突擊型","enemy",1,1,{head:2,body:2,arm:2,leg:2,weapon:0,acc:0},{hp:60}),
+   makeUnit("e2","疾風突擊型","enemy",5,1,{head:2,body:2,arm:2,leg:2,weapon:0,acc:0},{hp:60}),
+   makeUnit("e3","疾風突擊型","enemy",3,0,{head:2,body:2,arm:2,leg:2,weapon:0,acc:0},{hp:60}),
+   makeUnit("e4","疾風突擊型","enemy",0,2,{head:2,body:2,arm:2,leg:2,weapon:0,acc:0},{hp:60}),
+   makeUnit("e5","疾風突擊型","enemy",6,2,{head:2,body:2,arm:2,leg:2,weapon:0,acc:0},{hp:60})];
+  }else if(curStage==="t3"){ /* 天界試煉：星光守衛（Celeste套＋天光聖槍）＋星光騎士型×5 */
+   foes=[
+   makeUnit("boss",tr.bossName,"enemy",3,1,{head:3,body:3,arm:3,leg:3,weapon:4,acc:4},{hp:300,boss:true,trialBoss:true,pilotName:"守衛AI"}),
+   makeUnit("e1","星光騎士型","enemy",1,1,{head:3,body:3,arm:3,leg:3,weapon:4,acc:4},{hp:90}),
+   makeUnit("e2","星光騎士型","enemy",5,1,{head:3,body:3,arm:3,leg:3,weapon:4,acc:4},{hp:90}),
+   makeUnit("e3","星光騎士型","enemy",3,0,{head:3,body:3,arm:3,leg:3,weapon:4,acc:4},{hp:90}),
+   makeUnit("e4","星光騎士型","enemy",0,2,{head:3,body:3,arm:3,leg:3,weapon:4,acc:4},{hp:90}),
+   makeUnit("e5","星光騎士型","enemy",6,2,{head:3,body:3,arm:3,leg:3,weapon:4,acc:4},{hp:90})];
+  }else{ /* t4 指揮官試煉：格蘭影（指揮官套＋熱能戰斧）＋敵軍小兵×5（甲乙丙丁戊） */
+   foes=[
+   makeUnit("boss",tr.bossName,"enemy",3,1,{head:4,body:4,arm:4,leg:4,weapon:5,acc:5},{hp:340,boss:true,trialBoss:true,pilotName:"深淵守衛"}),
+   makeUnit("e1","敵軍小兵・甲","enemy",1,1,{head:0,body:0,arm:0,leg:0,weapon:0,acc:1},{hp:65}),
+   makeUnit("e2","敵軍小兵・乙","enemy",5,1,{head:0,body:0,arm:0,leg:0,weapon:0,acc:1},{hp:65}),
+   makeUnit("e3","敵軍小兵・丙","enemy",3,0,{head:0,body:0,arm:0,leg:0,weapon:0,acc:1},{hp:65}),
+   makeUnit("e4","敵軍小兵・丁","enemy",0,2,{head:0,body:0,arm:0,leg:0,weapon:0,acc:1},{hp:65}),
+   makeUnit("e5","敵軍小兵・戊","enemy",6,2,{head:0,body:0,arm:0,leg:0,weapon:0,acc:1},{hp:65})];
+  }
+ }else if(curStage==="s6"){ /* v6.1 時空終焉：終焉核芯（終焉套＋終焉之鐮，HP/傷害依隊伍戰力縮放）＋時空殘響×2（指揮官套殘影）；v6.3：殘響 2→7（難度對齊）；v6.4：殘響比照 Boss 同倍率縮放 HP/傷害 */
+  curFinalePower=teamPower();curFinaleMult=finaleMult(curFinalePower);
+  foes=[
+  makeUnit("boss","終焉核芯","enemy",3,1,{head:6,body:6,arm:6,leg:6,weapon:7,acc:10},{hp:420,boss:true,dmgMul:0.7,scaleHp:curFinaleMult,scaleDmg:curFinaleMult,pilotName:"終焉核芯"}),
+  makeUnit("e1","時空殘響","enemy",1,1,{head:4,body:4,arm:4,leg:4,weapon:0,acc:1},{hp:110,scaleHp:curFinaleMult,scaleDmg:curFinaleMult}),
+  makeUnit("e2","時空殘響","enemy",5,1,{head:4,body:4,arm:4,leg:4,weapon:0,acc:1},{hp:110,scaleHp:curFinaleMult,scaleDmg:curFinaleMult}),
+  makeUnit("e3","時空殘響","enemy",2,0,{head:4,body:4,arm:4,leg:4,weapon:0,acc:1},{hp:110,scaleHp:curFinaleMult,scaleDmg:curFinaleMult}),
+  makeUnit("e4","時空殘響","enemy",4,0,{head:4,body:4,arm:4,leg:4,weapon:0,acc:1},{hp:110,scaleHp:curFinaleMult,scaleDmg:curFinaleMult}),
+  makeUnit("e5","時空殘響","enemy",0,2,{head:4,body:4,arm:4,leg:4,weapon:0,acc:1},{hp:110,scaleHp:curFinaleMult,scaleDmg:curFinaleMult}),
+  makeUnit("e6","時空殘響","enemy",3,2,{head:4,body:4,arm:4,leg:4,weapon:0,acc:1},{hp:110,scaleHp:curFinaleMult,scaleDmg:curFinaleMult}),
+  makeUnit("e7","時空殘響","enemy",6,2,{head:4,body:4,arm:4,leg:4,weapon:0,acc:1},{hp:110,scaleHp:curFinaleMult,scaleDmg:curFinaleMult})];
+ }else if(curStage==="s5"){ /* v5.3 機界深淵：舊指揮官關卡整編為第 1 層（×1.00 不變），第 N 層起逐層縮放 */
+  const sc=abyssScaleOpts(curAbyssLayer);
+  foes=[
+  makeUnit("e1","敵軍小兵・甲","enemy",1,1,{head:0,body:0,arm:0,leg:0,weapon:0,acc:1},{hp:65,...sc}),
+  makeUnit("e2","敵軍小兵・乙","enemy",5,1,{head:0,body:0,arm:0,leg:0,weapon:0,acc:1},{hp:65,...sc}),
+  makeUnit("e3","敵軍砲兵","enemy",3,0,{head:0,body:1,arm:0,leg:1,weapon:3,acc:1},{hp:70,...sc}),
+  makeUnit("e4","敵軍突擊兵","enemy",0,2,{head:2,body:2,arm:2,leg:2,weapon:0,acc:0},{hp:60,...sc}),
+  makeUnit("e5","敵軍突擊兵","enemy",6,2,{head:2,body:2,arm:2,leg:2,weapon:0,acc:0},{hp:60,...sc}),
+  makeUnit("boss","重裝指揮官","enemy",3,1,{head:4,body:4,arm:4,leg:4,weapon:5,acc:5},{hp:200,boss:true,...sc})];
+ }
+ units=[...team,...foes];
+ $("hangar").classList.remove("on");$("stages").classList.remove("on");$("battle").classList.add("on");
  $("overlay").classList.remove("on");
  buildBoard();render();
- setMsg("禾芯：「敵軍接近中。擊墜指揮官就能複製他的部位！」");
+ if(curStage==="s1"){
+  if(curStoryMode){setMsg("📖 劇情回顧：重溫甦醒的鋼球。");playStory(S1_INTRO);} /* v5.5 劇情模式：強制重播開場（即使已通關/已收齊） */
+  else if(s1Phase==="collect"){
+   if(!progress.cleared.s1&&progress.s1Collected.length===0){setMsg("禾芯甦醒了……");playStory(S1_INTRO);} /* 開場劇情只在首次播放 */
+   else setMsg("回收進度已保存：跟著發光箭頭，繼續回收剩下的部件。");
+  }else if(progress.cleared.s1)setMsg("教學關・再次挑戰：擊墜弱化小兵！");
+  else setMsg("教學關：擊墜弱化小兵！點禾芯→點紅框敵人看預測→攻擊；被攻擊時會自動反擊。");
+ }else if(curStage==="s2"||curStage==="s3"||curStage==="s4"){
+  if(curStoryMode){setMsg("📖 劇情回顧：重溫本關劇情。");playStory(curStage==="s2"?S2_INTRO:curStage==="s3"?S3_INTRO:S4_INTRO);} /* v5.5 劇情模式：強制完整開場（即使已通關） */
+  else if(!progress.cleared[curStage]){setMsg(curStage==="s2"?"超級系訊號接近中……":curStage==="s3"?"高速系訊號接近中……":"聖殿騎士接近中……");playStory(curStage==="s2"?S2_INTRO:curStage==="s3"?S3_INTRO:S4_INTRO);} /* 首打播完整開場 */
+  else{setMsg("再次挑戰：通關收集掉落部件！");playStory(STAGE_REPEAT_INTRO);} /* 重複打簡短版（可跳過） */
+ }else if(TRIALS[curStage]){ /* v6.0 試煉開場：首打完整版、重打簡短版（可跳過）；劇情回顧模式強制完整版 */
+  const ts=TRIAL_STORY[curStage];
+  if(curStoryMode){setMsg("📖 劇情回顧：重溫試煉劇情。");playStory(ts.intro);}
+  else if(!progress.cleared[curStage]){setMsg(`${TRIALS[curStage].bossName} 的氣息壓了過來……`);playStory(ts.intro);}
+  else{setMsg("再次挑戰試煉！");playStory(TRIAL_REPEAT_INTRO);}
+ }else if(curStage==="s6"){ /* v6.1 終焉開場：首戰完整版（格蘭揭露＋另一個禾芯）、重打殘響簡短版；劇情回顧模式強制完整版 */
+  if(curStoryMode){setMsg("📖 劇情回顧：重溫終焉之戰。");playStory(F1_INTRO);}
+  else if(!progress.cleared.s6){setMsg("時空的盡頭——終焉核芯的氣息壓了過來……");playStory(F1_INTRO);}
+  else{setMsg("再次挑戰時空終焉！");playStory(F1_REPEAT_INTRO);}
+ }else if(curStage==="s5"){ /* v5.3 深淵開場；v5.3.2：第 1 層開場改依「所選層是否第 1 層」判定——前線首打與回顧第 1 層都重播格蘭將軍開場；第 2 層起系統短句（可跳過） */
+  if(curAbyssLayer===1){setMsg("機界深淵第 1 層——指揮官的氣息……");playStory(S5_INTRO);}
+  else if(curAbyssReview){setMsg(`深淵第 ${curAbyssLayer} 層（回顧）——重溫這一層，本層無新部件。`);playStory([{who:"系統",text:`深淵第 ${curAbyssLayer} 層（回顧）——敵性反應增強。`}]);}
+  else{setMsg(`深淵第 ${curAbyssLayer} 層：敵性反應增強。擊墜指揮官就能複製他的部位！`);playStory([{who:"系統",text:`深淵第 ${curAbyssLayer} 層——敵性反應增強。`}]);}
+ }
 }
 function buildBoard(){
  const board=$("board");board.innerHTML="";
@@ -1358,8 +2191,9 @@ function buildBoard(){
 function unitAt(x,y){return units.find(u=>u.hp>0&&u.x===x&&u.y===y);}
 function unitPilotLv(u){return u.pilotRef?u.pilotRef.lv:u.pilotLv;}
 function dist(a,b){return Math.abs(a.x-b.x)+Math.abs(a.y-b.y);}
-function inRange(u,t){const d=dist(u,t);return d>=u.weapon.rMin&&d<=u.weapon.rMax;}
-function effMove(u){return u.st.move+(u.core&&spirit.accel?3:0);} /* 加速：移動+3本回合 */
+function effRMax(u){return u.weapon.rMax+((u.buffs&&u.buffs.snipe&&u.weapon.kind==="beam")?1:0);} /* 狙擊：射擊武器射程+1（v5.4） */
+function inRange(u,t){const d=dist(u,t);return d>=u.weapon.rMin&&d<=effRMax(u);}
+function effMove(u){return u.st.move+(u.buffs&&u.buffs.accel?3:0);} /* 加速：移動+3本回合（v5.4：讀該單位 buffs，全員適用） */
 /* ================= 援攻/援防（v3.9，只我方，敵方不援護） =================
    援攻：我方攻擊時，相鄰存活隊友武器射程涵蓋目標→每回合1次追擊（傷害50%）。
    援防：我方被攻擊且命中時，相鄰隊友每回合1次擋刀（傷害轉移且減半）。
@@ -1377,6 +2211,20 @@ function supportDefender(def){
  if(!cands.length)return null;
  return cands.sort((a,b)=>b.hp-a.hp)[0];
 }
+/* ================= 援防資格單一判定（v5.4 修正） =================
+   根因：舊版 forecast 與 resolveAttack 各寫一份援防條件、呼叫時機與配對不同——
+   forecast 在玩家點選目標時以 supportDefender(atk) 預估「反擊的援防」，resolveAttack 則在
+   主攻＋援攻都結算完後才以 supportDefender(def) 判定擋刀；兩次判定之間，候選援防者的
+   supportDef 可能已被同回合先前的援防消耗、相鄰站位也可能已變動，結果便分歧
+   （預測顯示無援防、實戰卻擋刀，或反之）。
+   修法：收斂為 resolveGuard(atk,def) 單一函式，forecast 與結算都呼叫它、傳入同一組
+   （攻擊者,守方）；預測以「宣告攻擊當下站位」為準，攻擊流程中站位不再變動，故一致。
+   本函式只判資格、不消耗次數（次數在結算命中時才扣）。 */
+function resolveGuard(atk,def){
+ if(!def||def.side!=="ally")return null;
+ if(atk&&atk.buffs&&atk.buffs.direct)return null; /* 直擊：攻擊無視援護防禦（v5.4） */
+ return supportDefender(def);
+}
 function supportForecast(atk,def){ /* 援攻預估：主攻後集火+1、傷害50%，與結算同公式 */
  const sup=supportAttacker(atk,def);if(!sup)return null;
  const f=forecast(sup,def,false,{noSpirit:true,focusOverride:(def.attackedCount||0)+1});
@@ -1391,6 +2239,7 @@ function moveTiles(u){
 function tileEl(x,y){return document.querySelector(`.tile[data-x="${x}"][data-y="${y}"]`);}
 function render(){
  document.querySelectorAll(".unit").forEach(e=>e.remove());
+ document.querySelectorAll(".pickup-marker").forEach(e=>e.remove()); /* 回收點標記每幀重建：已回收的點立即消失、不殘留（v5.0.1） */
  const board=$("board");
  for(const u of units){
   if(u.hp<=0)continue;
@@ -1398,10 +2247,15 @@ function render(){
   el.className="unit"+(u.side==="enemy"?" enemy":"")+(u.boss?" boss":"")+(u.acted&&u.side==="ally"?" acted":"")+(selected===u?" selected":"");
   el.id="unit-"+u.id;
   el.style.left=(u.x/COLS*100)+"%";el.style.top=(u.y/ROWS*100)+"%";
-  el.innerHTML=`<div class="inner">${u.core?'<span class="core-dot">⚙️</span>':""}${u.attackedCount?`<span class="focusnum" title="本回合已被攻擊${u.attackedCount}次，閃避-${u.attackedCount*10}%">🎯×${u.attackedCount}</span>`:""}${u.side==="ally"?`<span class=\"supnum\" title=\"援攻剩${u.supportAtk}・援防剩${u.supportDef}\">援${u.supportAtk}/${u.supportDef}</span>`:""}${mechSVG(u.cfg)}<span class="hpnum">${u.hp}/${u.maxHp}</span><div class="hpbar"><div class="hpfill" style="width:${Math.max(0,u.hp/u.maxHp*100)}%"></div></div></div>`;
+  el.innerHTML=`<div class="inner">${u.core?'<span class="core-dot">⚙️</span>':""}${u.attackedCount?`<span class="focusnum" title="本回合已被攻擊${u.attackedCount}次，閃避-${u.attackedCount*10}%">🎯×${u.attackedCount}</span>`:""}${u.side==="ally"?`<span class=\"supnum\" title=\"援攻剩${u.supportAtk}・援防剩${u.supportDef}\">援${u.supportAtk}/${u.supportDef}</span>`:""}${mechSVG(u.cfg,false,!!(u.core&&!coreFormDone()),u.side==="ally"&&isEvolved(u.id))}<span class="hpnum">${u.hp}/${u.maxHp}</span><div class="hpbar"><div class="hpfill" style="width:${Math.max(0,u.hp/u.maxHp*100)}%"></div></div></div>`;
   board.appendChild(el);
  }
- document.querySelectorAll(".tile").forEach(t=>t.classList.remove("move","target"));
+ document.querySelectorAll(".tile").forEach(t=>t.classList.remove("move","target","pickup"));
+ if(curStage==="s1"&&s1Phase==="collect"){const pk=s1ActivePickup(); /* 教學關：目前回收點發光＋箭頭指引（一次一個） */
+  if(pk){const mk=document.createElement("div");mk.className="pickup-marker";
+   mk.style.left=(pk.x/COLS*100)+"%";mk.style.top=(pk.y/ROWS*100)+"%";
+   mk.innerHTML=`<span class="pk-ic">${pk.icon}</span><span class="pk-arrow">▼</span>`;
+   board.appendChild(mk);const te=tileEl(pk.x,pk.y);if(te)te.classList.add("pickup");}}
  if(selected&&phase==="player"&&!busy){
   if(!selected.moved)for(const [x,y] of moveTiles(selected))tileEl(x,y)?.classList.add("move");
   for(const e of units)if(e.side==="enemy"&&e.hp>0&&inRange(selected,e)&&selected.en>=selected.weapon.en)tileEl(e.x,e.y)?.classList.add("target");
@@ -1409,28 +2263,28 @@ function render(){
  $("turnLabel").textContent=`第 ${turn} 回合`+(phase==="enemy"?"・敵方":"");
  const core=units.find(u=>u.core);
  $("unitInfo").textContent=selected
-  ?`${selected.name} HP ${selected.hp}/${selected.maxHp} EN ${selected.en} 氣力 ${selected.morale}`
+  ?`${selected.name} HP ${selected.hp}/${selected.maxHp} EN ${selected.en} 氣力 ${selected.morale}${selected.side==="ally"?` SP ${selected.sp}`:""}`
   :`鋼球 HP ${core.hp}/${core.maxHp}・SP ${core.sp}・氣力 ${core.morale}`;
  updateCmd();
 }
 function setMsg(s){$("msg").textContent=s;}
 function updateCmd(){
- const core=units.find(u=>u.core);
- const can=phase==="player"&&!busy&&selected===core&&!core.acted;
- $("spHit").disabled=!can||core.sp<10||spirit.hit;
- $("spHot").disabled=!can||core.sp<15||spirit.hot;
- $("spDodge").disabled=!can||core.sp<10||spirit.dodge;
- $("spHit").classList.toggle("armed",spirit.hit);
- $("spHot").classList.toggle("armed",spirit.hot);
- $("spDodge").classList.toggle("armed",spirit.dodge);
- for(const [id,key] of [["spFocus","focus"],["spIron","iron"],["spAccel","accel"]]){
-  const d=SPIRIT_DEFS.find(x=>x.key===key),un=spiritUnlocked(d);
-  $(id).textContent=un?`${d.icon} ${d.name} ${d.cost}`:`???? Lv${d.lv}`;
-  $(id).disabled=!can||!un||core.sp<d.cost||spirit[key]||(key==="accel"&&core.moved);
-  $(id).classList.toggle("armed",spirit[key]);
- }
+ /* v5.4：精神按鈕依「選到單位的駕駛員」動態生成（各人一組、SP 各自獨立）；
+    未選到我方單位時顯示禾芯組但全鎖定（版面穩定）。 */
+ const u=(selected&&selected.side==="ally"&&selected.pilotRef)?selected:null;
+ const set=spiritSetFor(u?u.pilotId:"core");
+ const row=$("spiritBtns");
+ row.innerHTML=set.map(d=>{
+  const un=!!u&&spiritUnlockedFor(u.pilotRef,d);
+  const active=!!(u&&u.buffs&&u.buffs[d.key]);
+  const dis=!(phase==="player"&&!busy)||!u||u.acted||!un||u.sp<d.cost||active||(d.key==="accel"&&u.moved)||(d.key==="snipe"&&u.weapon.kind!=="beam");
+  return `<button data-spirit="${d.key}"${dis?" disabled":""}${active?' class="armed"':""}>${un?`${d.icon} ${d.name} ${d.cost}`:`???? Lv${d.lv}`}</button>`;
+ }).join("");
+ row.querySelectorAll("[data-spirit]").forEach(b=>b.onclick=()=>useSpirit(b.dataset.spirit));
+ $("undoBtn").disabled=!(phase==="player"&&!busy&&selected&&selected.side==="ally"&&selected.moved&&!selected.acted&&selected.preMove); /* v5.5 悔棋：僅「已移動・未攻擊・有快照」時可用 */
  $("waitBtn").disabled=!(phase==="player"&&!busy&&selected);
  $("endTurnBtn").disabled=!(phase==="player"&&!busy);
+ $("retreatBtn").disabled=!(phase==="player"&&!busy); /* v5.3.1：分鏡/敵方回合中鎖定 */
 }
 function onTile(x,y){
  if(phase!=="player"||busy||Date.now()<inputLockUntil)return;
@@ -1440,7 +2294,7 @@ function onTile(x,y){
   if(selected&&selected!==u&&selected.moved&&!selected.acted){setMsg(`${selected.name} 已移動，先攻擊或待機。`);return;}
   if(u.acted){setMsg(`${u.name} 本回合已行動。`);selected=null;render();return;}
   selected=u;
-  setMsg(u.core?"禾芯：「我來了！點藍格移動，或直接點紅框敵人。」":`${u.pilotName}：「${u.name}，待命。點藍格移動，或點紅框敵人。」`);
+  setMsg(u.pilotId==="core"?"禾芯：「我來了！點藍格移動，或直接點紅框敵人。」":`${u.pilotName}：「${u.mechName}，待命。點藍格移動，或點紅框敵人。」`);
   render();return;
  }
  if(!selected)return;
@@ -1452,11 +2306,31 @@ function onTile(x,y){
   return;
  }
  if(!selected.moved&&Math.abs(x-selected.x)+Math.abs(y-selected.y)<=effMove(selected)&&!u){
-  selected.x=x;selected.y=y;selected.moved=true;render();
+  selected.preMove={x:selected.x,y:selected.y}; /* v5.5 悔棋：先存移動前位置快照 */
+  selected.x=x;selected.y=y;selected.moved=true;const sc0=progress.s1Collected.length;s1AfterMove(selected);
+  if(progress.s1Collected.length>sc0){selected.preMove=null;return;} /* 教學關回收已即時存檔、不可退回（回收不逆轉）；訊息/渲染由回收流程接手 */
+  render();
   const t=units.filter(e=>e.side==="enemy"&&e.hp>0&&inRange(selected,e));
-  setMsg(t.length?"移動完成。點紅框敵人攻擊，或按待機。":"移動完成。射程內沒有敵人，按待機。");
+  setMsg(t.length?"移動完成。點紅框敵人攻擊，或按「↩ 退回」悔棋。":"移動完成。射程內沒有敵人，按待機，或按「↩ 退回」悔棋。");
+  return;
  }
+ /* v5.5 悔棋：已移動・待選行動時，點任何非合法格（角落/空白/超射程空地）＝退回移動前。
+    與既有行為的優先關係：點其他我方單位（上方已 return 並提示）、點敵人（上方已 return：射程內開預測/射程外提示）
+    都不觸發退回；預測開著時點空白格會先關預測並直接退回（退回優先於取消選取）。 */
+ if(selected.side==="ally"&&selected.moved&&!selected.acted&&selected.preMove)undoMove();
 }
+/* v5.5 悔棋退回：回到移動前位置與狀態（moved 還原、可重新移動或直接攻擊）。
+   精神規則：本回合已消耗的精神不退還——SP 不返還，已施放的效果旗標保留
+   （加速等回合制 buff 照常生效至回合結束，退回後重新移動仍享其效果；不清除以免白扣 SP）。 */
+function undoMove(){
+ const u=selected;
+ if(!u||u.side!=="ally"||!u.moved||u.acted||!u.preMove||phase!=="player"||busy)return;
+ u.x=u.preMove.x;u.y=u.preMove.y;u.moved=false;u.preMove=null;
+ hideForecast();
+ setMsg(`${u.name} 退回移動前位置。重新點藍格移動，或直接點紅框敵人攻擊。`);
+ render();
+}
+$("undoBtn").onclick=()=>{if(busy||phase!=="player"||Date.now()<inputLockUntil)return;undoMove();};
 function terrainBonus(u){
  const t=TERRAIN[u.x+","+u.y];
  return {evade:t==="forest"?12:0,armor:t==="building"?6:0};
@@ -1468,10 +2342,11 @@ function forecast(atk,def,isCounter,opts={}){
     預測與結算共用此公式；必中/閃身在下方覆寫，優先序不變。 */
  const focusBonus=(opts.focusOverride??(def.attackedCount||0))*10;
  let hit=78+atk.st.hit+atk.weapon.hit+atk.hitAdj-def.st.evade-tb.evade+focusBonus;
- if(!opts.noSpirit&&atk.core&&spirit.focus)hit+=30; /* 集中：命中+30 */
- if(!opts.noSpirit&&def.core&&spirit.focus)hit-=30; /* 集中：迴避+30 */
- if(!opts.noSpirit&&atk.core&&spirit.hit)hit=100;
- if(!opts.noSpirit&&def.core&&spirit.dodge)hit=Math.min(hit,8);
+ if(!opts.noSpirit&&atk.buffs&&atk.buffs.focus)hit+=30; /* 集中：命中+30 */
+ if(!opts.noSpirit&&atk.buffs&&atk.buffs.snipe&&atk.weapon.kind==="beam")hit+=30; /* 狙擊：射擊命中+30（僅射擊武器，v5.4） */
+ if(!opts.noSpirit&&def.buffs&&def.buffs.focus)hit-=30; /* 集中：迴避+30 */
+ if(!opts.noSpirit&&atk.buffs&&atk.buffs.hit)hit=100;
+ if(!opts.noSpirit&&def.buffs&&def.buffs.dodge)hit=Math.min(hit,8);
  hit=Math.max(5,Math.min(100,hit));
  /* 駕駛員格鬥/射擊：依武器 kind（melee=近戰、beam=射擊）每點傷害+0.5%，套攻方駕駛員（禾芯/隊友同公式） */
  const pilotAtkMul=atk.pilotRef?1+(atk.weapon.kind==="melee"?atk.pilotRef.stats.melee:atk.pilotRef.stats.shoot)*0.005:1;
@@ -1479,15 +2354,21 @@ function forecast(atk,def,isCounter,opts={}){
  if(pilotAtkMul!==1)dmg=Math.max(4,Math.round(dmg*pilotAtkMul)); /* 格鬥/射擊加成套最終傷害，比例精確 */
  if(def.st.armorCut)dmg=Math.max(4,Math.round(dmg*(1-def.st.armorCut))); /* 裝甲改造減傷，預測=結算共用 */
  if(def.st.pilotDefCut)dmg=Math.max(4,Math.round(dmg*(1-def.st.pilotDefCut))); /* 駕駛員防禦減傷，下限4 */
- if(!opts.noSpirit&&atk.core&&spirit.hot)dmg=Math.round(dmg*1.8);
- if(!opts.noSpirit&&def.core&&spirit.iron)dmg=Math.max(1,Math.round(dmg/4)); /* 鐵壁：受傷1/4 */
+ if(def.st.dmgCut&&!(atk.buffs&&atk.buffs.direct))dmg=Math.max(4,Math.round(dmg*(1-def.st.dmgCut))); /* 配件減傷（聖光披風 v5.2）；直擊無視減傷（v5.4），預測=結算共用 */
+ /* v6.0 試煉套裝適性護盾：守方為試煉 Boss 時，攻方未穿對應套裝四件全套→傷害只剩 10%（下限1）。
+    乘法階段套用，與熱血/魂/鐵壁/反擊等乘數可交換，預測=結算逐值一致；隨從（非 trialBoss）不受影響。 */
+ const shield=trialShieldInfo(atk,def);
+ if(shield&&!shield.match)dmg=Math.max(1,Math.round(dmg*0.1));
+ if(!opts.noSpirit&&atk.buffs&&atk.buffs.soul)dmg=Math.round(dmg*2.5); /* 魂：下一次攻擊傷害2.5倍（與熱血互斥，v5.4） */
+ else if(!opts.noSpirit&&atk.buffs&&atk.buffs.hot)dmg=Math.round(dmg*1.8); /* 熱血：傷害1.8倍 */
+ if(!opts.noSpirit&&def.buffs&&def.buffs.iron)dmg=Math.max(1,Math.round(dmg/4)); /* 鐵壁：受傷1/4 */
  if(isCounter)dmg=Math.max(4,Math.round(dmg*0.7)); /* 反擊實際傷害 70% */
  /* 反擊預測與結算同條件：守方在射程內且 EN 足夠（miss 或低傷存活都會反擊；
     命中擊墜則不反擊）。舊版用 def.hp>dmg 判斷、又不看 EN，預測與實際不一致。 */
  const counter=(!isCounter&&inRange(def,atk)&&def.en>=def.weapon.en)?forecast(def,atk,true).dmg:0;
  /* 反擊命中我方時援防預估（轉移減半），預測=結算同規則 */
- const counterGuard=(counter&&atk.side==="ally")?supportDefender(atk):null;
- return {hit,dmg,counter,focusBonus,counterGuard,counterGuardDmg:counterGuard?Math.max(1,Math.round(counter/2)):0};
+ const counterGuard=(counter&&atk.side==="ally")?resolveGuard(def,atk):null; /* v5.4：與結算共用 resolveGuard（此處攻擊者=反擊方 def、守方=atk），宣告攻擊當下站位判定 */
+ return {hit,dmg,counter,focusBonus,counterGuard,counterGuardDmg:counterGuard?Math.max(1,Math.round(counter/2)):0,shield}; /* shield（v6.0）：試煉護盾資訊 {match,setName} 或 null */
 }
 function forecastSide(u,role,hit,dmg,afterHp){
  const hpPct=Math.max(0,Math.min(100,u.hp/u.maxHp*100)),enPct=u.maxEn?Math.max(0,Math.min(100,u.en/u.maxEn*100)):0;
@@ -1522,14 +2403,15 @@ function showForecast(atk,def){
  /* 小字註記：保留舊預測全部資訊（集火/裝甲改造/HP變化/援護數值）＋地形/精神/武器改造 */
  const tb=terrainBonus(def),terr=TERRAIN[def.x+","+def.y];
  const spiritNotes=[];
- if(atk.core||def.core){if(spirit.hit)spiritNotes.push("必中");if(spirit.hot)spiritNotes.push("熱血");if(spirit.dodge)spiritNotes.push("閃身");if(spirit.focus)spiritNotes.push("集中");if(spirit.iron)spiritNotes.push("鐵壁");}
+ for(const u of [atk,def])if(u.buffs)for(const k of ["hit","hot","soul","dodge","focus","iron","snipe","direct","lucky"])if(u.buffs[k]&&!spiritNotes.includes(SPIRIT_NAME[k]))spiritNotes.push(SPIRIT_NAME[k]); /* v5.4：雙方 buffs 精神註記 */
  $("forecastText").innerHTML=
   `<b>${atk.name}</b>（攻）→ <b>${def.name}</b>（守）：命中 ${Math.round(f.hit*10)/10}%${f.focusBonus?`（集中火力+${f.focusBonus}%・已被攻擊${def.attackedCount}次）`:""}・傷害約 ${f.dmg}${def.st.armorCut?`（裝甲改造-${Math.round(def.st.armorCut*100)}%）`:""}（守方HP ${def.hp}→約${Math.max(0,def.hp-f.dmg)}）`+
   (f.counter?(f.counterGuard?`・反擊命中 ${Math.round(cf.hit*10)/10}%・約 ${f.counter}，${f.counterGuard.name} 援防擋刀（轉移約 ${f.counterGuardDmg}）`:`・反擊命中 ${Math.round(cf.hit*10)/10}%・約 ${f.counter}（攻方HP ${atk.hp}→約${Math.max(0,atk.hp-f.counter)}）`):"・無反擊")+
   (sf?`<br>🛡️ 援攻：${sf.sup.name} 追擊（命中 ${Math.round(sf.hit*10)/10}%・傷害約 ${sf.dmg}，主攻未擊墜時）`:"")+
   `<br>地形：${terr==="forest"?"🌲森林（守方迴避+12）":terr==="building"?"🏢建築（守方裝甲+6）":"平地（無加成）"}`+
   (spiritNotes.length?`・精神：${spiritNotes.join("／")}`:"")+
-  (atk.upgRef&&atk.upgRef.weapon?`・武器改造 ${atk.upgRef.weapon}/5（威力+${atk.upgRef.weapon*4}${weaponFull(atk.upgRef)?"・射程+1":""}）`:"")+
+  (f.shield?`<br>${f.shield.match?`🛡️ 套裝適性：${f.shield.setName}全套——全額傷害`:`🛡️ 適性不符：傷害 10%（需穿著 ${f.shield.setName} 四件全套）`}`:"")+ /* v6.0：試煉護盾明示 */
+  (atk.upgRef&&atk.upgRef.weapon?`・武器改造 ${atk.upgRef.weapon}/${upgMax(atk.id)}（威力+${atk.upgRef.weapon*4}${weaponFull(atk.upgRef)?"・射程+1":""}）`:"")+
   (hasFunnel(atk)?`<br>🛰️ 浮游砲多段：主武器約 ${Math.max(1,Math.round(f.dmg*.7))}（70%）＋浮游砲 4 段各約 ${Math.max(1,Math.round(f.dmg*.075))}（7.5%），各段獨立命中判定（同命中率），主武器 MISS 浮游段仍判定；總量不變。`:"")+
   (f.counter&&hasFunnel(def)?`<br>🛰️ 反擊含浮游砲多段：主武器約 ${Math.max(1,Math.round(f.counter*.7))}＋4 段各約 ${Math.max(1,Math.round(f.counter*.075))}，各段獨立判定。`:"");
  $("forecast").classList.add("on");
@@ -1563,7 +2445,7 @@ function cutShow(u,sidePos,line,banner,hpShow){
  const mech=$("cutMech");
  mech.style.transition="none"; /* 硬切：禁止攻方衝鋒 transform 過渡到守方，免滑入閃爍 */
  mech.className=sidePos;
- mech.innerHTML=mechSVG(u.cfg,sidePos==="right"); /* 右側我方面向左 */
+ mech.innerHTML=mechSVG(u.cfg,sidePos==="right",!!(u.core&&!coreFormDone()),u.side==="ally"&&isEvolved(u.id)); /* 右側我方面向左；核芯未完成型態維持鋼球（v5.0.1）；二型金飾（v6.0） */
  $("cutName").textContent=u.name;
  $("cutHpNum").textContent=`HP ${hpShow??u.hp}/${u.maxHp}`;
  $("cutLine").textContent=line||"";
@@ -1592,9 +2474,25 @@ async function playCutin(atk,def,result,keepOpen){
  $("cutin").classList.add("on");
  const atkPos=atk.side==="ally"?"right":"left"; /* 我方右、敵方左 */
  $("cutBoth").textContent=`攻 ${atk.name} HP ${atk.hp}/${atk.maxHp}　守 ${def.name} HP ${def.hp}/${def.maxHp}`;
- const line=result.funnel?"禾芯：「浮游砲，齊射！」":(atk.side==="ally"?pilotDef(atk.id).line:(atk.boss?"格蘭將軍：「碾碎他們！」":`${atk.name}，攻擊！`));
+ const line=result.funnel?`${atk.pilotName}：「浮游砲，齊射！」`:(atk.side==="ally"?pilotDef(atk.pilotId).line:(atk.boss?"格蘭將軍：「碾碎他們！」":`${atk.name}，攻擊！`)); /* 台詞跟駕駛員走（v4.5）；浮游砲無專屬台詞者用通用句 */
  cutShow(atk,atkPos,line,result.funnel?atk.weapon.name+"＋浮游砲":atk.weapon.name);
  await cutWait(ACTING.atkHoldMs); /* 攻方 solo 停留看得清（我方在右） */
+ if(isHeavyBeam(atk)){ /* v4.6 主砲蓄力段：收縮環向核心收＋白芯先細後脹＋電弧抖動，發射前專段（ACTING.chargeHeavyMs） */
+  const fxC=$("cutFx"),sRC=$("cutStage").getBoundingClientRect(),mRC=$("cutMech").getBoundingClientRect();
+  const ccx=(mRC.left+mRC.width/2-sRC.left)/sRC.width*100,ccy=(mRC.top+mRC.height/2-sRC.top)/sRC.height*100; /* 錨點=攻方核心（量測 bbox，同守方特效錨點邏輯） */
+  for(let i=0;i<ACTING.chargeRingCount;i++){const r=document.createElement("div");r.className="charge-ring go";
+   const r0=ACTING.chargeRingR0-i*ACTING.chargeRingStep;r.style.width=r0+"px";r.style.height=r0+"px";
+   r.style.left=ccx+"%";r.style.top=ccy+"%";
+   r.style.animationDelay=(i*ACTING.chargeRingGapMs)+"ms";
+   r.style.animationDuration=(ACTING.chargeHeavyMs-i*ACTING.chargeRingGapMs)+"ms";fxC.appendChild(r);}
+  const orb=document.createElement("div");orb.className="charge-core";
+  orb.style.left=ccx+"%";orb.style.top=ccy+"%";orb.style.animationDuration=ACTING.chargeHeavyMs+"ms";fxC.appendChild(orb);
+  const arcOff=[[-46,-30,-24],[38,-38,32],[-8,40,168]]; /* 電弧折線：核心三側小幅抖動（--ar 旋轉角） */
+  arcOff.forEach((o,i)=>{const a=document.createElement("div");a.className="charge-arc";
+   a.style.left=`calc(${ccx}% + ${o[0]}px)`;a.style.top=`calc(${ccy}% + ${o[1]}px)`;a.style.setProperty("--ar",o[2]+"deg");
+   a.style.animationDelay=(i*70)+"ms";fxC.appendChild(a);});
+  await cutWait(ACTING.chargeHeavyMs); /* 蓄力段（跳過可中斷，cutWait 輪詢 skipCut） */
+ }
  if(result.funnel){ /* 4 單元飛出散開、依序射三層光束（主角在右、朝左射出畫面） */
   $("cutMech").classList.add("funnel-out");
   const fx0=$("cutFx");
@@ -1767,7 +2665,7 @@ async function resolveAttack(atk,def,isCounter,seq,opts={}){ /* opts.support=援
   const hit=funnel?(mainHit||funnelSegs.some(sg=>sg.hit)):mainHit;
   const preHp=def.hp;
   /* 援防：命中我方時相鄰隊友擋刀，傷害轉移且減半（每回合1次，命中才消耗） */
-  const guard=(hit&&def.side==="ally")?supportDefender(def):null;
+  const guard=hit?resolveGuard(atk,def):null; /* v5.4：與 forecast 共用 resolveGuard，宣告攻擊當下站位判定（直擊可穿透） */
   const guardDmg=guard?Math.max(1,Math.round(dmg/2)):0;
   if(guard)guard.supportDef--;
   const result={hit,crit,dmg:guard?guardDmg:dmg,preHp,applied:false,guard,funnel,mainHit,mainDmg,funnelSegs,
@@ -1776,8 +2674,8 @@ async function resolveAttack(atk,def,isCounter,seq,opts={}){ /* opts.support=援
   const supportPossible=!isCounter&&!opts.support&&atk.side==="ally"&&def.side==="enemy"&&!!supportAttacker(atk,def);
   await playCutin(atk,def,result,counterPossible||supportPossible); /* 可能反擊就保持分鏡開啟，免地圖閃現 */
   if(!result.applied){result.applied=true;result.apply();} /* 動畫關閉時在此扣 */
-  if(atk.core&&!opts.support){spirit.hit=false;spirit.hot=false;}
-  if(def.core)spirit.dodge=false;
+  if(!opts.support&&atk.buffs){atk.buffs.hit=false;atk.buffs.hot=false;atk.buffs.soul=false;} /* 攻擊型精神消耗（v5.4：跟單位/駕駛員走；援攻不消耗） */
+  if(def.buffs)def.buffs.dodge=false; /* 閃身：被攻擊後消耗 */
   /* 分鏡已顯示傷害/MISS 數字；地圖浮字只在動畫關閉時補，避免看起來打兩次 */
   const animOn=animEnabled;
   const segFloats=funnel?[{text:mainHit?(crit?"CRIT -":"-")+mainDmg:"MISS",cls:mainHit?(crit?"crit":""):"miss"}]
@@ -1806,17 +2704,20 @@ async function resolveAttack(atk,def,isCounter,seq,opts={}){ /* opts.support=援
     setMsg(def.core?`鋼球被擊墜了……HP ${preHp}→0。`:`${def.name} 被擊墜！HP ${preHp}→0。${atk.name} 氣力 ${atk.morale}。`);
     render();closeCutin(); /* 擊墜無反擊，關閉分鏡 */
     if(def.side==="enemy"){ /* 資金即時入帳：戰敗/撤退也保留 */
-     const gain=def.boss?3000:800;funds+=gain;battleIncome+=gain;
+     const tid=def.name.replace(/・[甲乙丙丁戊]$/,"");progress.defeated[tid]=(progress.defeated[tid]|0)+1; /* v6.2 圖鑑：擊墜計數（模板名，甲乙併計）；v6.3：t4 小兵增至甲乙丙丁戊五台，併計範圍同步擴充 */
+     let gain=curStage==="s5"?abyssReward(def.boss?3000:800,curAbyssLayer):(def.boss?3000:800); /* v5.3：深淵擊墜獎金 ×(1+0.05×(層-1)) 取整 */
+     if(atk.buffs&&atk.buffs.lucky)gain*=2; /* 幸運：本回合擊墜資金×2（v5.4） */
+     funds+=gain;battleIncome+=gain;
      let expMsg="";
      if(atk.pilotRef){ /* 擊墜經驗/擊墜數歸擊墜者駕駛員（援攻歸援攻者、反擊亦同），即時入帳、戰敗保留 */
-      if(atk.core)kills++;else atk.pilotRef.kills++;
+      if(atk.pilotId==="core")kills++;else atk.pilotRef.kills++; /* 擊墜數歸駕駛員（v4.5） */
       const xp=def.boss?80:30,ups=gainPilotExp(xp,atk.pilotRef),ps=atk.pilotRef;
       expMsg=` ${atk.pilotName} 經驗 +${xp}（Lv ${ps.lv}・EXP ${ps.exp}/${pilotNeed(ps.lv)}）`+(ups?` 🎉 ${atk.pilotName}升級！Lv ${ps.lv}，BP +${ups*10}（可用 ${ps.bp}），回格納庫駕駛員頁分配。`:"");
      }
      saveLocal();
      setMsg(`${def.name} 被擊墜！資金 +${gain.toLocaleString()}（總資金 ${funds.toLocaleString()}）。${expMsg}`);
     }
-    if(def.boss)await claimCopy(); /* 複製領取暫停戰鬥，之後戰敗也保留 */
+    if(def.boss&&curStage==="s5"&&!curAbyssReview)await claimCopy(); /* 複製領取暫停戰鬥，之後戰敗也保留；v5.3.2：回顧戰不觸發（無新部件）；v6.0：只限深淵指揮官，試煉 Boss 不觸發複製 */
     return;
    }
    def.morale=Math.min(150,def.morale+1);
@@ -1854,19 +2755,47 @@ $("waitBtn").onclick=()=>{
  if(units.filter(u=>u.side==="ally"&&u.hp>0).every(u=>u.acted))enemyPhase();
 };
 $("endTurnBtn").onclick=()=>{if(!busy&&phase==="player"&&Date.now()>=inputLockUntil){selected=null;hideForecast();enemyPhase();}};
-function useSpirit(kind,cost,line){
- const core=units.find(u=>u.core);
- const def=SPIRIT_DEFS.find(d=>d.key===kind);
- if(selected!==core||core.sp<cost||spirit[kind]||(def&&!spiritUnlocked(def)))return;
- if(kind==="accel"&&core.moved)return; /* 已移動不能加速 */
- core.sp-=cost;spirit[kind]=true;setMsg("精神指令！"+line);render();
+/* ================= v5.3.1 戰場撤退（Space 版有、HTML 版補上） =================
+   撤退＝主動結束戰鬥回整備：資金/擊墜/經驗皆即時入帳故全保留，已領取的複製部件
+   與 s1 已回收部件也已存檔保留；不算通關（無掉落、cleared 不動）、深淵層數不變，
+   勝敗紀錄不計敗場（record.win/lose 都不動）。分鏡/動畫進行中 busy 鎖定不可按。 */
+$("retreatBtn").onclick=()=>{
+ if(busy||phase!=="player"||Date.now()<inputLockUntil)return;
+ showOverlay("🏳️","確認撤退？","撤退後：本場已得的資金、擊墜、經驗與已領取的複製部件／已回收部件都會保留；但不算通關、沒有通關掉落，深淵層數不變，勝敗紀錄不計敗場。",
+  "確認撤退","取消",()=>{hideOverlay();doRetreat();},
+  ()=>{hideOverlay();});
+};
+function doRetreat(){
+ if(phase==="over")return; /* 冪等 */
+ phase="over";busy=false;selected=null;hideForecast();
+ saveLocal(); /* 入帳皆即時制，撤退只需存檔，不走任何通關/敗北結算 */
+ showOverlay("🏳️","撤退",`部隊已安全撤離。本場收入 💰${battleIncome.toLocaleString()}、經驗 +${battleExp}${battleLvUps?`（升級 ${battleLvUps} 次）`:""} 已入帳保留（總資金 ${funds.toLocaleString()}）。${curStage==="s5"?`深淵停留在第 ${progress.abyssLayer} 層，`:""}不算通關、無掉落，勝敗紀錄不計敗場。`,
+  "回格納庫","再打一場",()=>{hideOverlay();toHangar();},
+  ()=>{hideOverlay();startBattle(curStage);});
+ render();
 }
-$("spHit").onclick=()=>useSpirit("hit",10,"禾芯：「這一下，絕對命中！」");
-$("spHot").onclick=()=>useSpirit("hot",15,"禾芯：「燃燒吧，我的鋼球之魂！」");
-$("spDodge").onclick=()=>useSpirit("dodge",10,"禾芯：「看得到，躲得掉！」");
-$("spFocus").onclick=()=>useSpirit("focus",15,"禾芯：「集中精神，全部看穿！」命中迴避+30。");
-$("spIron").onclick=()=>useSpirit("iron",20,"禾芯：「鐵壁展開，撐住這一回合！」受傷1/4。");
-$("spAccel").onclick=()=>useSpirit("accel",10,"禾芯：「推進器全開！」移動+3。");
+/* ================= 精神指令使用（v5.4 全員化） =================
+   選到的單位以其駕駛員的精神組與 SP 施放：SP 扣該單位、效果套該單位 buffs（跟人走）。
+   根性＝即時回復 30% 最大 HP；氣合＝即時氣力+10；魂與熱血互斥（後開者覆蓋）；
+   狙擊限射擊武器；加速已移動不可開。 */
+function useSpirit(kind){
+ const u=selected;
+ if(!u||u.side!=="ally"||!u.pilotRef||phase!=="player"||busy||u.acted)return;
+ const def=spiritSetFor(u.pilotId).find(d=>d.key===kind);
+ if(!def||!spiritUnlockedFor(u.pilotRef,def)||u.sp<def.cost)return;
+ if(kind==="accel"&&u.moved)return; /* 已移動不能加速 */
+ if(kind==="snipe"&&u.weapon.kind!=="beam")return; /* 狙擊僅射擊武器 */
+ u.sp-=def.cost;
+ if(kind==="guts"){const heal=Math.floor(u.maxHp*0.3);u.hp=Math.min(u.maxHp,u.hp+heal);floatTxt(u,"+"+heal,"heal");
+  setMsg(`精神指令！${u.pilotName}：${def.line}回復 ${heal} HP（${u.hp}/${u.maxHp}）。`);}
+ else if(kind==="kiai"){u.morale=Math.min(150,u.morale+10);
+  setMsg(`精神指令！${u.pilotName}：${def.line}氣力 ${u.morale}。`);}
+ else{if(kind==="soul")u.buffs.hot=false; /* 魂⇔熱血互斥：後開者覆蓋 */
+  if(kind==="hot")u.buffs.soul=false;
+  u.buffs[kind]=true;
+  setMsg(`精神指令！${u.pilotName}：${def.line}（${def.eff}）`);}
+ render();
+}
 
 /* ================= 敵方回合（不集火最低血量） =================
    防重入：enemyPhase 被二次呼叫（攻擊完成+待機/結束回合連點、事件重入）時，
@@ -1916,12 +2845,12 @@ async function enemyPhaseInner(){
  turn++;phase="player";busy=false;skipCut=false;
  for(const u of units){
   if(u.hp<=0)continue;
-  u.acted=false;u.moved=false;u.countered=false;u.attackedCount=0;u.supportAtk=1;u.supportDef=1; /* 新回合：閃避衰減/援護次數重置 */
+  u.acted=false;u.moved=false;u.preMove=null;u.countered=false;u.attackedCount=0;u.supportAtk=1;u.supportDef=1; /* 新回合：閃避衰減/援護次數重置；悔棋快照一併清除（v5.5） */
   u.en=Math.min(u.maxEn,u.en+12);
   if(u.st.regen&&u.hp<u.maxHp){u.hp=Math.min(u.maxHp,u.hp+u.st.regen);floatTxt(u,"+"+u.st.regen,"heal");}
-  if(u.core)u.sp=Math.min(u.st.sp+20,u.sp+5);
+  if(u.side==="ally")u.sp=Math.min(u.st.sp+20,u.sp+5); /* SP 每回合回復+5（v5.4：全員各自獨立） */
  }
- spirit.focus=false;spirit.iron=false;spirit.accel=false; /* 一回合精神指令到期 */
+ for(const u of units)if(u.buffs)for(const k of ["focus","iron","accel","snipe","direct","lucky"])u.buffs[k]=false; /* 一回合精神指令到期（v5.4：逐單位 buffs） */
  render();
  setMsg(`第 ${turn} 回合。禾芯：「EN 回復了，繼續進攻！」`);
 }
@@ -1932,8 +2861,115 @@ function checkEnd(){
  if(core.hp<=0){
   phase="over";busy=false;record.lose++;saveLocal();
   showOverlay("💥","敗北",`小鋼球被擊墜了……但複製到的部位都還在。本場收入 💰${battleIncome.toLocaleString()}、經驗 +${battleExp}${battleLvUps?`（升級 ${battleLvUps} 次）`:""} 已入帳（總資金 ${funds.toLocaleString()}）。換個混搭，再挑戰一次！`,
-   "再打一場","回格納庫",()=>{hideOverlay();startBattle();},
+   "再打一場","回格納庫",()=>{hideOverlay();startBattle(curStage);},
    ()=>{hideOverlay();toHangar();});
+  render();return true;
+ }
+ if(curStage==="s1"){ /* 教學關結算：回收階段無敵人不誤判勝利；敵人出現後全滅才通關 */
+  if(s1Phase!=="fight"||enemiesAlive)return false;
+  phase="over";busy=false;record.win++;
+  if(!record.best||turn<record.best)record.best=turn;
+  const firstClear=!progress.cleared.s1;
+  progress.cleared.s1=true;
+  if(!progress.bestTurns.s1||turn<progress.bestTurns.s1)progress.bestTurns.s1=turn;
+  saveLocal();
+  render();
+  playStory(S1_OUTRO).then(()=>{ /* 尾聲劇情後才結算畫面 */
+   showOverlay("🏆","第 1 關通關！",`第 ${turn} 回合擊墜弱化小兵！${firstClear?"禾芯回收了真實系部件與狙擊步槍；雷達偵測到超級系與高速系訊號——第 2、3 關即將開放。":""}本場收入 💰${battleIncome.toLocaleString()}、經驗 +${battleExp}（總資金 ${funds.toLocaleString()}）。`,
+    "回格納庫","再打一場",()=>{hideOverlay();toHangar();},
+    ()=>{hideOverlay();startBattle("s1");});
+  });
+  return true;
+ }
+ if((curStage==="s2"||curStage==="s3"||curStage==="s4")&&!enemiesAlive){ /* v5.1/v5.2：首通加入隊友＋通關掉落（保底不重複） */
+  phase="over";busy=false;record.win++;
+  if(!record.best||turn<record.best)record.best=turn;
+  const stDef=STAGES.find(s=>s.id===curStage);
+  const firstClear=!progress.cleared[curStage];
+  progress.cleared[curStage]=true;
+  if(!progress.bestTurns[curStage]||turn<progress.bestTurns[curStage])progress.bestTurns[curStage]=turn;
+  const joinId=STAGE_JOIN[curStage];
+  let joinedNow=false;
+  if(joinId&&!progress.joinedAllies.includes(joinId)){progress.joinedAllies.push(joinId);joinedNow=true;} /* 首通加入（祖父檔已加入→不重複） */
+  const drop=stageDrop(curStage); /* 掉落入 ownedParts／池收齊轉資金，即存檔 */
+  saveLocal();
+  render();
+  const dropTxt=drop?(drop.isNew?`🎁 掉落：${partNameById(drop.id)}（NEW！）`:`🎁 掉落池已收齊：已收集・轉資金 +500`):"";
+  const finish=()=>{
+   showOverlay("🏆",`第 ${stDef.no} 關通關！`,`第 ${turn} 回合全滅敵軍！${joinedNow?`${pilotDef(joinId).name} 加入隊伍！`:""}${dropTxt}本場收入 💰${battleIncome.toLocaleString()}、經驗 +${battleExp}${battleLvUps?`（升級 ${battleLvUps} 次）`:""}（總資金 ${funds.toLocaleString()}）。`,
+    "回格納庫","再打一場",()=>{hideOverlay();toHangar();},
+    ()=>{hideOverlay();startBattle(curStage);});
+  };
+  if(firstClear||curStoryMode)playStory(curStage==="s2"?S2_OUTRO:curStage==="s3"?S3_OUTRO:S4_OUTRO).then(finish); /* 首通尾聲（含加入台詞）後才結算；v5.5 劇情模式強制重播尾聲 */
+  else finish();
+  return true;
+ }
+ if(TRIALS[curStage]&&!enemiesAlive){ /* v6.0 試煉通關：首通→對應機體二型進化（永久旗標）；尾聲劇情（含進化覺醒）後結算 */
+  phase="over";busy=false;record.win++;
+  if(!record.best||turn<record.best)record.best=turn;
+  const stDef=STAGES.find(s=>s.id===curStage);
+  const firstClear=!progress.cleared[curStage];
+  progress.cleared[curStage]=true;
+  if(!progress.bestTurns[curStage]||turn<progress.bestTurns[curStage])progress.bestTurns[curStage]=turn;
+  const evoMech=TRIAL_EVO[curStage];
+  let evolvedNow=false;
+  if(firstClear&&!progress.evolved.includes(evoMech)){progress.evolved.push(evoMech);evolvedNow=true;} /* 首通進化（已進化不重複） */
+  saveLocal();
+  render();
+  const allTrials=progress.cleared.t1&&progress.cleared.t2&&progress.cleared.t3&&progress.cleared.t4;
+  const finish=()=>{
+   showOverlay("🏆",`第 ${stDef.no} 關通關！`,`第 ${turn} 回合擊破 ${TRIALS[curStage].bossName}！${evolvedNow?`⚜️ ${mechName(evoMech)} 二型進化完成——全性能 +15%！`:""}本場收入 💰${battleIncome.toLocaleString()}、經驗 +${battleExp}${battleLvUps?`（升級 ${battleLvUps} 次）`:""}（總資金 ${funds.toLocaleString()}）。${allTrials?"🌀 四試煉全數突破——關卡列表深處，「時空終焉」的預告亮起了。":""}`,
+    "回格納庫","再打一場",()=>{hideOverlay();toHangar();},
+    ()=>{hideOverlay();startBattle(curStage);});
+  };
+  if(firstClear||curStoryMode)playStory(TRIAL_STORY[curStage].outro).then(finish); /* 首通尾聲（守衛認可＋進化覺醒）；劇情模式強制重播 */
+  else finish();
+  return true;
+ }
+ if(curStage==="s6"&&!enemiesAlive){ /* v6.1 時空終焉通關：首通打破循環（尾聲劇情）＋掉終焉套（保底不重複）；重打殘響尾聲 */
+  phase="over";busy=false;record.win++;
+  if(!record.best||turn<record.best)record.best=turn;
+  const stDef=STAGES.find(s=>s.id===curStage);
+  const firstClear=!progress.cleared.s6;
+  progress.cleared.s6=true;
+  if(!progress.bestTurns.s6||turn<progress.bestTurns.s6)progress.bestTurns.s6=turn;
+  const drop=stageDrop("s6"); /* 終焉套掉落入 ownedParts／池收齊轉 +1000 資金 */
+  saveLocal();
+  render();
+  const dropTxt=drop?(drop.isNew?`🎁 掉落：${partNameById(drop.id)}（NEW！）`:`🎁 終焉套已收齊：轉資金 +${drop.funds.toLocaleString()}`):"";
+  const finish=()=>{
+   showOverlay("🏆",`第 ${stDef.no} 關・時空終焉 突破！`,`第 ${turn} 回合擊破終焉核芯！（隊伍戰力 ${curFinalePower}・Boss 強度 ×${curFinaleMult.toFixed(2)}）${firstClear?"時空循環，就此打破——":""}${dropTxt}本場收入 💰${battleIncome.toLocaleString()}、經驗 +${battleExp}${battleLvUps?`（升級 ${battleLvUps} 次）`:""}（總資金 ${funds.toLocaleString()}）。`,
+    "回格納庫","再打一場",()=>{hideOverlay();toHangar();},
+    ()=>{hideOverlay();startBattle("s6");});
+  };
+  if(firstClear||curStoryMode)playStory(F1_OUTRO).then(finish); /* 首通尾聲（另一個禾芯道別＋開放式收尾）；劇情模式強制重播 */
+  else playStory(F1_REPEAT_OUTRO).then(finish); /* 重打：殘響散去短尾聲 */
+  return true;
+ }
+ if(curStage==="s5"&&!enemiesAlive){ /* v5.3 深淵通關：進一層、更新最深紀錄；每 5 層加格蘭將軍短台詞。v5.3.2 回顧戰：不推進 abyssLayer/abyssBest/bestTurns，結算標示無新部件，格蘭台詞同規則重播 */
+  phase="over";busy=false;record.win++;
+  if(!record.best||turn<record.best)record.best=turn;
+  const N=curAbyssLayer;
+  const review=curAbyssReview;
+  progress.cleared.s5=true;
+  if(!review){
+   if(!progress.bestTurns.s5||turn<progress.bestTurns.s5)progress.bestTurns.s5=turn;
+   if(N>progress.abyssBest)progress.abyssBest=N;
+   progress.abyssLayer=N+1;
+   abyssSelLayer=progress.abyssLayer; /* 前線推進後所選層同步到新前線，「挑戰下一層」直接接上 */
+  }
+  saveLocal();
+  const got=COPY_ORDER.filter((c,i)=>collection&(1<<i)).length;
+  const gran=(N%5===0)?S5_GRAN_LINES[((N/5-1)%S5_GRAN_LINES.length)]+" ":"";
+  if(review){
+   showOverlay("🏆",`深淵第 ${N} 層 突破！`,`第 ${turn} 回合全滅敵軍！${gran}🔁 回顧戰：無新部件（本層已通關，擊墜指揮官不觸發部位複製）。本場收入 💰${battleIncome.toLocaleString()}、經驗 +${battleExp}${battleLvUps?`（升級 ${battleLvUps} 次）`:""}（總資金 ${funds.toLocaleString()}）。深淵進度維持：前線第 ${progress.abyssLayer} 層／最深紀錄第 ${progress.abyssBest} 層。`,
+    "再打一場","回格納庫換裝",()=>{hideOverlay();startBattle("s5");},
+    ()=>{hideOverlay();toHangar();});
+  }else{
+   showOverlay("🏆",`深淵第 ${N} 層 突破！`,`第 ${turn} 回合全滅敵軍！${gran}本場收入 💰${battleIncome.toLocaleString()}、經驗 +${battleExp}${battleLvUps?`（升級 ${battleLvUps} 次）`:""}（總資金 ${funds.toLocaleString()}）。禾芯：「部位複製收藏 ${got}/6。下一層敵軍更強：HP／傷害 +8%、命中 +1。」`,
+    `挑戰第 ${N+1} 層`,"回格納庫換裝",()=>{hideOverlay();startBattle("s5");},
+    ()=>{hideOverlay();toHangar();});
+  }
   render();return true;
  }
  if(!enemiesAlive){
@@ -1942,7 +2978,7 @@ function checkEnd(){
   saveLocal();
   const got=COPY_ORDER.filter((c,i)=>collection&(1<<i)).length;
   showOverlay("🏆","勝利！",`第 ${turn} 回合全滅敵軍！本場收入 💰${battleIncome.toLocaleString()}、經驗 +${battleExp}${battleLvUps?`（升級 ${battleLvUps} 次）`:""}（總資金 ${funds.toLocaleString()}，回格納庫改造機體／分配 BP）。禾芯：「部位複製收藏 ${got}/6。」`,
-   "再打一場","回格納庫換裝",()=>{hideOverlay();startBattle();},
+   "再打一場","回格納庫換裝",()=>{hideOverlay();startBattle(curStage);},
    ()=>{hideOverlay();toHangar();});
   render();return true;
  }
@@ -1958,10 +2994,10 @@ function showOverlay(icon,title,text,primary,secondary,onPrimary,onSecondary){
 }
 function hideOverlay(){$("overlay").classList.remove("on");}
 function toHangar(){
- $("battle").classList.remove("on");$("hangar").classList.add("on");
+ $("battle").classList.remove("on");$("stages").classList.remove("on");$("hangar").classList.add("on");
  renderHangar();
 }
-$("sortieBtn").onclick=startBattle;
+$("sortieBtn").onclick=openStages; /* v5.0：出擊先進關卡選擇 */
 
 /* iOS 可視高度（不用 viewport-fit=cover） */
 function fitViewport(){
