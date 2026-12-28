@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>鋼球戰線 HTML v6.4.1・改造列排版修正（效果說明改第二行全寬顯示）</title>
+<title>鋼球戰線 HTML v6.4.2・發布前打磨（裝備說明全文顯示／分頁列免橫滑／文案盤點）</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;background:#0b1220;color:#eef3ff;font-family:"PingFang TC","Microsoft JhengHei",system-ui,sans-serif;touch-action:manipulation;overscroll-behavior:none}
@@ -23,9 +23,9 @@ header h1{font-size:19px;margin:0;letter-spacing:1px}
 #preview svg{width:min(34vw,128px)!important}
 #fundsLine{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#9fb3d9;margin:6px 2px 0;white-space:nowrap}
 #fundsLine b{color:#ffd166;font-size:16px}
-#tabBar{display:flex;gap:6px;margin:8px 0 0;flex:none;overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}
-#tabBar::-webkit-scrollbar{display:none}
-#tabBar button{flex:0 0 auto;padding:10px 16px;border-radius:11px;border:1px solid #2b4470;background:#101d33;color:#9fb3d9;font-size:14px;font-weight:800;white-space:nowrap}
+/* v6.4.2：五分頁免橫滑——均分寬度一排全顯示（比照 Space 版），390px 下不溢出 */
+#tabBar{display:flex;gap:4px;margin:8px 0 0;flex:none}
+#tabBar button{flex:1 1 0;min-width:0;padding:10px 1px;border-radius:11px;border:1px solid #2b4470;background:#101d33;color:#9fb3d9;font-size:13px;font-weight:800;white-space:nowrap}
 #tabBar button.on{background:linear-gradient(180deg,#ffd166,#f0a832);color:#3a2400;border-color:#ffd166}
 #tabScroll{flex:1;min-height:0;overflow-y:auto;padding-bottom:14px;-webkit-overflow-scrolling:touch}
 .tab-panel{display:none}.tab-panel.on{display:block}
@@ -39,8 +39,9 @@ header h1{font-size:19px;margin:0;letter-spacing:1px}
 .part-row .slot{width:40px;flex:none;font-size:13px;color:#9fb3d9;text-align:center}
 .part-row .arrow{width:40px;height:40px;flex:none;border-radius:10px;border:1px solid #2b4470;background:#16263f;color:#eef3ff;font-size:16px}
 .part-row .part{flex:1;min-width:0;background:#101d33;border:1px solid #2b4470;border-radius:10px;padding:4px 9px}
-.pname{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pdesc{font-size:11px;color:#9fb3d9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* v6.4.2：裝備列名稱/說明改可換行全文顯示，不再以省略號截斷（終焉之鐮/浮游砲等長說明） */
+.pname{font-size:14px;font-weight:700;line-height:1.35}
+.pdesc{font-size:11px;color:#9fb3d9;line-height:1.5}
 #stats{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:6px 0}
 #mechFoldBtn{width:100%;display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:10px;border:1px solid #22365a;background:#101d33;color:#cfe0ff;font-size:13px;font-weight:700;margin:2px 0 4px;text-align:left;cursor:pointer}
 #mechFoldBtn .mf-ic{width:38px;height:34px;flex:0 0 auto;display:flex;align-items:center;justify-content:center}
@@ -71,7 +72,7 @@ header h1{font-size:19px;margin:0;letter-spacing:1px}
 .codex-img .cx-ic{font-size:40px}
 .codex-sil svg{filter:brightness(0);opacity:.5}
 .codex-body{flex:1;min-width:0}
-.codex-name{font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.codex-name{font-size:14px;font-weight:800;line-height:1.35}
 .codex-name .cx-ii{color:#ffd166}
 .codex-stats{font-size:11.5px;color:#9fb3d9;line-height:1.55;margin-top:2px}
 .codex-stats b{color:#eef3ff}
@@ -118,7 +119,7 @@ textarea{width:100%;background:#0b1220;color:#cfe0ff;border:1px solid #2b4470;bo
 .pilot-chips div{background:#101d33;border:1px solid #2b6cb0;border-radius:8px;padding:4px 1px;text-align:center;font-size:10px;color:#9fb3d9;white-space:nowrap}
 .pilot-chips b{display:block;font-size:15px;color:#fff;line-height:1.25}
 .pilot-card .expbar{margin:0 6px 6px}
-.upg-summary{font-size:12px;color:#cfe0ff;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:2px 0 6px}
+.upg-summary{font-size:12px;color:#cfe0ff;text-align:center;line-height:1.5;margin:2px 0 6px}
 .pilot-picker{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
 .pilot-picker button{position:relative;border:1px solid #2b4470;border-radius:11px;background:#101d33;color:#9fb3d9;padding:8px 2px;font-size:14px;font-weight:900;white-space:nowrap;overflow:hidden}
 .pilot-picker button small{display:block;font-size:10px;font-weight:700;color:#8fa5c9;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -130,7 +131,7 @@ textarea{width:100%;background:#0b1220;color:#cfe0ff;border:1px solid #2b4470;bo
 .pstat .pn{font-size:13px;font-weight:800;color:#cfe0ff;white-space:nowrap}
 .pstat .pv{font-size:19px;font-weight:900;color:#fff;line-height:1.3;white-space:nowrap}
 .pstat .pv .to{color:#7cc7ff;font-size:15px}
-.pstat .pe{font-size:10px;color:#8fa5c9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pstat .pe{font-size:10px;color:#8fa5c9;line-height:1.4}
 .pstat .pbtns{display:flex;gap:4px;margin-top:4px}
 .pstat .pbtns button{flex:1;padding:7px 0;border-radius:8px;border:1px solid #c9962e;background:#3a2c10;color:#ffe9b0;font-size:14px;font-weight:900}
 .pstat .pbtns button.minus{border-color:#2b4470;background:#16263f;color:#cfe0ff}
@@ -146,7 +147,7 @@ textarea{width:100%;background:#0b1220;color:#cfe0ff;border:1px solid #2b4470;bo
 .seg.done{background:#e23b3b;border-color:#ff8a80}
 .seg.next{background:#ffd166;border-color:#ffe9b0}
 .segnum{font-size:11px;color:#9fb3d9;margin-left:3px;white-space:nowrap}
-#fullBonus,#weaponBonus{margin-top:8px;padding:8px 10px;border-radius:10px;border:1px solid #22365a;background:#0e1a2e;font-size:13px;color:#8fa5c9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#fullBonus,#weaponBonus{margin-top:8px;padding:8px 10px;border-radius:10px;border:1px solid #22365a;background:#0e1a2e;font-size:13px;color:#8fa5c9;line-height:1.5}
 #fullBonus.on,#weaponBonus.on{border-color:#ffd166;background:#2a1e10;color:#ffe9b0;font-weight:800}
 /* ---------- 戰場地圖 ---------- */
 #battleBar{display:flex;align-items:center;gap:8px;padding:2px 12px 6px;font-size:13px}
@@ -280,8 +281,8 @@ body.action-lock #battle{pointer-events:none} /* 結算/分鏡期間鎖定戰場
 .stage-card.locked{opacity:.55;cursor:default}
 .sc-no{flex:none;width:52px;text-align:center;font-weight:900;color:#ffd166;font-size:14px}
 .sc-main{flex:1;min-width:0}
-.sc-name{font-size:15px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sc-sub{font-size:12px;color:#9fb3d9;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc-name{font-size:15px;font-weight:900;line-height:1.35}
+.sc-sub{font-size:12px;color:#9fb3d9;margin-top:2px;line-height:1.5}
 .sc-best{flex:none;text-align:center;font-size:11px;color:#8fa5c9;line-height:1.4}
 .sc-best b{color:#ffe9b0;font-size:14px}
 /* v5.3.2 深淵層數選擇（回顧模式）：卡片內步進器 */
@@ -365,7 +366,7 @@ body.action-lock #battle{pointer-events:none} /* 結算/分鏡期間鎖定戰場
 </head>
 <body>
 <div id="app">
-<header><h1>⚙️ 鋼球戰線</h1><span class="ver">HTML v6.4.1</span><button class="anim-btn" id="animBtnHangar" aria-pressed="true">🎬 動畫：開</button></header>
+<header><h1>⚙️ 鋼球戰線</h1><span class="ver">HTML v6.4.2</span><button class="anim-btn" id="animBtnHangar" aria-pressed="true">🎬 動畫：開</button></header>
 
 <!-- 格納庫：常駐頂部（機體/數值/資金/出擊）＋五標籤 -->
 <section id="hangar" class="screen on">
@@ -386,8 +387,8 @@ body.action-lock #battle{pointer-events:none} /* 結算/分鏡期間鎖定戰場
 <div class="tab-panel on" id="tab-assemble">
 <div id="partRows"></div>
 <button class="fold-btn" data-fold="howto">📖 玩法說明（點開）▾</button>
-<div class="fold-body" id="fold-howto"><p class="hint">玩法：點我方機體→藍格移動→紅框敵人看預測→攻擊。敵多但弱、我少但強；反擊傷害 70%。每位駕駛員各有精神指令組（隨各自等級習得、SP 各自獨立），擊墜升氣力。相鄰隊友每回合援攻1次（追擊傷害50%）、援防1次（擋刀傷害轉移減半），敵方不援護。同回合集火同一敵人，每多打一次命中+10%（閃避衰減）。🌲森林迴避+12，🏢建築裝甲+6。鋼球被擊墜就輸了。（v5.0 關卡制：出擊先選關卡；第 1 關是教學關，從裸球回收真實系部件組裝自保，通關後陸續開放後續關卡。）</p>
-<p class="hint">主角機本體只是一顆小鋼球，搭載 AI「禾芯」。向量紙娃娃逐件換裝：頭／身／手／腿／武器／配件任意混搭，即時換色換形。</p></div>
+<div class="fold-body" id="fold-howto"><p class="hint">玩法：點我方機體→藍格移動→紅框敵人看預測→攻擊。敵多但弱、我少但強；反擊傷害 70%。每位駕駛員各有精神指令組（隨各自等級習得、SP 各自獨立），擊墜升氣力。相鄰隊友每回合援攻1次（追擊傷害50%）、援防1次（擋刀傷害轉移減半），敵方不援護。同回合集火同一敵人，每多打一次命中+10%（閃避衰減）。🌲森林迴避+12，🏢建築裝甲+6。鋼球被擊墜就輸了。出擊先選關卡：第 1 關是教學關，從裸球回收真實系部件組裝自保，通關後陸續開放後續關卡與隊友。在機界深淵擊墜重裝指揮官，禾芯能複製一件它的部件裝到自己身上。</p>
+<p class="hint">主角機本體只是一顆小鋼球，搭載 AI「禾芯」。向量紙娃娃逐件換裝：頭／身／手／腿湊滿同一套就換上該套型態，混搭時維持標準型態（性能照常計算）；武器與配件隨時可換。</p></div>
 </div>
 <div class="tab-panel" id="tab-upgrade">
 <div class="panel-box"><h3>⬆️ 機體改造（共用資金池）</h3>
@@ -411,10 +412,10 @@ body.action-lock #battle{pointer-events:none} /* 結算/分鏡期間鎖定戰場
 <div id="spiritWrap"><div class="pilot-head"><span>精神指令（各駕駛員專屬・隨各自等級習得）</span></div><div id="spiritGrid" class="spirit-grid"></div></div>
 <div class="small-row"><button id="pilotReset">↩️ 重置 BP（免費）</button></div></div>
 <button class="fold-btn" data-fold="pilotinfo">📖 駕駛員說明（點開）▾</button>
-<div class="fold-body" id="fold-pilotinfo"><p class="hint">四位駕駛員各自成長：擊墜者得經驗（小兵 +30 EXP、指揮官 +80 EXP，援攻擊墜歸援攻者），即時入帳、戰敗保留。升級門檻 100 起每級 +50，每級 +10 BP。格鬥→近戰傷害、射擊→射擊傷害（每點 +0.5%）；命中／迴避每點 +0.5；技量每點暴擊率 +0.3；防禦每點受傷 -0.4%（上限 -50%）。點上方小卡切換駕駛員，配點先預覽（當前→結果、消費 BP），按確認才生效，可取消或免費重置；切換駕駛員會丟棄未確認預覽。公式套各自機體，預測與結算同公式。精神指令（v5.4 全員化）：每位駕駛員一套、SP 各自獨立、隨自己等級習得——禾芯：必中／熱血／閃身／集中／鐵壁／加速；蒼嵐（狙擊手）：集中／狙擊／必中／直擊／熱血；獅子（熱血）：根性／熱血／氣合／鐵壁／必中／魂；千風（速度）：加速／閃身／集中／幸運／必中／熱血。換乘（v4.5）：在駕駛員頁點其他機體即互換座機；六能力／等級／經驗／擊墜與精神指令跟人走，機體改造／組裝／浮游砲跟機體走，出擊以指派駕駛員的數值結算。</p></div>
+<div class="fold-body" id="fold-pilotinfo"><p class="hint">四位駕駛員各自成長：擊墜者得經驗（小兵 +30 EXP、指揮官 +80 EXP，援攻擊墜歸援攻者），即時入帳、戰敗保留。升級門檻 100 起每級 +50，每級 +10 BP。格鬥→近戰傷害、射擊→射擊傷害（每點 +0.5%）；命中／迴避每點 +0.5；技量每點暴擊率 +0.3；防禦每點受傷 -0.4%（上限 -50%）。點上方小卡切換駕駛員，配點先預覽（當前→結果、消費 BP），按確認才生效，可取消或免費重置；切換駕駛員會丟棄未確認預覽。公式套各自機體，預測與結算同公式。精神指令：每位駕駛員一套、SP 各自獨立、隨自己等級習得——禾芯：必中／熱血／閃身／集中／鐵壁／加速；蒼嵐（狙擊手）：集中／狙擊／必中／直擊／熱血；獅子（熱血）：根性／熱血／氣合／鐵壁／必中／魂；千風（速度）：加速／閃身／集中／幸運／必中／熱血。換乘：在駕駛員頁點其他機體即互換座機；六能力／等級／經驗／擊墜與精神指令跟人走，機體改造／組裝／浮游砲跟機體走，出擊以指派駕駛員的數值結算。</p></div>
 </div>
 <div class="tab-panel" id="tab-file">
-<div class="panel-box"><h3>💾 存檔碼 v2（與 Space 概念相容）</h3>
+<div class="panel-box"><h3>💾 存檔碼（完整進度，複製備份用）</h3>
 <p class="hint" style="margin-top:0">點下方按鈕開啟存檔碼視窗：匯出複製保存，匯入貼上還原。</p>
 <div class="small-row"><button id="exportBtn">匯出存檔碼</button><button id="importBtn">匯入存檔碼</button></div>
 </div>
@@ -436,7 +437,7 @@ body.action-lock #battle{pointer-events:none} /* 結算/分鏡期間鎖定戰場
 <section id="stages" class="screen">
 <div class="stage-head"><button id="stageBack">◀ 格納庫</button><h2>🗺️ 關卡選擇</h2></div>
 <div id="stageList"></div>
-<p class="hint">第 1 關是教學關：禾芯從裸球開始，回收真實系部件組裝自保。其餘關卡將於後續批次開放。</p>
+<p class="hint">第 1 關是教學關：禾芯從裸球開始，回收真實系部件組裝自保。通關依序開放後續關卡與隊友；機界深淵可反覆挑戰、逐層加深，通關第 10 層開放四試煉，四試煉全通後挑戰時空終焉。</p>
 </section>
 
 <!-- 戰場 -->
@@ -481,7 +482,7 @@ body.action-lock #battle{pointer-events:none} /* 結算/分鏡期間鎖定戰場
 <div id="saveImportPane">
 <textarea id="importCode" placeholder="在這裡長按貼上存檔碼（GQ2. 開頭）" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="貼上要匯入的存檔碼"></textarea>
 <div class="small-row"><button id="doImportBtn">匯入存檔碼</button></div>
-<p class="hint">貼上後按匯入；匯入會覆蓋目前進度（組裝／收藏／資金／改造／駕駛員）。</p>
+<p class="hint">貼上後按匯入；匯入會覆蓋目前存檔（組裝／關卡進度／資金／改造／駕駛員／收藏）。</p>
 </div>
 <p id="saveMsg"></p>
 </div></div>
@@ -1656,7 +1657,7 @@ function stageStatusText(st){
  if(st.id==="s5")return progress.cleared.s4?(progress.abyssBest>0?`最深紀錄 第 ${progress.abyssBest} 層`:"未通關"):"需先通關第 4 關"; /* v5.3：深淵開放 */
  if(st.trial)return progress.abyssBest>=10?"未通關":"需先通關機界深淵第 10 層"; /* v6.0：四試煉開放條件 */
  if(st.finale)return (progress.cleared.t1&&progress.cleared.t2&&progress.cleared.t3&&progress.cleared.t4)?"未通關":"需先通關四試煉"; /* v6.1：四試煉全通→時空終焉正式開放 */
- return "未開放（下批）";
+ return "未開放";
 }
 function stageUnlocked(st){ /* s1 恆開放；s2/s3 需 cleared.s1；s4 需 cleared.s2+s3（v5.2）；s5 需 cleared.s4（v5.3）；試煉需 abyssBest>=10（v6.0）；終焉需四試煉全通（v6.1 正式開放） */
  if(st.id==="s1")return true;
