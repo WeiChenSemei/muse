@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>鋼球戰線 HTML v6.5.8・標題列開關純圖示</title>
+<title>鋼球戰線 HTML v6.5.9・預測頁層級修正</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;background:#0b1220;color:#eef3ff;font-family:"PingFang TC","Microsoft JhengHei",system-ui,sans-serif;touch-action:manipulation;overscroll-behavior:none}
@@ -194,7 +194,11 @@ textarea{width:100%;background:#0b1220;color:#cfe0ff;border:1px solid #2b4470;bo
    不再被 flex 直欄壓回 40px——v6.5.6 時 3 行長訊息會上下溢出邊框（根因：明示 min-height 蓋掉自動最小尺寸） */
 #msg{min-height:40px;margin:0;padding:6px 10px;background:#101d33;border:1px solid #22365a;border-radius:10px;font-size:13px;line-height:1.45;display:flex;align-items:center}
 /* 戰鬥預測對稱版（v4.0）：整頁呈現、不上下分割；敵紅左／我藍右（同分鏡），中央反攻/援護/按鈕 */
-#forecast{display:none;position:fixed;inset:0;z-index:25;padding:14px 10px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(180deg,#16263f,#0b1220);overflow-y:auto}
+/* v6.5.9 層級修正：z-index 25→35。v6.5.7 給 #msgWrap 的 z-index:30（浮動繼續鈕錨點）高於預測頁，
+   訊息框（含逐步鈕）直接畫在全屏預測頁上、遮住招式清單第一列（主角恆第一列的鋼球衝撞因此看似消失）。
+   預測頁升至 35：高於 #msgWrap/#cutin(30)、仍低於 #overlay(40)/#story(48)/#saveModal(60)；
+   分鏡只在 hideForecast 後播放，不與預測頁同時可見。純 CSS，script 與逐步 gate 邏輯零改動。 */
+#forecast{display:none;position:fixed;inset:0;z-index:35;padding:14px 10px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(180deg,#16263f,#0b1220);overflow-y:auto}
 #forecast.on{display:flex;flex-direction:column}
 .f-title{text-align:center;font-size:19px;font-weight:900;letter-spacing:4px;color:#ffe27a;margin:2px 0 10px}
 .f-vs{display:grid;grid-template-columns:1fr 84px 1fr;gap:6px;align-items:stretch}
@@ -397,7 +401,7 @@ body.action-lock #battle{pointer-events:none} /* 結算/分鏡期間鎖定戰場
 </head>
 <body>
 <div id="app">
-<header><h1>⚙️ 鋼球戰線</h1><span class="ver">HTML v6.5.8</span><button class="anim-btn" id="animBtnHangar" aria-pressed="true" title="動畫：開" aria-label="動畫：開">🎬</button><button class="anim-btn" id="enemyStepBtn" aria-pressed="true" title="敵方回合：逐步" aria-label="敵方回合：逐步">⏩</button></header>
+<header><h1>⚙️ 鋼球戰線</h1><span class="ver">HTML v6.5.9</span><button class="anim-btn" id="animBtnHangar" aria-pressed="true" title="動畫：開" aria-label="動畫：開">🎬</button><button class="anim-btn" id="enemyStepBtn" aria-pressed="true" title="敵方回合：逐步" aria-label="敵方回合：逐步">⏩</button></header>
 
 <!-- 格納庫：常駐頂部（機體/數值/資金/出擊）＋五標籤 -->
 <section id="hangar" class="screen on">
